@@ -1,0 +1,37 @@
+{
+  "name": "dsh-practice-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "题库入口：把洛谷算法路线、CUDA 算子与系统设计学习计划放到统一的 DSH 面板里浏览。",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "client.js",
+    "cordis.patch.yml",
+    "editor.js",
+    "editor-entry.js",
+    "index.js",
+    "system-design-roadmap.json",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "external": [
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22.19",
+    "dsh": ">=0.2.0-rc.2"
+  }
+}

@@ -1,0 +1,1961 @@
+/**
+ * Practice Hub host side.
+ *
+ * Serves read-only question-bank views for:
+ *   - /root/algorithm-practice-lab/data/catalog.db (Luogu / AcWing / POJ)
+ *   - pro5000:/root/cuda-operator-lab (CUDA Operator Lab)
+ *   - /root/study/learning/ai-infra (AI Infra Learning Coach subject)
+ */
+
+import { execFile } from "node:child_process";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { DatabaseSync } from "node:sqlite";
+
+const execFileAsync = promisify(execFile);
+
+const ROUTE_PREFIX = "/dsh-practice-hub/api";
+const ALGO_ROOT = "/root/algorithm-practice-lab";
+const ALGO_DB_PATH = "/root/algorithm-practice-lab/data/catalog.db";
+const AI_INFRA_DIR = "/root/study/learning/ai-infra";
+const CUDA_HOST = "pro5000";
+const CUDA_ROOT = "/root/cuda-operator-lab";
+const PLUGIN_DIR = path.dirname(fileURLToPath(import.meta.url));
+const SYSTEM_DESIGN_PATH = path.join(PLUGIN_DIR, "system-design-roadmap.json");
+const LUOGU_TAGS_PATH = path.join(ALGO_ROOT, "data", "luogu-tags.json");
+const COACH_DIR = "/root/.dsh/practice-hub";
+const EDITOR_MAX_BYTES = 1024 * 1024;
+const COMPLETION_BASE_URL =
+  process.env.DPH_COMPLETION_BASE_URL ||
+  "https://ws-92rt5di7u8x3g6hh.cn-beijing.maas.aliyuncs.com/compatible-mode/v1";
+const COMPLETION_MODEL = process.env.DPH_COMPLETION_MODEL || "deepseek-v4.1-flash-1214";
+
+const DIFFICULTY = {
+  0: "暂无评定",
+  1: "入门",
+  2: "普及−",
+  3: "普及/提高−",
+  4: "普及+/提高",
+  5: "提高+/省选−",
+  6: "省选/NOI−",
+  7: "NOI/NOI+/CTSC",
+};
+
+const ANSI_RE = /\u001b\[[0-9;?]*[ -/]*[@-~]/g;
+const PLATFORM_RE = /^[a-z0-9_-]{1,32}$/;
+const PID_RE = /^[A-Za-z0-9._-]{1,64}$/;
+const GROUP_RE = /^[A-Za-z0-9_.:-]{1,80}$/;
+
+const ALGO_ROUTE_STAGES = [
+  {
+    id: "s1",
+    title: "阶段 1 · 语言与入门",
+    subtitle: "顺序、分支、循环、数组、字符串、函数与结构体",
+    groupIds: ["luogu:100", "luogu:101", "luogu:102", "luogu:103", "luogu:104", "luogu:105"],
+    guides: [
+      {
+        title: "labuladong · 编程语言基础",
+        url: "https://labuladong.online/zh/programming-language/guide/",
+      },
+    ],
+  },
+  {
+    id: "s2",
+    title: "阶段 2 · 基础算法",
+    subtitle: "模拟、排序、枚举、递推/递归、贪心、二分、搜索",
+    groupIds: ["luogu:106", "luogu:107", "luogu:108", "luogu:109", "luogu:110", "luogu:111", "luogu:112"],
+    guides: [
+      {
+        title: "labuladong · 核心刷题框架",
+        url: "https://labuladong.online/algo/menu/core/",
+      },
+    ],
+  },
+  {
+    id: "s3",
+    title: "阶段 3 · 基础数据结构与图论",
+    subtitle: "线性表、二叉树、集合、图的基本应用、基础数学",
+    groupIds: ["luogu:113", "luogu:114", "luogu:115", "luogu:116", "luogu:117"],
+    guides: [
+      {
+        title: "labuladong · 数据结构基础",
+        url: "https://labuladong.online/algo/menu/quick-start/",
+      },
+      {
+        title: "labuladong · 经典数据结构算法",
+        url: "https://labuladong.online/algo/menu/ds/",
+      },
+    ],
+  },
+  {
+    id: "s4",
+    title: "阶段 4 · 进阶算法与数据结构",
+    subtitle: "前缀和/差分、分治/倍增、字符串、进阶搜索、堆/树状数组、线段树",
+    groupIds: ["luogu:200", "luogu:201", "luogu:202", "luogu:203", "luogu:204", "luogu:205", "luogu:206", "luogu:221"],
+    guides: [
+      {
+        title: "labuladong · 经典数据结构算法",
+        url: "https://labuladong.online/algo/menu/ds/",
+      },
+      {
+        title: "labuladong · 其他常见算法技巧",
+        url: "https://labuladong.online/algo/menu/other/",
+      },
+    ],
+  },
+  {
+    id: "s5",
+    title: "阶段 5 · 图论",
+    subtitle: "树、最短路、最小生成树、连通性",
+    groupIds: ["luogu:207", "luogu:208", "luogu:209", "luogu:210"],
+    guides: [
+      {
+        title: "labuladong · 经典图算法",
+        url: "https://labuladong.online/algo/menu/graph/",
+      },
+    ],
+  },
+  {
+    id: "s6",
+    title: "阶段 6 · 动态规划",
+    subtitle: "线性、区间/环形、树/图、状压、DP 优化",
+    groupIds: ["luogu:211", "luogu:212", "luogu:213", "luogu:214", "luogu:215", "luogu:225"],
+    guides: [
+      {
+        title: "labuladong · 动态规划",
+        url: "https://labuladong.online/algo/menu/dp/",
+      },
+    ],
+  },
+  {
+    id: "s7",
+    title: "阶段 7 · 数学",
+    subtitle: "数论、组合计数、概率统计、线性代数",
+    groupIds: ["luogu:216", "luogu:217", "luogu:218", "luogu:219"],
+    guides: [
+      {
+        title: "labuladong · 数学运算技巧",
+        url: "https://labuladong.online/algo/menu/math/",
+      },
+    ],
+  },
+  {
+    id: "s8",
+    title: "阶段 8 · 综合提升（进阶指南）",
+    subtitle: "李煜东《算法竞赛进阶指南》例题 + 习题，主线完成后综合巩固",
+    optional: true,
+    groupIds: [
+      "luogu:505362",
+      "luogu:503750",
+      "luogu:506746",
+      "luogu:504516",
+      "luogu:506754",
+      "luogu:504581",
+      "luogu:506768",
+      "luogu:504623",
+      "luogu:506779",
+      "luogu:504649",
+      "luogu:506816",
+      "luogu:505327",
+      "luogu:506837",
+      "luogu:505477",
+    ],
+    guides: [
+      {
+        title: "labuladong · 完整目录学习规划",
+        url: "https://labuladong.online/algo/intro/beginner-learning-plan/",
+      },
+    ],
+  },
+];
+
+function sendJson(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "content-length": Buffer.byteLength(body),
+  });
+  res.end(body);
+}
+
+function sendError(res, status, message) {
+  sendJson(res, status, { ok: false, error: message });
+}
+
+function trustRejection(connection, req) {
+  const host = String(req?.headers?.host ?? "").trim();
+  if (host === "") return 403;
+  if (
+    connection === undefined ||
+    connection === null ||
+    (typeof connection.admit !== "function" &&
+      typeof connection.requestRejection !== "function")
+  ) {
+    return 503;
+  }
+  // DSH 0.3 runs the Host/Origin + credential fence in webServer.authorize
+  // before the handler. `admit` marks that the request was already admitted.
+  if (typeof connection.admit === "function") return undefined;
+  const rejection = connection.requestRejection(req);
+  return typeof rejection === "number" ? rejection : undefined;
+}
+
+function toInt(value, fallback, min, max) {
+  const n = Number.parseInt(String(value ?? ""), 10);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function cleanText(value, max = 200) {
+  return String(value ?? "")
+    .replace(ANSI_RE, "")
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
+    .trim()
+    .slice(0, max);
+}
+
+function beijingDay() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+function parseJsonArray(value) {
+  if (Array.isArray(value)) return value;
+  if (typeof value !== "string" || value.trim() === "") return [];
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function withAlgoDb(fn) {
+  const db = new DatabaseSync(ALGO_DB_PATH, { readOnly: true });
+  try {
+    return fn(db);
+  } finally {
+    try {
+      db.close();
+    } catch {
+      /* ignore close errors */
+    }
+  }
+}
+
+async function runAlgoCli(args, timeoutMs = 60_000) {
+  try {
+    const { stdout, stderr } = await execFileAsync("./practice.sh", args, {
+      cwd: ALGO_ROOT,
+      timeout: timeoutMs,
+      maxBuffer: 4 * 1024 * 1024,
+      encoding: "utf8",
+    });
+    return {
+      exitCode: 0,
+      stdout: String(stdout || "").replace(ANSI_RE, ""),
+      stderr: String(stderr || "").replace(ANSI_RE, ""),
+    };
+  } catch (error) {
+    return {
+      exitCode: typeof error?.code === "number" ? error.code : 1,
+      stdout: String(error?.stdout || "").replace(ANSI_RE, ""),
+      stderr: String(error?.stderr || error?.message || "").replace(ANSI_RE, ""),
+    };
+  }
+}
+
+function algoIdentity(input) {
+  const platform = String(input?.platform || "");
+  const pid = String(input?.pid || "");
+  if (!PLATFORM_RE.test(platform) || !PID_RE.test(pid)) {
+    throw new Error("无效的题库或题号");
+  }
+  return { platform, pid };
+}
+
+async function algoSource(input) {
+  const { platform, pid } = algoIdentity(input);
+  const result = await runAlgoCli(["source", platform, pid], 20_000);
+  if (result.exitCode !== 0) {
+    throw new Error(result.stderr.trim() || result.stdout.trim() || "初始化代码文件失败");
+  }
+  const path = result.stdout.trim().split(/\r?\n/).pop() || "";
+  return {
+    platform,
+    pid,
+    path,
+    workRelativePath: path.startsWith(`${ALGO_ROOT}/`)
+      ? path.slice(ALGO_ROOT.length + 1)
+      : path,
+  };
+}
+
+function algoEditorPath(platform, pid) {
+  return path.join(ALGO_ROOT, "practice", platform, pid, "main.cpp");
+}
+
+async function readAlgoEditor(platform, pid) {
+  const filePath = algoEditorPath(platform, pid);
+  let code = "";
+  let exists = true;
+  try {
+    code = await readFile(filePath, "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") {
+      exists = false;
+    } else {
+      throw error;
+    }
+  }
+  return {
+    platform,
+    pid,
+    path: filePath,
+    workRelativePath: path.relative(ALGO_ROOT, filePath),
+    exists,
+    code,
+  };
+}
+
+async function algoEditor(input) {
+  const { platform, pid } = algoIdentity(input);
+  return readAlgoEditor(platform, pid);
+}
+
+async function algoSave(input) {
+  const { platform, pid } = algoIdentity(input);
+  if (typeof input?.code !== "string") {
+    throw new Error("code 必须是字符串");
+  }
+  if (Buffer.byteLength(input.code, "utf8") > EDITOR_MAX_BYTES) {
+    throw new Error("代码文件超过 1 MiB 上限");
+  }
+  const filePath = algoEditorPath(platform, pid);
+  const directory = path.dirname(filePath);
+  await mkdir(directory, { recursive: true });
+  const temporary = `${filePath}.tmp-${process.pid}-${Date.now()}`;
+  await writeFile(temporary, input.code, "utf8");
+  await rename(temporary, filePath);
+  return {
+    platform,
+    pid,
+    path: filePath,
+    workRelativePath: path.relative(ALGO_ROOT, filePath),
+    bytes: Buffer.byteLength(input.code, "utf8"),
+  };
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchWithRetry(url, init, attempts = 4) {
+  let lastError = null;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const response = await fetch(url, init);
+      if (response.status !== 429 && response.status < 500) return response;
+      const detail = await response.text().catch(() => "");
+      lastError = new Error(
+        `HTTP ${response.status}${detail ? `: ${detail.slice(0, 160)}` : ""}`,
+      );
+      if (attempt === attempts - 1) throw lastError;
+      let delay = 600 * 2 ** attempt;
+      const header = response.headers.get("retry-after");
+      if (header) {
+        const seconds = Number(header);
+        if (Number.isFinite(seconds) && seconds > 0) {
+          delay = Math.min(seconds * 1000, 8000);
+        } else {
+          const at = Date.parse(header);
+          if (Number.isFinite(at)) delay = Math.min(Math.max(0, at - Date.now()), 8000);
+        }
+      }
+      await sleep(delay);
+    } catch (error) {
+      lastError = error;
+      if (attempt === attempts - 1) throw error;
+      await sleep(600 * 2 ** attempt);
+    }
+  }
+  throw lastError || new Error("completion request failed");
+}
+
+function cleanCompletionText(raw) {
+  let text = String(raw ?? "");
+  const trimmedStart = text.trimStart();
+  if (trimmedStart.startsWith("```")) {
+    let body = trimmedStart.slice(3);
+    const firstNewline = body.indexOf("\n");
+    if (firstNewline >= 0) body = body.slice(firstNewline + 1);
+    const closing = body.lastIndexOf("```");
+    if (closing >= 0) body = body.slice(0, closing);
+    text = body;
+  }
+  text = text.replace(/<CURSOR>/g, "");
+  if (text.trim() === "") return "";
+  return text.slice(0, 500);
+}
+
+async function algoComplete(input) {
+  const prefix = typeof input?.prefix === "string" ? input.prefix : "";
+  const suffix = typeof input?.suffix === "string" ? input.suffix : "";
+  if (prefix.trim() === "") return { text: "" };
+  const apiKey = String(
+    process.env.DPH_COMPLETION_API_KEY || process.env.OPENAI_API_KEY || "",
+  ).trim();
+  if (apiKey === "") return { text: "" };
+  const base = COMPLETION_BASE_URL.replace(/\/+$/, "");
+  const prompt = [
+    "请在下面 C++ 代码的 <CURSOR> 位置补全代码。",
+    "只输出需要插入在光标处的代码片段，不要解释，不要使用 Markdown 代码块。",
+    "",
+    "```cpp",
+    `${prefix.slice(-4000)}<CURSOR>${suffix.slice(0, 1200)}`,
+    "```",
+  ].join("\n");
+  const response = await fetchWithRetry(`${base}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: COMPLETION_MODEL,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are a precise C++ code completion assistant. Output only the code to insert at the cursor. No markdown fences, no explanation.",
+        },
+        { role: "user", content: prompt },
+      ],
+      max_tokens: 160,
+      temperature: 0.2,
+      stream: false,
+      enable_thinking: false,
+    }),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(
+      `补全请求失败（HTTP ${response.status}）${detail ? `：${detail.slice(0, 160)}` : ""}`,
+    );
+  }
+  const payload = await response.json();
+  const raw =
+    payload?.choices?.[0]?.message?.content ?? payload?.choices?.[0]?.text ?? "";
+  return { text: cleanCompletionText(raw) };
+}
+
+async function algoTest(input) {
+  const { platform, pid } = algoIdentity(input);
+  const args = ["test", platform, pid];
+  if (input?.case !== undefined && input?.case !== null && String(input.case).trim() !== "") {
+    const caseIndex = toInt(input.case, 0, 0, 1000);
+    args.push("--case", String(caseIndex));
+  }
+  const result = await runAlgoCli(args, 60_000);
+  return {
+    platform,
+    pid,
+    passed: result.exitCode === 0,
+    exitCode: result.exitCode,
+    output: [result.stdout, result.stderr].filter(Boolean).join("\n").trim(),
+  };
+}
+
+async function algoSubmit(input) {
+  const { platform, pid } = algoIdentity(input);
+  if (platform !== "luogu") {
+    throw new Error("当前在线提交只支持洛谷题库");
+  }
+  const result = await runAlgoCli(["submit", platform, pid, "--json"], 90_000);
+  if (result.exitCode !== 0) {
+    const detail = [result.stderr, result.stdout].filter(Boolean).join("\n").trim();
+    throw new Error(detail || "本地测试未通过，无法准备提交");
+  }
+  let draft;
+  try {
+    draft = JSON.parse(result.stdout.trim());
+  } catch {
+    throw new Error(`提交输出不是合法 JSON：${result.stdout.slice(0, 300)}`);
+  }
+  return {
+    platform,
+    pid,
+    url: String(draft.url || ""),
+    language: String(draft.language || ""),
+    source: String(draft.source || ""),
+    checks: String(draft.checks || ""),
+    code: String(draft.code || ""),
+  };
+}
+
+function algoOverview() {
+  return withAlgoDb((db) => {
+    let day = beijingDay();
+    let daily = db
+      .prepare(
+        `SELECT d.day, d.topic, d.position, d.platform, d.pid,
+                p.title, p.difficulty, p.done, p.url,
+                CASE WHEN p.statement IS NOT NULL AND length(p.statement) > 0 THEN 1 ELSE 0 END AS has_statement
+           FROM daily_questions d
+           LEFT JOIN problems p
+             ON p.platform = d.platform AND p.pid = d.pid
+          WHERE d.day = ?
+          ORDER BY d.position ASC`,
+      )
+      .all(day);
+
+    if (daily.length === 0) {
+      const latest = db
+        .prepare("SELECT day FROM daily_questions ORDER BY day DESC LIMIT 1")
+        .get();
+      if (latest?.day) {
+        day = String(latest.day);
+        daily = db
+          .prepare(
+            `SELECT d.day, d.topic, d.position, d.platform, d.pid,
+                    p.title, p.difficulty, p.done, p.url,
+                    CASE WHEN p.statement IS NOT NULL AND length(p.statement) > 0 THEN 1 ELSE 0 END AS has_statement
+               FROM daily_questions d
+               LEFT JOIN problems p
+                 ON p.platform = d.platform AND p.pid = d.pid
+              WHERE d.day = ?
+              ORDER BY d.position ASC`,
+          )
+          .all(day);
+      }
+    }
+
+    const topicId = daily[0]?.topic ? String(daily[0].topic) : "";
+    let topic = null;
+    if (topicId) {
+      const row = db
+        .prepare("SELECT id, platform, category, title, url FROM groups WHERE id = ?")
+        .get(topicId);
+      if (row) topic = row;
+    }
+
+    const stats = db
+      .prepare(
+        `SELECT platform,
+                COUNT(*) AS total,
+                COALESCE(SUM(CASE WHEN done = 1 THEN 1 ELSE 0 END), 0) AS done,
+                COALESCE(SUM(CASE WHEN statement IS NOT NULL AND length(statement) > 0 THEN 1 ELSE 0 END), 0) AS with_statement
+           FROM problems
+          GROUP BY platform
+          ORDER BY platform`,
+      )
+      .all();
+
+    const focus = db
+      .prepare("SELECT id, topic FROM practice_focus ORDER BY id LIMIT 1")
+      .get();
+
+    return {
+      day,
+      topic,
+      focus: focus ? { id: focus.id, topic: focus.topic } : null,
+      today: daily.map((row) => ({
+        platform: String(row.platform || ""),
+        pid: String(row.pid || ""),
+        title: String(row.title || ""),
+        difficulty: Number(row.difficulty ?? 0),
+        difficultyLabel: DIFFICULTY[Number(row.difficulty ?? 0)] || "未评级",
+        done: Boolean(row.done),
+        hasStatement: Boolean(row.has_statement),
+        url: String(row.url || ""),
+        position: Number(row.position ?? 0),
+      })),
+      stats: stats.map((row) => ({
+        platform: String(row.platform),
+        total: Number(row.total || 0),
+        done: Number(row.done || 0),
+        withStatement: Number(row.with_statement || 0),
+      })),
+    };
+  });
+}
+
+function algoProblems(params) {
+  const platform = PLATFORM_RE.test(String(params.platform || ""))
+    ? String(params.platform)
+    : "all";
+  const status = ["all", "todo", "done"].includes(String(params.status))
+    ? String(params.status)
+    : "all";
+  const query = cleanText(params.query, 100);
+  const offset = toInt(params.offset, 0, 0, 1_000_000);
+  const limit = toInt(params.limit, 30, 1, 100);
+
+  const where = [];
+  const values = [];
+  if (platform !== "all") {
+    where.push("platform = ?");
+    values.push(platform);
+  }
+  if (status === "todo") where.push("COALESCE(done, 0) = 0");
+  if (status === "done") where.push("COALESCE(done, 0) = 1");
+  if (query) {
+    const like = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
+    where.push("(title LIKE ? ESCAPE '\\' OR pid LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\')");
+    values.push(like, like, like);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
+
+  return withAlgoDb((db) => {
+    const total = Number(
+      db.prepare(`SELECT COUNT(*) AS n FROM problems ${whereSql}`).get(...values)?.n || 0,
+    );
+    const rows = db
+      .prepare(
+        `SELECT platform, pid, title, difficulty, tags, done,
+                CASE WHEN statement IS NOT NULL AND length(statement) > 0 THEN 1 ELSE 0 END AS has_statement
+           FROM problems
+           ${whereSql}
+          ORDER BY platform ASC,
+                   CASE
+                     WHEN platform = 'luogu' AND pid GLOB 'P[0-9]*' THEN 0
+                     WHEN platform = 'luogu' AND pid GLOB 'B[0-9]*' THEN 1
+                     ELSE 2
+                   END,
+                   pid ASC
+          LIMIT ? OFFSET ?`,
+      )
+      .all(...values, limit, offset);
+    return {
+      total,
+      offset,
+      limit,
+      items: rows.map((row) => ({
+        platform: String(row.platform),
+        pid: String(row.pid),
+        title: String(row.title || ""),
+        difficulty: Number(row.difficulty ?? 0),
+        difficultyLabel: DIFFICULTY[Number(row.difficulty ?? 0)] || "未评级",
+        tags: parseJsonArray(row.tags),
+        done: Boolean(row.done),
+        hasStatement: Boolean(row.has_statement),
+      })),
+    };
+  });
+}
+
+function algoProblem(params) {
+  const platform = String(params.platform || "");
+  const pid = String(params.pid || "");
+  if (!PLATFORM_RE.test(platform) || !PID_RE.test(pid)) {
+    throw new Error("无效的题库或题号");
+  }
+  return withAlgoDb((db) => {
+    const row = db
+      .prepare(
+        `SELECT platform, pid, title, url, statement, samples, difficulty, tags, done
+           FROM problems
+          WHERE platform = ? AND pid = ?`,
+      )
+      .get(platform, pid);
+    if (!row) throw new Error("没有找到这道题");
+    return {
+      platform: String(row.platform),
+      pid: String(row.pid),
+      title: String(row.title || ""),
+      url: String(row.url || ""),
+      statement: String(row.statement || ""),
+      samples: parseJsonArray(row.samples),
+      difficulty: Number(row.difficulty ?? 0),
+      difficultyLabel: DIFFICULTY[Number(row.difficulty ?? 0)] || "未评级",
+      tags: parseJsonArray(row.tags),
+      done: Boolean(row.done),
+    };
+  });
+}
+
+function percentOf(done, total) {
+  if (!total) return 0;
+  return Math.max(0, Math.min(100, Math.round((done / total) * 100)));
+}
+
+function buildAlgoRoute(db) {
+  const allGroupIds = ALGO_ROUTE_STAGES.flatMap((stage) => stage.groupIds);
+  const placeholders = allGroupIds.map(() => "?").join(",");
+  const statsRows = db
+    .prepare(
+      `SELECT g.id, g.title, g.url, g.category,
+              COUNT(m.pid) AS total,
+              COALESCE(SUM(CASE WHEN p.done = 1 THEN 1 ELSE 0 END), 0) AS done
+         FROM groups g
+         LEFT JOIN members m ON m.group_id = g.id
+         LEFT JOIN problems p ON p.platform = m.platform AND p.pid = m.pid
+        WHERE g.id IN (${placeholders})
+        GROUP BY g.id`,
+    )
+    .all(...allGroupIds);
+  const stats = new Map(statsRows.map((row) => [String(row.id), row]));
+
+  const stages = ALGO_ROUTE_STAGES.map((stage) => {
+    const groups = stage.groupIds
+      .map((groupId) => {
+        const row = stats.get(groupId);
+        if (!row) return null;
+        const total = Number(row.total || 0);
+        const done = Number(row.done || 0);
+        return {
+          id: String(row.id),
+          title: String(row.title || ""),
+          url: String(row.url || ""),
+          category: String(row.category || ""),
+          total,
+          done,
+          percent: percentOf(done, total),
+        };
+      })
+      .filter(Boolean);
+    const total = groups.reduce((sum, group) => sum + group.total, 0);
+    const done = groups.reduce((sum, group) => sum + group.done, 0);
+    return {
+      id: stage.id,
+      title: stage.title,
+      subtitle: stage.subtitle,
+      optional: Boolean(stage.optional),
+      guides: stage.guides || [],
+      groups,
+      total,
+      done,
+      percent: percentOf(done, total),
+    };
+  });
+
+  const unique = db
+    .prepare(
+      `SELECT COUNT(DISTINCT m.platform || ':' || m.pid) AS total,
+              COUNT(DISTINCT CASE WHEN p.done = 1 THEN m.platform || ':' || m.pid END) AS done
+         FROM members m
+         JOIN problems p ON p.platform = m.platform AND p.pid = m.pid
+        WHERE m.group_id IN (${placeholders})`,
+    )
+    .get(...allGroupIds);
+  const total = Number(unique?.total || 0);
+  const done = Number(unique?.done || 0);
+
+  const flatGroups = stages.flatMap((stage) =>
+    stage.groups.map((group) => ({ stage, group })),
+  );
+  let focusGroupId = "";
+  try {
+    const daily = db
+      .prepare(
+        "SELECT topic FROM daily_questions ORDER BY day DESC, position ASC LIMIT 1",
+      )
+      .get();
+    if (
+      daily?.topic &&
+      flatGroups.some((item) => item.group.id === String(daily.topic))
+    ) {
+      focusGroupId = String(daily.topic);
+    }
+  } catch {
+    focusGroupId = "";
+  }
+  if (!focusGroupId && flatGroups.length) {
+    const groupPlaceholders = flatGroups.map(() => "?").join(",");
+    try {
+      const recent = db
+        .prepare(
+          `SELECT m.group_id AS group_id
+             FROM practice_events e
+             JOIN members m ON m.platform = e.platform AND m.pid = e.pid
+            WHERE m.group_id IN (${groupPlaceholders})
+            ORDER BY e.day DESC, e.id DESC
+            LIMIT 1`,
+        )
+        .get(...flatGroups.map((item) => item.group.id));
+      if (recent?.group_id) focusGroupId = String(recent.group_id);
+    } catch {
+      /* events are optional */
+    }
+  }
+  const focusIndex = flatGroups.findIndex((item) => item.group.id === focusGroupId);
+  const focus =
+    focusIndex >= 0
+      ? {
+          stageId: flatGroups[focusIndex].stage.id,
+          stageTitle: flatGroups[focusIndex].stage.title,
+          groupId: flatGroups[focusIndex].group.id,
+          groupTitle: flatGroups[focusIndex].group.title,
+        }
+      : null;
+
+  let next = null;
+  const orderedGroups =
+    focusIndex >= 0
+      ? [...flatGroups.slice(focusIndex), ...flatGroups.slice(0, focusIndex)]
+      : flatGroups;
+  for (const { stage, group } of orderedGroups) {
+    if (group.total > 0 && group.done >= group.total) continue;
+    const problem = db
+      .prepare(
+        `SELECT m.pid, p.title, p.difficulty
+           FROM members m
+           JOIN problems p ON p.platform = m.platform AND p.pid = m.pid
+          WHERE m.group_id = ? AND COALESCE(p.done, 0) = 0
+          ORDER BY m.position ASC, m.pid ASC
+          LIMIT 1`,
+      )
+      .get(group.id);
+    if (problem) {
+      const difficulty = Number(problem.difficulty ?? 0);
+      next = {
+        stageId: stage.id,
+        stageTitle: stage.title,
+        groupId: group.id,
+        groupTitle: group.title,
+        platform: "luogu",
+        pid: String(problem.pid),
+        title: String(problem.title || ""),
+        difficulty,
+        difficultyLabel: DIFFICULTY[difficulty] || "未评级",
+      };
+      break;
+    }
+  }
+
+  return {
+    source: "洛谷官方【深入浅出】题单为主线 · AcWing 阶段结构参考 · labuladong 方法卡",
+    total,
+    done,
+    percent: percentOf(done, total),
+    stages,
+    next,
+    focus,
+    activeStageId: next?.stageId || stages[stages.length - 1]?.id || "",
+  };
+}
+
+function algoRoute() {
+  return withAlgoDb((db) => buildAlgoRoute(db));
+}
+
+function algoGroup(params) {
+  const id = String(params?.id || "");
+  if (!GROUP_RE.test(id)) throw new Error("无效的题单");
+  return withAlgoDb((db) => {
+    const group = db
+      .prepare("SELECT id, platform, category, title, url FROM groups WHERE id = ?")
+      .get(id);
+    if (!group) throw new Error("没有找到该题单");
+    const rows = db
+      .prepare(
+        `SELECT m.position, p.platform, p.pid, p.title, p.difficulty, p.tags, p.done,
+                CASE WHEN p.statement IS NOT NULL AND length(p.statement) > 0 THEN 1 ELSE 0 END AS has_statement
+           FROM members m
+           JOIN problems p ON p.platform = m.platform AND p.pid = m.pid
+          WHERE m.group_id = ?
+          ORDER BY m.position ASC, m.pid ASC`,
+      )
+      .all(id);
+    return {
+      group: {
+        id: String(group.id),
+        platform: String(group.platform),
+        category: String(group.category || ""),
+        title: String(group.title || ""),
+        url: String(group.url || ""),
+      },
+      total: rows.length,
+      done: rows.filter((row) => row.done).length,
+      items: rows.map((row) => {
+        const difficulty = Number(row.difficulty ?? 0);
+        return {
+          platform: String(row.platform),
+          pid: String(row.pid),
+          title: String(row.title || ""),
+          difficulty,
+          difficultyLabel: DIFFICULTY[difficulty] || "未评级",
+          tags: parseJsonArray(row.tags),
+          done: Boolean(row.done),
+          hasStatement: Boolean(row.has_statement),
+        };
+      }),
+    };
+  });
+}
+
+async function algoToggle(input) {
+  const { platform, pid } = algoIdentity(input);
+  const result = await runAlgoCli(["toggle", platform, pid], 20_000);
+  if (result.exitCode !== 0) {
+    throw new Error(result.stderr.trim() || result.stdout.trim() || "切换完成状态失败");
+  }
+  const row = withAlgoDb((db) =>
+    db.prepare("SELECT done FROM problems WHERE platform = ? AND pid = ?").get(platform, pid),
+  );
+  return {
+    platform,
+    pid,
+    done: Boolean(row?.done),
+    output: result.stdout.trim(),
+  };
+}
+
+const cudaCache = {
+  list: { at: 0, value: null },
+  stages: { at: 0, value: null },
+  statements: new Map(),
+  paths: new Map(),
+};
+
+function shellQuote(value) {
+  return `'${String(value).replace(/'/g, `'\\''`)}'`;
+}
+
+async function sshCuda(command, timeoutMs = 30_000) {
+  const { stdout } = await execFileAsync(
+    "ssh",
+    [
+      "-T",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=8",
+      CUDA_HOST,
+      `cd ${CUDA_ROOT} && ${command}`,
+    ],
+    { timeout: timeoutMs, maxBuffer: 4 * 1024 * 1024, encoding: "utf8" },
+  );
+  return String(stdout || "").replace(ANSI_RE, "");
+}
+
+async function cudaList() {
+  const now = Date.now();
+  if (cudaCache.list.value && now - cudaCache.list.at < 60_000) return cudaCache.list.value;
+  const text = await sshCuda("./practice.sh list all");
+  const items = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const parts = line.split("\t");
+    if (parts.length < 3) continue;
+    const bank = parts[0].trim();
+    const id = parts[1].trim();
+    const rest = parts.slice(2).join("\t").trim();
+    const statusMatch = rest.match(/^\[(待做|完成)\]/);
+    const done = statusMatch?.[1] === "完成";
+    let title = rest.replace(/^\[[^\]]+\]\s*/, "").trim();
+    const idPrefix = new RegExp(`^.+?\\s+#${String(id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+`);
+    title = title.replace(idPrefix, "").replace(/\s{2,}/g, " ").trim() || rest.trim();
+    if (!bank || !id) continue;
+    items.push({ bank, id, title, done });
+  }
+  cudaCache.list = { at: now, value: items };
+  return items;
+}
+
+async function cudaStages() {
+  const now = Date.now();
+  if (cudaCache.stages.value && now - cudaCache.stages.at < 600_000) return cudaCache.stages.value;
+  const text = await sshCuda("cat docs/roadmap.md");
+  const stages = [];
+  for (const match of text.matchAll(/^##\s+(\d+)\s+·\s+(.+)$/gm)) {
+    stages.push({ num: Number(match[1]), title: match[2].trim() });
+  }
+  cudaCache.stages = { at: now, value: stages };
+  return stages;
+}
+
+async function cudaOverview() {
+  const [items, stages] = await Promise.all([cudaList(), cudaStages()]);
+  const bankMap = new Map();
+  let done = 0;
+  for (const item of items) {
+    const entry = bankMap.get(item.bank) || { bank: item.bank, total: 0, done: 0 };
+    entry.total += 1;
+    if (item.done) {
+      entry.done += 1;
+      done += 1;
+    }
+    bankMap.set(item.bank, entry);
+  }
+  const banks = [...bankMap.values()].sort((a, b) => b.total - a.total || a.bank.localeCompare(b.bank));
+  return {
+    total: items.length,
+    done,
+    banks,
+    stages,
+  };
+}
+
+async function cudaProblems(params) {
+  const bank = PLATFORM_RE.test(String(params.bank || "")) ? String(params.bank) : "all";
+  const status = ["all", "todo", "done"].includes(String(params.status))
+    ? String(params.status)
+    : "all";
+  const query = cleanText(params.query, 100).toLowerCase();
+  const offset = toInt(params.offset, 0, 0, 10_000);
+  const limit = toInt(params.limit, 30, 1, 100);
+  const all = await cudaList();
+  const filtered = all.filter((item) => {
+    if (bank !== "all" && item.bank !== bank) return false;
+    if (status === "todo" && item.done) return false;
+    if (status === "done" && !item.done) return false;
+    if (query) {
+      const haystack = `${item.bank} ${item.id} ${item.title}`.toLowerCase();
+      if (!haystack.includes(query)) return false;
+    }
+    return true;
+  });
+  return {
+    total: filtered.length,
+    offset,
+    limit,
+    items: filtered.slice(offset, offset + limit),
+  };
+}
+
+async function cudaProblem(params) {
+  const bank = String(params.bank || "");
+  const id = String(params.id || "");
+  if (!PLATFORM_RE.test(bank) || !PID_RE.test(id)) {
+    throw new Error("无效的题库或题号");
+  }
+  const key = `${bank}:${id}`;
+  const cached = cudaCache.statements.get(key);
+  if (cached && Date.now() - cached.at < 600_000) return cached.value;
+  const text = await sshCuda(`./practice.sh show ${bank} ${id}`);
+  let meta = null;
+  try {
+    const items = await cudaList();
+    meta = items.find((item) => item.bank === bank && item.id === id) || null;
+  } catch {
+    meta = null;
+  }
+  const value = {
+    bank,
+    id,
+    title: meta?.title || "",
+    done: Boolean(meta?.done),
+    text: text.trim(),
+  };
+  cudaCache.statements.set(key, { at: Date.now(), value });
+  return value;
+}
+
+function cudaIdentity(input) {
+  const bank = String(input?.bank || "");
+  const id = String(input?.id || "");
+  if (!PLATFORM_RE.test(bank) || !PID_RE.test(id)) {
+    throw new Error("无效的 CUDA 题库或题号");
+  }
+  return { bank, id };
+}
+
+async function cudaSourcePath(bank, id) {
+  const key = `${bank}:${id}`;
+  const cached = cudaCache.paths.get(key);
+  if (cached && Date.now() - cached.at < 300_000) return cached.value;
+  const out = await sshCuda(
+    `./practice.sh source ${shellQuote(bank)} ${shellQuote(id)}`,
+    30_000,
+  );
+  const filePath = out
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .pop() || "";
+  if (!filePath.startsWith("/") || !/^[A-Za-z0-9._@+/-]+$/.test(filePath)) {
+    throw new Error("无法定位 CUDA 源文件");
+  }
+  cudaCache.paths.set(key, { at: Date.now(), value: filePath });
+  return filePath;
+}
+
+function cudaRelativePath(filePath) {
+  return filePath.startsWith(`${CUDA_ROOT}/`)
+    ? filePath.slice(CUDA_ROOT.length + 1)
+    : filePath;
+}
+
+async function cudaReadFile(filePath) {
+  const encoded = (await sshCuda(`base64 -w0 ${shellQuote(filePath)}`, 20_000)).trim();
+  return Buffer.from(encoded, "base64").toString("utf8");
+}
+
+async function cudaEditor(input) {
+  const { bank, id } = cudaIdentity(input);
+  cudaCache.paths.delete(`${bank}:${id}`);
+  const filePath = await cudaSourcePath(bank, id);
+  const code = await cudaReadFile(filePath);
+  return {
+    bank,
+    id,
+    path: filePath,
+    workRelativePath: cudaRelativePath(filePath),
+    exists: true,
+    code,
+  };
+}
+
+async function cudaSave(input) {
+  const { bank, id } = cudaIdentity(input);
+  if (typeof input?.code !== "string") {
+    throw new Error("code 必须是字符串");
+  }
+  if (Buffer.byteLength(input.code, "utf8") > 512 * 1024) {
+    throw new Error("CUDA 代码文件超过 512 KiB 上限");
+  }
+  const filePath = await cudaSourcePath(bank, id);
+  const encoded = Buffer.from(input.code, "utf8").toString("base64");
+  await sshCuda(
+    `printf '%s' ${shellQuote(encoded)} | base64 -d > ${shellQuote(filePath)}`,
+    30_000,
+  );
+  return {
+    bank,
+    id,
+    path: filePath,
+    workRelativePath: cudaRelativePath(filePath),
+    bytes: Buffer.byteLength(input.code, "utf8"),
+  };
+}
+
+async function cudaTest(input) {
+  const { bank, id } = cudaIdentity(input);
+  try {
+    const output = await sshCuda(
+      `./practice.sh test ${shellQuote(bank)} ${shellQuote(id)}`,
+      240_000,
+    );
+    return { bank, id, passed: true, output: output.trim() };
+  } catch (error) {
+    const stdout = String(error?.stdout || "").replace(ANSI_RE, "");
+    const stderr = String(error?.stderr || error?.message || "").replace(ANSI_RE, "");
+    return {
+      bank,
+      id,
+      passed: false,
+      output: [stdout, stderr].filter(Boolean).join("\n").trim(),
+    };
+  }
+}
+
+async function cudaToggle(input) {
+  const { bank, id } = cudaIdentity(input);
+  const output = await sshCuda(
+    `./practice.sh toggle ${shellQuote(bank)} ${shellQuote(id)}`,
+    30_000,
+  );
+  cudaCache.list = { at: 0, value: null };
+  return { bank, id, output: output.trim() };
+}
+
+async function aiInfraOverview() {
+  const [bankRaw, planRaw] = await Promise.all([
+    readFile(path.join(AI_INFRA_DIR, "question-bank.json"), "utf8"),
+    readFile(path.join(AI_INFRA_DIR, "plan.json"), "utf8"),
+  ]);
+  const bank = JSON.parse(bankRaw);
+  const plan = JSON.parse(planRaw);
+  const items = Array.isArray(bank.items) ? bank.items : [];
+  const lessonMeta = new Map();
+  for (const stage of plan.stages || []) {
+    for (const lesson of stage.lessons || []) {
+      lessonMeta.set(String(lesson.id), {
+        id: String(lesson.id),
+        title: String(lesson.title || lesson.id),
+        outline: String(lesson.outline || ""),
+        points: Array.isArray(lesson.points) ? lesson.points : [],
+        questions: [],
+      });
+    }
+  }
+  for (const item of items) {
+    const lessonId = String(item.lessonId || "");
+    const lesson = lessonMeta.get(lessonId);
+    if (lesson) {
+      lesson.questions.push({
+        id: String(item.id || ""),
+        title: String(item.title || ""),
+        pointIndex: Number(item.pointIndex || 0),
+        prompt: String(item.question || ""),
+        rubric: Array.isArray(item.rubric) ? item.rubric : [],
+        answer: String(item.answer || ""),
+        hints: Array.isArray(item.hints) ? item.hints : [],
+      });
+    }
+  }
+  return {
+    subject: String(plan.subject || "ai-infra"),
+    title: String(plan.title || "AI Infra"),
+    goal: String(plan.goal?.summary || ""),
+    total: items.length,
+    lessons: [...lessonMeta.values()],
+  };
+}
+
+async function loadSystemDesignRoadmap() {
+  return JSON.parse(await readFile(SYSTEM_DESIGN_PATH, "utf8"));
+}
+
+function systemDesignTracks(roadmap, learning) {
+  return (roadmap.tracks || []).map((track) => {
+    const active = String(track.id) === "inference";
+    return {
+      id: String(track.id || ""),
+      name: String(track.shortTitle || track.title || track.id || ""),
+      title: String(track.title || track.id || ""),
+      summary: String(track.summary || ""),
+      topics: Array.isArray(track.topics) ? track.topics : [],
+      references: Array.isArray(track.references) ? track.references : [],
+      active,
+      status: active ? "active" : "planned",
+      percent: active ? learning.percent : 0,
+      pointsLearned: active ? learning.pointsLearned : 0,
+      pointsTotal: active ? learning.pointsTotal : 0,
+      lessonsDone: active ? learning.lessonsDone : 0,
+      lessonsTotal: active ? learning.lessonsTotal : 0,
+    };
+  });
+}
+
+async function systemDesignOverview() {
+  const [roadmap, learning] = await Promise.all([
+    loadSystemDesignRoadmap(),
+    learningProgress(),
+  ]);
+  return {
+    title: String(roadmap.title || "系统设计"),
+    subtitle: String(roadmap.subtitle || ""),
+    goal: String(roadmap.goal || ""),
+    references: Array.isArray(roadmap.references) ? roadmap.references : [],
+    tracks: systemDesignTracks(roadmap, learning),
+  };
+}
+
+function beijingDayAt(timestamp) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(timestamp));
+}
+
+function recentDayKeys(days) {
+  const keys = [];
+  for (let index = days - 1; index >= 0; index -= 1) {
+    keys.push(beijingDayAt(Date.now() - index * 86_400_000));
+  }
+  return keys;
+}
+
+const CUDA_BANK_GROUPS = {
+  leetgpu: "基础算子",
+  leetcuda: "基础算子",
+  xpuoj: "基础算子",
+  cutlass: "GEMM / 矩阵",
+  triton: "GEMM / 矩阵",
+  flashattn: "Attention / 推理",
+  flashinfer: "Attention / 推理",
+  vllm: "Attention / 推理",
+  fla: "状态递推 / 训练",
+  quack: "状态递推 / 训练",
+};
+
+let luoguTopicMapPromise = null;
+
+function luoguTopicMap() {
+  if (!luoguTopicMapPromise) {
+    luoguTopicMapPromise = (async () => {
+      try {
+        const doc = JSON.parse(await readFile(LUOGU_TAGS_PATH, "utf8"));
+        const algorithmType =
+          (doc.types || []).find((item) => item.type === "Algorithm")?.id ?? 2;
+        const tags = (doc.tags || []).filter((item) => item.type === algorithmType);
+        const byId = new Map(tags.map((item) => [item.id, item]));
+        const clean = (name) => String(name || "").replace(/\ufeff/g, "").trim();
+        const map = new Map();
+        for (const tag of tags) {
+          let current = tag;
+          let guard = 0;
+          while (
+            current &&
+            current.parent != null &&
+            byId.has(current.parent) &&
+            guard < 20
+          ) {
+            current = byId.get(current.parent);
+            guard += 1;
+          }
+          const top = clean(current?.name);
+          if (top) map.set(clean(tag.name), top);
+        }
+        return map;
+      } catch {
+        return new Map();
+      }
+    })();
+  }
+  return luoguTopicMapPromise;
+}
+
+async function algoProgress(dayKeys) {
+  const topicMap = await luoguTopicMap();
+  return withAlgoDb((db) => {
+    const platforms = db
+      .prepare(
+        `SELECT platform,
+                COUNT(*) AS total,
+                COALESCE(SUM(CASE WHEN done = 1 THEN 1 ELSE 0 END), 0) AS done
+           FROM problems
+          GROUP BY platform
+          ORDER BY total DESC`,
+      )
+      .all()
+      .map((row) => ({
+        platform: String(row.platform),
+        total: Number(row.total || 0),
+        done: Number(row.done || 0),
+      }));
+    const dayRows = db
+      .prepare(
+        `SELECT day, COUNT(*) AS n
+           FROM practice_events
+          WHERE day >= ?
+          GROUP BY day`,
+      )
+      .all(dayKeys[0] || "0000-00-00")
+      .map((row) => ({ day: String(row.day), n: Number(row.n || 0) }));
+    const allDays = db
+      .prepare("SELECT DISTINCT day FROM practice_events")
+      .all()
+      .map((row) => String(row.day));
+    const recent = db
+      .prepare(
+        `SELECT day, platform, pid, kind, detail
+           FROM practice_events
+          ORDER BY day DESC, id DESC
+          LIMIT 12`,
+      )
+      .all()
+      .map((row) => ({
+        day: String(row.day || ""),
+        platform: String(row.platform || ""),
+        pid: String(row.pid || ""),
+        kind: String(row.kind || ""),
+        detail: String(row.detail || ""),
+      }));
+    const today = beijingDay();
+    const daily = db
+      .prepare(
+        `SELECT d.pid, p.title, d.position, p.done
+           FROM daily_questions d
+           LEFT JOIN problems p ON p.platform = d.platform AND p.pid = d.pid
+          WHERE d.day = ?
+          ORDER BY d.position ASC`,
+      )
+      .all(today)
+      .map((row) => ({
+        pid: String(row.pid || ""),
+        title: String(row.title || ""),
+        position: Number(row.position || 0),
+        done: Boolean(row.done),
+      }));
+    const topicCounts = new Map();
+    const tagRows = db
+      .prepare("SELECT tags, done FROM problems WHERE platform = 'luogu'")
+      .all();
+    for (const row of tagRows) {
+      let tags = [];
+      try {
+        const parsed = JSON.parse(row.tags || "[]");
+        if (Array.isArray(parsed)) tags = parsed;
+      } catch {
+        tags = [];
+      }
+      const tops = new Set();
+      for (const tag of tags) {
+        const top = topicMap.get(String(tag).replace(/\ufeff/g, "").trim());
+        if (top) tops.add(top);
+      }
+      for (const top of tops) {
+        const entry = topicCounts.get(top) || { name: top, total: 0, done: 0 };
+        entry.total += 1;
+        if (row.done) entry.done += 1;
+        topicCounts.set(top, entry);
+      }
+    }
+    const topics = [...topicCounts.values()].sort(
+      (left, right) => right.total - left.total || left.name.localeCompare(right.name),
+    );
+    const route = buildAlgoRoute(db);
+    return {
+      platforms,
+      total: platforms.reduce((sum, item) => sum + item.total, 0),
+      done: platforms.reduce((sum, item) => sum + item.done, 0),
+      dayRows,
+      allDays,
+      recent,
+      today,
+      daily,
+      topics,
+      route,
+    };
+  });
+}
+
+async function learningProgress() {
+  let plan = {};
+  try {
+    plan = JSON.parse(await readFile(path.join(AI_INFRA_DIR, "plan.json"), "utf8"));
+  } catch {
+    plan = {};
+  }
+
+  const stages = [];
+  let pointsTotal = 0;
+  let pointsLearned = 0;
+  let lessonsTotal = 0;
+  let lessonsDone = 0;
+  for (const stage of plan.stages || []) {
+    const stageLessons = [];
+    for (const lesson of stage.lessons || []) {
+      const points = Array.isArray(lesson.points) ? lesson.points.length : 0;
+      const finished = lesson.status === "done" || lesson.status === "skipped";
+      const learned = finished
+        ? points
+        : Array.isArray(lesson.progress?.learnedPoints)
+          ? lesson.progress.learnedPoints.length
+          : 0;
+      pointsTotal += points;
+      pointsLearned += learned;
+      lessonsTotal += 1;
+      if (lesson.status === "done") lessonsDone += 1;
+      stageLessons.push({
+        id: String(lesson.id || ""),
+        title: String(lesson.title || lesson.id || ""),
+        status: String(lesson.status || "todo"),
+        pointsTotal: points,
+        pointsLearned: learned,
+      });
+    }
+    stages.push({
+      id: String(stage.id || ""),
+      title: String(stage.title || stage.id || ""),
+      lessons: stageLessons,
+    });
+  }
+
+  const daily = {};
+  const recent = [];
+  try {
+    const raw = await readFile(path.join(AI_INFRA_DIR, "log.jsonl"), "utf8");
+    for (const line of raw.split(/\r?\n/)) {
+      const text = line.trim();
+      if (!text) continue;
+      let entry;
+      try {
+        entry = JSON.parse(text);
+      } catch {
+        continue;
+      }
+      const day = entry?.ts ? beijingDayAt(entry.ts) : "";
+      if (day) daily[day] = (daily[day] || 0) + 1;
+      recent.push({
+        day,
+        event: String(entry?.event || ""),
+        lessonId: String(entry?.lessonId || ""),
+        covered: String(entry?.covered || ""),
+      });
+    }
+  } catch {
+    /* no learning log yet */
+  }
+  recent.reverse();
+
+  return {
+    subject: String(plan.subject || "ai-infra"),
+    title: String(plan.title || "AI Infra"),
+    goal: String(plan.goal?.summary || ""),
+    lessonsTotal,
+    lessonsDone,
+    pointsTotal,
+    pointsLearned,
+    percent:
+      pointsTotal > 0 ? Math.round((pointsLearned / pointsTotal) * 100) : 0,
+    stages,
+    daily,
+    recent: recent.slice(0, 10),
+  };
+}
+
+async function progressOverview(params) {
+  const requested = Number(params?.days);
+  const days = [7, 30, 90].includes(requested) ? requested : 30;
+  const dayKeys = recentDayKeys(days);
+  const algo = await algoProgress(dayKeys);
+  let cuda = null;
+  try {
+    cuda = await cudaOverview();
+  } catch {
+    cuda = null;
+  }
+  const learning = await learningProgress();
+
+  let cudaGroups = [];
+  if (cuda) {
+    const groupMap = new Map();
+    for (const bank of cuda.banks || []) {
+      const name = CUDA_BANK_GROUPS[bank.bank] || "其他";
+      const entry = groupMap.get(name) || { name, total: 0, done: 0, banks: [] };
+      entry.total += bank.total;
+      entry.done += bank.done;
+      entry.banks.push({
+        bank: bank.bank,
+        total: bank.total,
+        done: bank.done,
+      });
+      groupMap.set(name, entry);
+    }
+    cudaGroups = [...groupMap.values()].sort(
+      (left, right) => right.total - left.total || left.name.localeCompare(right.name),
+    );
+  }
+
+  let learningCategories = [];
+  try {
+    const roadmap = await loadSystemDesignRoadmap();
+    learningCategories = systemDesignTracks(roadmap, learning);
+  } catch {
+    learningCategories = [];
+  }
+
+  const daily = dayKeys.map((day) => ({ day, algo: 0, learning: 0 }));
+  const byDay = new Map(daily.map((entry) => [entry.day, entry]));
+  for (const row of algo.dayRows) {
+    const slot = byDay.get(row.day);
+    if (slot) slot.algo += row.n;
+  }
+  for (const [day, count] of Object.entries(learning.daily)) {
+    const slot = byDay.get(day);
+    if (slot) slot.learning += count;
+  }
+
+  const activeDays = new Set(algo.allDays);
+  for (const day of Object.keys(learning.daily)) activeDays.add(day);
+  let streakDays = 0;
+  let cursor = Date.now();
+  if (!activeDays.has(beijingDayAt(cursor))) cursor -= 86_400_000;
+  while (activeDays.has(beijingDayAt(cursor))) {
+    streakDays += 1;
+    cursor -= 86_400_000;
+  }
+
+  return {
+    days,
+    generatedAt: new Date().toISOString(),
+    daily,
+    summary: {
+      algo: {
+        total: algo.total,
+        done: algo.done,
+        platforms: algo.platforms,
+        topics: algo.topics,
+        route: algo.route,
+        today: algo.daily,
+        todayDay: algo.today,
+      },
+      cuda: cuda
+        ? {
+            total: cuda.total,
+            done: cuda.done,
+            banks: cuda.banks,
+            groups: cudaGroups,
+            stages: cuda.stages,
+          }
+        : null,
+      learning: {
+        title: learning.title,
+        lessonsTotal: learning.lessonsTotal,
+        lessonsDone: learning.lessonsDone,
+        pointsTotal: learning.pointsTotal,
+        pointsLearned: learning.pointsLearned,
+        percent: learning.percent,
+        stages: learning.stages,
+        categories: learningCategories,
+      },
+      activeDays: activeDays.size,
+      activeInRange: daily.filter((entry) => entry.algo + entry.learning > 0).length,
+      streakDays,
+    },
+    recent: {
+      algo: algo.recent,
+      learning: learning.recent,
+    },
+  };
+}
+
+async function coachAdvice(input) {
+  const force = Boolean(input?.force);
+  const day = beijingDay();
+  const cacheFile = path.join(COACH_DIR, `coach-${day}.json`);
+  if (!force) {
+    try {
+      const cached = JSON.parse(await readFile(cacheFile, "utf8"));
+      if (
+        cached &&
+        cached.date === day &&
+        typeof cached.text === "string" &&
+        cached.text.trim() !== ""
+      ) {
+        return {
+          date: day,
+          text: cached.text,
+          generatedAt: cached.generatedAt || null,
+          cached: true,
+        };
+      }
+    } catch {
+      /* no cache for today */
+    }
+  }
+
+  const apiKey = String(
+    process.env.DPH_COMPLETION_API_KEY || process.env.OPENAI_API_KEY || "",
+  ).trim();
+  if (apiKey === "") {
+    throw new Error("未配置模型凭据（OPENAI_API_KEY），无法生成学习建议");
+  }
+
+  const progress = await progressOverview({ days: 7 });
+  const summary = progress.summary;
+  const topicLine = (summary.algo.topics || [])
+    .slice(0, 12)
+    .map((topic) => `${topic.name} ${topic.done}/${topic.total}`)
+    .join("，");
+  const todayLine =
+    (summary.algo.today || [])
+      .map((item) => `${item.pid}${item.done ? "（已完成）" : "（待做）"}`)
+      .join("、") || "无";
+  const cudaLine = summary.cuda
+    ? `已做 ${summary.cuda.done}/${summary.cuda.total}；分类：${(
+        summary.cuda.groups || []
+      )
+        .map((group) => `${group.name} ${group.done}/${group.total}`)
+        .join("，")}`
+    : "pro5000 暂不可达";
+  const route = summary.algo.route;
+  const routeLine = route
+    ? `算法路线：${route.done}/${route.total}（${route.percent}%）；当前阶段：${
+        route.next?.stageTitle || "已完成"
+      }；下一题：${
+        route.next
+          ? `${route.next.groupTitle} · ${route.next.pid} ${route.next.title}`
+          : "无"
+      }`
+    : "算法路线：暂无";
+  const learning = summary.learning;
+  const lessonLine = (
+    learning.stages || []
+  )
+    .flatMap((stage) =>
+      (stage.lessons || []).map(
+        (lesson) => `${lesson.title} ${lesson.pointsLearned}/${lesson.pointsTotal}`,
+      ),
+    )
+    .join("；");
+  const systemTracks = (learning.categories || [])
+    .map((category) => `${category.name}${category.active ? "（进行中）" : "（待开）"}`)
+    .join("、");
+  const lines = [
+    `日期：${day}`,
+    `算法：已做 ${summary.algo.done}/${summary.algo.total}；今日三题：${todayLine}`,
+    routeLine,
+    `洛谷官方分主题进度：${topicLine || "暂无"}`,
+    `CUDA 算子：${cudaLine}`,
+    `系统设计路线：${systemTracks || "暂无"}`,
+    `系统设计 · AI Infra 推理系统：学习点 ${learning.pointsLearned}/${learning.pointsTotal}（${learning.percent}%），课程 ${learning.lessonsDone}/${learning.lessonsTotal}`,
+    `推理系统章节：${lessonLine || "暂无"}`,
+    `近 7 天活跃 ${summary.activeInRange} 天，连续打卡 ${summary.streakDays} 天`,
+  ];
+
+  const prompt = [
+    "你是我的学习教练，帮助我规划算法刷题、CUDA 算子练习和系统设计（含 AI Infra 推理系统）学习。",
+    "请根据下面今天的进度，用中文 Markdown 给出简洁、具体、可执行的学习建议：",
+    "1. 今天最该优先做的 2–3 件事（算法优先沿着既定路线推进，具体到题单、题目、章节或算子主题）；",
+    "2. 建议的时间分配（总计 30–60 分钟）；",
+    "3. 一个需要留意的薄弱点或提醒。",
+    "不要泛泛而谈，不要重复罗列数据，直接给建议。",
+    "",
+    "## 当前进度",
+    ...lines,
+  ].join("\n");
+
+  const base = COMPLETION_BASE_URL.replace(/\/+$/, "");
+  const response = await fetchWithRetry(`${base}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: COMPLETION_MODEL,
+      messages: [
+        {
+          role: "system",
+          content:
+            "你是一位务实的中文学习教练，擅长根据学习数据给出当天可执行的短计划。",
+        },
+        { role: "user", content: prompt },
+      ],
+      max_tokens: 900,
+      temperature: 0.6,
+      stream: false,
+      enable_thinking: false,
+    }),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(
+      `生成学习建议失败（HTTP ${response.status}）${detail ? `：${detail.slice(0, 160)}` : ""}`,
+    );
+  }
+  const payload = await response.json();
+  const text = String(payload?.choices?.[0]?.message?.content ?? "").trim();
+  if (text === "") throw new Error("模型没有返回学习建议");
+  const generatedAt = new Date().toISOString();
+  try {
+    await mkdir(COACH_DIR, { recursive: true });
+    await writeFile(
+      cacheFile,
+      JSON.stringify({ date: day, text, generatedAt }, null, 2),
+      "utf8",
+    );
+  } catch {
+    /* cache is best-effort */
+  }
+  return { date: day, text, generatedAt, cached: false };
+}
+
+async function readJsonBody(req, maxBytes = 32_768) {
+  const type = String(req?.headers?.["content-type"] || "");
+  if (!/^application\/json(?:\s*;|$)/i.test(type)) {
+    throw new Error("Content-Type 必须是 application/json");
+  }
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > maxBytes) throw new Error("请求体过大");
+    chunks.push(Buffer.from(chunk));
+  }
+  const raw = Buffer.concat(chunks).toString("utf8").trim();
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new Error("请求体不是合法 JSON");
+  }
+}
+
+function createRouteHandlers(connection) {
+  function withRequest(handler, method = "GET") {
+    return async (req, res) => {
+      const rejection = trustRejection(connection, req);
+      if (rejection !== undefined) {
+        sendError(
+          res,
+          rejection,
+          rejection === 401
+            ? "unauthenticated"
+            : rejection === 403
+              ? "forbidden"
+              : "connection service unavailable",
+        );
+        return;
+      }
+      const actual = String(req?.method || "GET").toUpperCase();
+      if (actual !== method && !(method === "GET" && actual === "HEAD")) {
+        if (typeof res.setHeader === "function") res.setHeader("allow", method);
+        sendError(res, 405, `${method} required`);
+        return;
+      }
+      try {
+        const url = new URL(req.url || "/", "http://localhost");
+        const payload = await handler(Object.fromEntries(url.searchParams.entries()));
+        sendJson(res, 200, { ok: true, ...payload });
+      } catch (error) {
+        sendError(res, 500, error instanceof Error ? error.message : String(error));
+      }
+    };
+  }
+
+  function withPost(handler, maxBytes = 32_768) {
+    return async (req, res) => {
+      const rejection = trustRejection(connection, req);
+      if (rejection !== undefined) {
+        sendError(
+          res,
+          rejection,
+          rejection === 401
+            ? "unauthenticated"
+            : rejection === 403
+              ? "forbidden"
+              : "connection service unavailable",
+        );
+        return;
+      }
+      if (String(req?.method || "").toUpperCase() !== "POST") {
+        if (typeof res.setHeader === "function") res.setHeader("allow", "POST");
+        sendError(res, 405, "POST required");
+        return;
+      }
+      try {
+        const body = await readJsonBody(req, maxBytes);
+        const payload = await handler(body);
+        sendJson(res, 200, { ok: true, ...payload });
+      } catch (error) {
+        sendError(res, 400, error instanceof Error ? error.message : String(error));
+      }
+    };
+  }
+
+  return {
+    algoOverview: withRequest(async () => algoOverview()),
+    algoRoute: withRequest(async () => algoRoute()),
+    algoGroup: withRequest(async (params) => algoGroup(params)),
+    algoProblems: withRequest(async (params) => algoProblems(params)),
+    algoProblem: withRequest(async (params) => algoProblem(params)),
+    algoSource: withPost(algoSource),
+    algoEditor: withRequest(async (params) => algoEditor(params)),
+    algoSave: withPost(algoSave, EDITOR_MAX_BYTES + 65_536),
+    algoComplete: withPost(algoComplete),
+    algoToggle: withPost(algoToggle),
+    algoTest: withPost(algoTest),
+    algoSubmit: withPost(algoSubmit),
+    cudaOverview: withRequest(async () => cudaOverview()),
+    cudaProblems: withRequest(async (params) => cudaProblems(params)),
+    cudaProblem: withRequest(async (params) => cudaProblem(params)),
+    cudaEditor: withRequest(async (params) => cudaEditor(params)),
+    cudaSave: withPost(cudaSave, 512 * 1024 + 65_536),
+    cudaComplete: withPost(algoComplete),
+    cudaTest: withPost(cudaTest),
+    cudaToggle: withPost(cudaToggle),
+    aiInfra: withRequest(async () => aiInfraOverview()),
+    systemDesign: withRequest(async () => systemDesignOverview()),
+    progress: withRequest(async (params) => progressOverview(params)),
+    coach: withPost(coachAdvice),
+    editorAsset: async (req, res) => {
+      const rejection = trustRejection(connection, req);
+      if (rejection !== undefined) {
+        sendError(res, rejection, "unavailable");
+        return;
+      }
+      const actual = String(req?.method || "GET").toUpperCase();
+      if (actual !== "GET" && actual !== "HEAD") {
+        if (typeof res.setHeader === "function") res.setHeader("allow", "GET");
+        sendError(res, 405, "GET required");
+        return;
+      }
+      try {
+        const bundle = await readFile(path.join(PLUGIN_DIR, "editor.js"));
+        res.writeHead(200, {
+          "content-type": "text/javascript; charset=utf-8",
+          "cache-control": "no-store",
+          "content-length": bundle.length,
+        });
+        res.end(actual === "HEAD" ? undefined : bundle);
+      } catch (error) {
+        sendError(res, 500, error instanceof Error ? error.message : String(error));
+      }
+    },
+  };
+}
+
+export function apply(ctx) {
+  ctx.inject(["webServer", "connection"], (webCtx) => {
+    const connection = Reflect.get(webCtx, "connection");
+    const handlers = createRouteHandlers(connection);
+    const routes = [
+      ["/algo/overview", handlers.algoOverview],
+      ["/algo/route", handlers.algoRoute],
+      ["/algo/group", handlers.algoGroup],
+      ["/algo/problems", handlers.algoProblems],
+      ["/algo/problem", handlers.algoProblem],
+      ["/algo/source", handlers.algoSource],
+      ["/algo/editor", handlers.algoEditor],
+      ["/algo/save", handlers.algoSave],
+      ["/algo/complete", handlers.algoComplete],
+      ["/algo/toggle", handlers.algoToggle],
+      ["/algo/test", handlers.algoTest],
+      ["/algo/submit", handlers.algoSubmit],
+      ["/cuda/overview", handlers.cudaOverview],
+      ["/cuda/problems", handlers.cudaProblems],
+      ["/cuda/problem", handlers.cudaProblem],
+      ["/cuda/editor", handlers.cudaEditor],
+      ["/cuda/save", handlers.cudaSave],
+      ["/cuda/complete", handlers.cudaComplete],
+      ["/cuda/test", handlers.cudaTest],
+      ["/cuda/toggle", handlers.cudaToggle],
+      ["/ai-infra", handlers.aiInfra],
+      ["/system-design", handlers.systemDesign],
+      ["/progress", handlers.progress],
+      ["/coach", handlers.coach],
+    ];
+    for (const [suffix, handler] of routes) {
+      webCtx.effect(
+        () =>
+          webCtx.webServer.register({
+            auth: "required",
+            kind: "exact",
+            path: `${ROUTE_PREFIX}${suffix}`,
+            handler,
+          }),
+        `dsh-practice-hub: ${suffix}`,
+      );
+    }
+    webCtx.effect(
+      () =>
+        webCtx.webServer.register({
+          auth: "required",
+          kind: "exact",
+          path: "/dsh-practice-hub/editor.js",
+          handler: handlers.editorAsset,
+        }),
+      "dsh-practice-hub: editor asset",
+    );
+  });
+}
+
+export const __internal = {
+  algoOverview,
+  algoRoute,
+  algoGroup,
+  algoProblems,
+  algoProblem,
+  algoEditor,
+  algoSave,
+  algoComplete,
+  algoToggle,
+  cudaOverview,
+  cudaProblems,
+  cudaProblem,
+  cudaEditor,
+  cudaSave,
+  cudaTest,
+  cudaToggle,
+  aiInfraOverview,
+  systemDesignOverview,
+  progressOverview,
+  coachAdvice,
+  createRouteHandlers,
+};

@@ -1,0 +1,3630 @@
+/**
+ * Practice Hub client panel.
+ *
+ * A practice hub for the algorithm roadmap, the remote CUDA operator lab on
+ * pro5000, and the system design learning tracks (including AI Infra).
+ */
+
+window.__ModuleLoader__.load({
+  id: "dsh-practice-hub",
+  factory(require) {
+    const React = require("react");
+    const h = React.createElement;
+    const { useEffect, useMemo, useState } = React;
+    let MarkdownText = null;
+    try {
+      MarkdownText =
+        require("@deepseek-ai/dsh-client-ui-primitives").MarkdownText || null;
+    } catch {
+      MarkdownText = null;
+    }
+
+    const PANEL_ID = "practice-hub";
+    const API_BASE = (() => {
+      try {
+        const src = document.currentScript && document.currentScript.src;
+        if (typeof src === "string" && src) {
+          const url = new URL(src, window.location.href);
+          const match = /^(.*)\/plugins\//.exec(url.pathname);
+          if (match) return `${match[1]}/dsh-practice-hub/api`;
+        }
+      } catch {
+        /* root deployment */
+      }
+      return "/dsh-practice-hub/api";
+    })();
+
+    const STYLE = `
+.dph-panel{
+  height:100%;min-height:0;display:flex;flex-direction:column;
+  --dph-accent:#2b7fff;
+  --dph-accent-learn:var(--dsw-alias-state-success-primary,#22c55e);
+  --dph-accent-cuda:#f59e0b;
+  --dph-shadow:var(--dsw-shadow-lv1,0 2px 4px #0000000d),var(--dsw-shadow-lv1-blur,0 4px 12px #00000005);
+  --dph-code-keyword:#8250df;
+  --dph-code-type:#0550ae;
+  --dph-code-string:#0a7a3e;
+  --dph-code-number:#b35900;
+  --dph-code-comment:#5f6b7a;
+  --dph-code-func:#8250df;
+  --dph-code-var:#11161d;
+  --dph-code-op:#3f4a59;
+  background:var(--dsw-alias-bg-base,#fff);
+  color:var(--dsw-alias-label-primary,#0f1115);
+  font-family:inherit;font-size:13px;line-height:1.5
+}
+html[data-sm-theme="dark"] .dph-panel,
+html[data-ds-theme="dark"] .dph-panel,
+body[data-ds-dark-theme] .dph-panel {
+  --dph-code-keyword:#ff7b72;
+  --dph-code-type:#79c0ff;
+  --dph-code-string:#a5d6ff;
+  --dph-code-number:#79c0ff;
+  --dph-code-comment:#8b949e;
+  --dph-code-func:#d2a8ff;
+  --dph-code-var:#f3f6fa;
+  --dph-code-op:#cbd4e0;
+}
+.dph-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px 14px;background:transparent}
+.dph-kicker{font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--dsw-alias-label-tertiary)}
+.dph-title h1{margin:2px 0 0;font-size:20px;font-weight:500;line-height:28px}
+.dph-sub{margin:4px 0 0;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.dph-topActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dph-btn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;line-height:18px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dph-btn:hover{border-color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dph-btn:disabled{opacity:.55;cursor:default}
+.dph-btn.primary{border-color:transparent;background:var(--dsw-alias-button-primary-fill);color:var(--dsw-alias-label-primary-inverted)}
+.dph-btn.primary:hover{border-color:transparent;background:var(--dsw-alias-button-primary-fill);color:var(--dsw-alias-label-primary-inverted);opacity:.86}
+.dph-btn.ghost{background:transparent;border-color:transparent}
+.dph-btn.ghost:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dph-tabs{flex:none;display:flex;gap:2px;padding:0 24px;border-bottom:1px solid var(--dsw-alias-border-l2);background:transparent}
+.dph-tab{appearance:none;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);padding:9px 12px 10px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.dph-tab:hover{color:var(--dsw-alias-label-primary)}
+.dph-tab.is-active{color:var(--dsw-alias-label-primary);font-weight:600;border-bottom-color:currentColor}
+.dph-tabCount{font-size:10.5px;font-weight:500;color:var(--dsw-alias-label-tertiary);background:var(--dsw-alias-interactive-bg-hover);border-radius:999px;padding:1px 7px}
+.dph-body{flex:1;min-height:0;overflow:hidden;padding:16px 24px 22px}
+.dph-grid{display:grid;grid-template-columns:minmax(320px,480px) minmax(0,1fr);gap:12px;height:100%;min-height:0}
+.dph-grid.has-editor{grid-template-columns:minmax(210px,270px) minmax(0,.85fr) minmax(420px,1.15fr)}
+.dph-pane{min-height:0;overflow:auto;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dph-shadow)}
+.dph-listPane{padding:14px;display:flex;flex-direction:column;gap:12px}
+.dph-detailPane{padding:18px 20px}
+.dph-editorPane{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.dph-editorTop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 13px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
+.dph-editorTitle{font-size:12.5px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dph-editorSub{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-top:2px}
+.dph-editorActs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dph-editorHost{flex:1;min-height:0;overflow:hidden;background:var(--dsw-alias-bg-layer-1)}
+.dph-editorWrap{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.dph-editorOverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:12.5px;text-align:center;z-index:2}
+.dph-editorHost .cm-editor{height:100%;font-size:13px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary)}
+.dph-editorHost .cm-scroller{overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,"SF Mono",monospace;line-height:1.55}
+.dph-editorHost .cm-gutters{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-tertiary);border-right:1px solid var(--dsw-alias-border-l1)}
+.dph-editorHost .cm-activeLine{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,transparent)}
+.dph-editorHost .cm-activeLineGutter{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 12%,transparent)}
+.dph-editorHost .cm-selectionBackground,.dph-editorHost .cm-focused .cm-selectionBackground{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 28%,transparent)!important}
+.dph-editorHost .cm-cursor{border-left-color:var(--dsw-alias-label-primary)}
+.dph-editorHost .cm-tooltip{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2)}
+.dph-editorHost .cm-tooltip-autocomplete>ul>li[aria-selected]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dph-ghost{opacity:.42;font-style:italic;white-space:pre;pointer-events:none}
+.dph-editorStatus{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);font-size:11px;color:var(--dsw-alias-label-secondary)}
+.dph-editorOutput{flex:none;max-height:210px;overflow:auto;padding:10px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:7px}
+.dph-progress{padding:18px 20px 24px;overflow:auto;height:100%;display:flex;flex-direction:column;gap:12px}
+.dph-progressHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dph-progressTitle{margin:0;font-size:20px;font-weight:500;line-height:28px}
+.dph-progressMeta{font-size:11.5px;color:var(--dsw-alias-label-tertiary)}
+.dph-seg{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--dsw-alias-interactive-bg-hover);border:1px solid var(--dsw-alias-border-l1)}
+.dph-segBtn{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);border-radius:5px;padding:3px 9px;font:inherit;font-size:11.5px;line-height:16px;cursor:pointer;white-space:nowrap}
+.dph-segBtn:hover{color:var(--dsw-alias-label-primary)}
+.dph-segBtn.is-on{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:var(--dsw-shadow-lv1)}
+.dph-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.dph-kpi{background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.dph-kpiLabel{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dph-kpiValue{font-size:20px;font-weight:600;line-height:26px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dph-kpiSub{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dph-card{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:14px 16px;min-width:0}
+.dph-cardHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dph-cardTitle{font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary)}
+.dph-cardSub{font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.dph-chart{display:flex;align-items:flex-end;gap:3px;height:130px}
+.dph-chartCol{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.dph-chartStack{width:100%;max-width:14px;display:flex;flex-direction:column-reverse;justify-content:flex-start}
+.dph-chartBar{width:100%;border-radius:2px 2px 0 0;background:var(--dph-accent);opacity:.9}
+.dph-chartBar.is-learn{background:var(--dph-accent-learn)}
+.dph-chartBar.is-empty{background:var(--dsw-alias-interactive-bg-hover);height:2px;opacity:1;border-radius:2px}
+.dph-chartLabels{display:flex;gap:3px;margin-top:5px}
+.dph-chartLabel{flex:1;min-width:0;text-align:center;font-size:10px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
+.dph-legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dsw-alias-label-secondary)}
+.dph-legendDot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.dph-progressCols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;align-items:start}
+.dph-subjectGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dph-subjectCard{background:var(--dsw-alias-interactive-bg-hover);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.dph-subjectTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.dph-subjectName{font-size:12px;font-weight:600}
+.dph-subjectValue{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dph-subjectSub{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.dph-bar{height:7px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);overflow:hidden;margin-top:4px}
+.dph-barFill{height:100%;border-radius:999px;background:var(--dph-accent)}
+.dph-barFill.is-learn{background:var(--dph-accent-learn)}
+.dph-barFill.is-cuda{background:var(--dph-accent-cuda)}
+.dph-lessonRows{display:flex;flex-direction:column;gap:10px}
+.dph-lessonRow{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.dph-lessonRow:last-child{border-bottom:0;padding-bottom:0}
+.dph-lessonTop{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px}
+.dph-lessonMeta{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.dph-recentRows{display:flex;flex-direction:column;gap:2px}
+.dph-recentRow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:12px}
+.dph-recentRow:last-child{border-bottom:0}
+.dph-recentDay{font-size:11px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
+.dph-recentText{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dph-todayGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dph-todayCard{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);border-radius:9px;padding:8px 10px;font-size:12px;min-width:0}
+.dph-todayCard.is-done{border-color:var(--dsw-alias-state-success-primary)}
+.dph-todayCard b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dph-todayCard span{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.dph-coachBody .dph-markdown{padding:0;border:0;background:transparent}
+.dph-topicCols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dph-topicBlock{min-width:0;display:flex;flex-direction:column;gap:6px}
+.dph-topicBlockTitle{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}
+.dph-topicGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dph-topicItem{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:6px 8px;background:var(--dsw-alias-bg-layer-2);min-width:0}
+.dph-topicItem.is-muted{opacity:.62}
+.dph-topicTop{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;min-width:0}
+.dph-topicName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dph-topicValue{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dph-topicItem .dph-bar{margin-top:4px;height:5px}
+.dph-summary{padding:13px 14px;border-radius:12px;background:var(--dsw-alias-bg-layer-2,#fff);border:1px solid var(--dsw-alias-border-l2)}
+.dph-summary h2{margin:0 0 4px;font-size:15px}
+.dph-summary p{margin:0;color:var(--dsw-alias-label-secondary,#67707c);font-size:12.5px}
+.dph-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.dph-stat{border:1px solid var(--dsw-alias-border-l1,#dfe3e8);background:var(--dsw-alias-bg-layer-1,#fff);border-radius:8px;padding:5px 8px;font-size:11.5px;color:var(--dsw-alias-label-secondary,#67707c)}
+.dph-stat b{color:var(--dsw-alias-label-primary,#20242a)}
+.dph-sectionTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 6px;color:var(--dsw-alias-label-secondary,#67707c);font-size:11.5px;font-weight:700;letter-spacing:.03em}
+.dph-today{display:flex;flex-direction:column;gap:7px}
+.dph-problemButton{width:100%;text-align:left;appearance:none;border:1px solid var(--dsw-alias-border-l1,#dfe3e8);background:var(--dsw-alias-bg-layer-1,#fff);border-radius:10px;padding:9px 11px;cursor:pointer;color:inherit;display:flex;align-items:flex-start;gap:9px}
+.dph-problemButton:hover{border-color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-interactive-bg-hover)}
+.dph-problemButton.is-selected{border-color:var(--dsw-alias-label-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent)}
+.dph-dot{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px;background:var(--dsw-alias-border-l3,#aeb7c2)}
+.dph-dot.is-done{background:var(--dsw-alias-state-success-primary,#2d9d63)}
+.dph-problemMain{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.dph-problemTitle{font-size:12.5px;line-height:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dph-problemMeta{font-size:11px;color:var(--dsw-alias-label-tertiary,#7b8491);display:flex;gap:6px;flex-wrap:wrap}
+.dph-badge{display:inline-flex;align-items:center;border-radius:5px;padding:1px 5px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);font-size:10.5px}
+.dph-badge.is-done{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 16%,transparent);color:var(--dsw-alias-state-success-primary)}
+.dph-toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.dph-input,.dph-select{border:1px solid var(--dsw-alias-border-l2,#cfd5dd);background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#20242a);border-radius:9px;padding:7px 9px;font:inherit;font-size:12px;min-width:0}
+.dph-input{flex:1;min-width:150px}
+.dph-select{max-width:170px}
+.dph-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;font-size:11.5px;color:var(--dsw-alias-label-tertiary,#7b8491)}
+.dph-empty{padding:20px 12px;text-align:center;color:var(--dsw-alias-label-tertiary,#7b8491);font-size:12px}
+.dph-error{padding:10px 12px;border:1px solid var(--dsw-alias-state-error-primary);border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 8%,transparent);color:var(--dsw-alias-state-error-primary);font-size:12px;white-space:pre-wrap}
+.dph-detailHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--dsw-alias-border-l1,#dfe3e8);padding-bottom:12px;margin-bottom:14px}
+.dph-detailHead h2{margin:0;font-size:18px;line-height:25px}
+.dph-detailMeta{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;color:var(--dsw-alias-label-secondary,#67707c);font-size:12px}
+.dph-detailActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.dph-actionResult{margin:12px 0;padding:11px 13px;border:1px solid var(--dsw-alias-border-l1);border-radius:11px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:7px}
+.dph-actionResult.is-error{border-color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 8%,transparent)}
+.dph-actionTitle{font-size:12.5px;font-weight:700;color:var(--dsw-alias-label-primary)}
+.dph-actionText{margin:0;font-size:12px;line-height:1.7;color:var(--dsw-alias-label-secondary)}
+.dph-actionCode{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,"SF Mono",monospace;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:10px;max-height:240px;overflow:auto;color:var(--dsw-alias-label-primary)}
+.dph-statement{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.7 ui-monospace,SFMono-Regular,Consolas,"SF Mono",monospace;background:var(--dsw-alias-bg-layer-2,#f5f6f8);border:1px solid var(--dsw-alias-border-l1,#dfe3e8);border-radius:12px;padding:14px 15px;color:var(--dsw-alias-label-primary,#20242a)}
+.dph-markdown{padding:14px 16px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);overflow:auto;overflow-wrap:anywhere}
+.dph-markdown img{max-width:100%;height:auto;border-radius:8px}
+.dph-markdown table{display:block;max-width:100%;overflow:auto}
+.dph-detailHint{padding:38px 20px;text-align:center;color:var(--dsw-alias-label-tertiary,#7b8491)}
+.dph-stageList{display:flex;flex-wrap:wrap;gap:6px}
+.dph-stageChip{border:1px solid var(--dsw-alias-border-l1,#dfe3e8);background:var(--dsw-alias-bg-layer-1,#fff);border-radius:999px;padding:4px 9px;font-size:11px;color:var(--dsw-alias-label-secondary,#67707c)}
+.dph-stageChip b{color:var(--dsw-alias-label-primary);margin-right:3px}
+.dph-progressStack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dph-routeStage{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:9px 10px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:6px;min-width:0}
+.dph-routeStage.is-current{border-color:var(--dph-accent)}
+.dph-routeStageHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;font-weight:600}
+button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:100%;padding:0;cursor:pointer;color:inherit;font:inherit;font-weight:600;text-align:left}
+.dph-routeStageSub{font-size:11px;color:var(--dsw-alias-label-tertiary);line-height:1.5}
+.dph-routeGroups{display:flex;flex-wrap:wrap;gap:5px}
+.dph-routeGroup{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);border-radius:8px;padding:4px 7px;font:inherit;font-size:11px;line-height:15px;cursor:pointer;text-align:left}
+.dph-routeGroup:hover{border-color:var(--dsw-alias-label-secondary);color:var(--dsw-alias-label-primary)}
+.dph-routeGroup.is-active{border-color:var(--dph-accent);color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dph-accent) 10%,transparent);font-weight:600}
+.dph-routeGroup b{font-weight:600;color:var(--dsw-alias-label-tertiary);margin-left:4px;font-variant-numeric:tabular-nums}
+.dph-routeGuides{display:flex;flex-wrap:wrap;gap:8px;font-size:11px}
+.dph-routeGuide{color:var(--dph-accent);text-decoration:none}
+.dph-routeGuide:hover{text-decoration:underline}
+.dph-routeNext{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:9px 10px;background:var(--dsw-alias-bg-layer-2)}
+.dph-routeNextMain{min-width:0;display:flex;flex-direction:column;gap:2px}
+.dph-routeNextTitle{font-size:12.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dph-routeNextSub{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.dph-trackList{display:flex;flex-direction:column;gap:7px}
+.dph-trackBtn{appearance:none;width:100%;text-align:left;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:inherit;border-radius:10px;padding:9px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.dph-trackBtn:hover{border-color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-interactive-bg-hover)}
+.dph-trackBtn.is-active{border-color:var(--dph-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--dph-accent) 14%,transparent)}
+.dph-trackBtn.is-muted{opacity:.78}
+.dph-trackTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600}
+.dph-trackStatus{font-size:10.5px;font-weight:500;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
+.dph-trackStatus.is-active{color:var(--dsw-alias-state-success-primary)}
+.dph-trackSummary{font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.5}
+.dph-trackTopics{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
+.dph-refLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:11.5px}
+.dph-link{color:var(--dph-accent);text-decoration:none}
+.dph-link:hover{text-decoration:underline}
+.dph-lessons{display:flex;flex-direction:column;gap:12px}
+.dph-lesson{border:1px solid var(--dsw-alias-border-l1,#dfe3e8);border-radius:12px;padding:12px 13px;background:var(--dsw-alias-bg-layer-1,#fff)}
+.dph-lesson h3{margin:0 0 3px;font-size:14px}
+.dph-lesson p{margin:0;color:var(--dsw-alias-label-secondary,#67707c);font-size:12px}
+.dph-lessonQuestions{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+.dph-miniQuestion{appearance:none;border:1px solid var(--dsw-alias-border-l1,#dfe3e8);background:var(--dsw-alias-bg-layer-2,#f7f8fa);border-radius:8px;padding:7px 9px;text-align:left;font-size:12px;color:inherit;cursor:pointer}
+.dph-miniQuestion:hover{border-color:var(--dsw-alias-label-secondary)}
+.dph-rubric{margin:8px 0 0;padding-left:18px;color:var(--dsw-alias-label-secondary,#67707c);font-size:12px;line-height:1.8}
+.dph-detailsBox{margin-top:12px;border:1px solid var(--dsw-alias-border-l1,#dfe3e8);border-radius:10px;padding:10px 12px;background:var(--dsw-alias-bg-layer-2,#f7f8fa)}
+.dph-detailsBox summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary,#67707c)}
+.dph-detailsBox h4{margin:10px 0 3px;font-size:12px}
+.dph-detailsBox p{margin:3px 0;font-size:12px;line-height:1.65}
+@media (max-width:900px){
+  .dph-top{padding:14px 16px 10px;align-items:flex-start;flex-direction:column}
+  .dph-tabs{padding:8px 16px 0;overflow:auto}
+  .dph-body{padding:12px 14px 18px;overflow:auto}
+  .dph-grid{grid-template-columns:1fr;height:auto}
+  .dph-grid.has-editor{grid-template-columns:1fr;height:auto}
+  .dph-pane{overflow:visible}
+  .dph-editorPane{min-height:460px}
+  .dph-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dph-progressCols{grid-template-columns:1fr}
+  .dph-subjectGrid{grid-template-columns:1fr}
+  .dph-todayGrid{grid-template-columns:1fr}
+  .dph-topicCols{grid-template-columns:1fr}
+  .dph-progress{height:auto;overflow:visible}
+}
+@media (max-width:1200px){
+  .dph-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+`;
+
+    function injectStyles() {
+      const style = document.createElement("style");
+      style.id = "dsh-practice-hub/styles";
+      style.textContent = STYLE;
+      (document.head || document.documentElement).append(style);
+      return () => style.remove();
+    }
+
+    function PracticeIcon({ size = 18 }) {
+      return h(
+        "svg",
+        {
+          width: size,
+          height: size,
+          viewBox: "0 0 24 24",
+          fill: "none",
+          "aria-hidden": true,
+        },
+        h("path", {
+          d: "M5 4.5h11.5a2 2 0 0 1 2 2V19H7a2 2 0 0 1-2-2V4.5Z",
+          stroke: "currentColor",
+          strokeWidth: 1.6,
+          strokeLinejoin: "round",
+        }),
+        h("path", {
+          d: "M5 16.5h13.5M8 8.5h7.5M8 11.5h5.5",
+          stroke: "currentColor",
+          strokeWidth: 1.6,
+          strokeLinecap: "round",
+        }),
+      );
+    }
+
+    async function apiGet(path, signal) {
+      const response = await fetch(`${API_BASE}${path}`, {
+        method: "GET",
+        credentials: "same-origin",
+        headers: { accept: "application/json" },
+        signal,
+      });
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        /* non-json error body */
+      }
+      if (!response.ok || !data || data.ok === false) {
+        throw new Error(data?.error || `请求失败（HTTP ${response.status}）`);
+      }
+      return data;
+    }
+
+    async function apiPost(path, body) {
+      const response = await fetch(`${API_BASE}${path}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          accept: "application/json",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(body ?? {}),
+      });
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        /* non-json error body */
+      }
+      if (!response.ok || !data || data.ok === false) {
+        throw new Error(data?.error || `请求失败（HTTP ${response.status}）`);
+      }
+      return data;
+    }
+
+    function formatNumber(value) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n.toLocaleString("zh-CN") : "0";
+    }
+
+    const PLATFORM_LABELS = { luogu: "洛谷", acwing: "AcWing", poj: "POJ" };
+
+    function platformLabel(value) {
+      return PLATFORM_LABELS[value] || String(value || "");
+    }
+
+    const MARKDOWN_LABELS = {
+      code: {
+        copyLabel: "复制",
+        copiedLabel: "已复制",
+        toolbarLabels: {
+          codeLabel: "代码",
+          wrapLabel: "换行",
+          unwrapLabel: "不换行",
+        },
+      },
+      footnotes: "脚注",
+    };
+
+    function RichText({ text, variant = "body", className = "dph-markdown" }) {
+      const source = String(text ?? "");
+      if (MarkdownText) {
+        return h(
+          "div",
+          { className },
+          h(MarkdownText, {
+            text: source,
+            labels: MARKDOWN_LABELS,
+            variant,
+          }),
+        );
+      }
+      return h("pre", { className: `${className} dph-statement` }, source);
+    }
+
+    function useDebounced(value, delay = 280) {
+      const [debounced, setDebounced] = useState(value);
+      useEffect(() => {
+        const timer = window.setTimeout(() => setDebounced(value), delay);
+        return () => window.clearTimeout(timer);
+      }, [value, delay]);
+      return debounced;
+    }
+
+    function CopyButton({ text, label = "复制命令" }) {
+      const [state, setState] = useState("idle");
+      const onClick = async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setState("copied");
+          window.setTimeout(() => setState("idle"), 1400);
+        } catch {
+          setState("failed");
+        }
+      };
+      return h(
+        "button",
+        { type: "button", className: "dph-btn", onClick },
+        state === "copied" ? "已复制" : state === "failed" ? "复制失败" : label,
+      );
+    }
+
+    const EDITOR_SCRIPT_URL = "/dsh-practice-hub/editor.js";
+
+    function loadCodeMirror() {
+      if (window.__DPH_CODEMIRROR__) return Promise.resolve(window.__DPH_CODEMIRROR__);
+      if (window.__DPH_CODEMIRROR_PROMISE__) return window.__DPH_CODEMIRROR_PROMISE__;
+      const promise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = EDITOR_SCRIPT_URL;
+        script.async = true;
+        script.onload = () => {
+          if (window.__DPH_CODEMIRROR__) resolve(window.__DPH_CODEMIRROR__);
+          else reject(new Error("编辑器脚本已加载，但未初始化"));
+        };
+        script.onerror = () => reject(new Error("编辑器脚本加载失败"));
+        document.head.appendChild(script);
+      });
+      window.__DPH_CODEMIRROR_PROMISE__ = promise;
+      promise.catch(() => {
+        if (window.__DPH_CODEMIRROR_PROMISE__ === promise) {
+          window.__DPH_CODEMIRROR_PROMISE__ = null;
+        }
+      });
+      return promise;
+    }
+
+    function createCodeMirrorEngine(lib, host, initialDoc, callbacks) {
+      const {
+        basicSetup,
+        cpp,
+        EditorView,
+        EditorState,
+        keymap,
+        Decoration,
+        WidgetType,
+        StateField,
+        StateEffect,
+        Prec,
+        indentUnit,
+        indentMore,
+        indentLess,
+        HighlightStyle,
+        syntaxHighlighting,
+        tags,
+      } = lib;
+
+      const setGhost = StateEffect.define();
+      class GhostWidget extends WidgetType {
+        constructor(text) {
+          super();
+          this.text = text;
+        }
+        eq(other) {
+          return Boolean(other) && other.text === this.text;
+        }
+        toDOM() {
+          const span = document.createElement("span");
+          span.className = "dph-ghost";
+          span.textContent = this.text;
+          return span;
+        }
+        ignoreEvent() {
+          return true;
+        }
+      }
+
+      const ghostField = StateField.define({
+        create: () => null,
+        update(value, tr) {
+          if (tr.docChanged || tr.selection) value = null;
+          for (const effect of tr.effects) {
+            if (effect.is(setGhost)) value = effect.value;
+          }
+          return value;
+        },
+        provide: (field) =>
+          EditorView.decorations.from(field, (value) => {
+            if (!value) return Decoration.none;
+            return Decoration.set([
+              Decoration.widget({
+                widget: new GhostWidget(value.text),
+                side: 1,
+              }).range(value.from),
+            ]);
+          }),
+      });
+
+      const highlight = HighlightStyle.define([
+        { tag: tags.keyword, color: "var(--dph-code-keyword)" },
+        {
+          tag: [tags.typeName, tags.className, tags.namespace],
+          color: "var(--dph-code-type)",
+        },
+        { tag: [tags.string, tags.character], color: "var(--dph-code-string)" },
+        {
+          tag: [tags.number, tags.bool, tags.null],
+          color: "var(--dph-code-number)",
+        },
+        {
+          tag: [tags.comment, tags.lineComment, tags.blockComment],
+          color: "var(--dph-code-comment)",
+          fontStyle: "italic",
+        },
+        {
+          tag: [tags.function(tags.variableName), tags.labelName],
+          color: "var(--dph-code-func)",
+        },
+        {
+          tag: [tags.operator, tags.punctuation],
+          color: "var(--dph-code-op)",
+        },
+        {
+          tag: [tags.variableName, tags.propertyName],
+          color: "var(--dph-code-var)",
+        },
+      ]);
+
+      const editorKeymap = Prec.highest(
+        keymap.of([
+          {
+            key: "Tab",
+            run: (view) => {
+              const ghost = view.state.field(ghostField, false);
+              if (ghost && ghost.from === view.state.selection.main.head) {
+                view.dispatch({
+                  changes: { from: ghost.from, insert: ghost.text },
+                  selection: { anchor: ghost.from + ghost.text.length },
+                  effects: setGhost.of(null),
+                });
+                return true;
+              }
+              return indentMore(view);
+            },
+          },
+          {
+            key: "Shift-Tab",
+            run: indentLess,
+          },
+          {
+            key: "Mod-s",
+            preventDefault: true,
+            run: () => {
+              if (typeof callbacks.onSave === "function") callbacks.onSave();
+              return true;
+            },
+          },
+          {
+            key: "Ctrl-Space",
+            preventDefault: true,
+            run: () => {
+              if (typeof callbacks.onComplete === "function") callbacks.onComplete();
+              return true;
+            },
+          },
+        ]),
+      );
+
+      const state = EditorState.create({
+        doc: initialDoc,
+        extensions: [
+          basicSetup,
+          cpp(),
+          indentUnit.of("    "),
+          EditorState.tabSize.of(4),
+          syntaxHighlighting(highlight),
+          ghostField,
+          editorKeymap,
+          EditorView.updateListener.of((update) => {
+            if (update.docChanged && typeof callbacks.onDocChange === "function") {
+              callbacks.onDocChange();
+            }
+          }),
+        ],
+      });
+      const view = new EditorView({ state, parent: host });
+      try {
+        view.focus();
+      } catch {
+        /* focus is best-effort */
+      }
+      return {
+        view,
+        getDoc: () => view.state.doc.toString(),
+        getCursor: () => view.state.selection.main.head,
+        setGhost: (from, text) => {
+          if (from === view.state.selection.main.head) {
+            view.dispatch({ effects: setGhost.of({ from, text }) });
+          }
+        },
+        clearGhost: () => {
+          view.dispatch({ effects: setGhost.of(null) });
+        },
+        focus: () => view.focus(),
+        destroy: () => view.destroy(),
+      };
+    }
+
+    function ProblemEditor({ problem, kind = "algo", onClose, onProgress }) {
+      const isCuda = kind === "cuda";
+      const problemKey = isCuda
+        ? `cuda:${problem.bank}:${problem.id}`
+        : `algo:${problem.platform}:${problem.pid}`;
+      const editorApi = isCuda
+        ? {
+            header: `${problem.bank} #${problem.id} ${problem.title || ""}`.trim(),
+            fileHint: `${problem.bank}/${problem.id}/solution.cu`,
+            editorPath: `/cuda/editor?bank=${encodeURIComponent(problem.bank)}&id=${encodeURIComponent(problem.id)}`,
+            sourcePath: "/cuda/editor",
+            sourceBody: () => ({ bank: problem.bank, id: problem.id }),
+            savePath: "/cuda/save",
+            saveBody: (code) => ({ bank: problem.bank, id: problem.id, code }),
+            completePath: "/cuda/complete",
+            completeBody: (prefix, suffix) => ({
+              path: `${problem.bank}/${problem.id}/solution.cu`,
+              prefix,
+              suffix,
+              language: "cuda",
+            }),
+            testPath: "/cuda/test",
+            testBody: () => ({ bank: problem.bank, id: problem.id }),
+            submitPath: null,
+            togglePath: "/cuda/toggle",
+            toggleBody: () => ({ bank: problem.bank, id: problem.id }),
+          }
+        : {
+            header: `${problem.pid} ${problem.title || ""}`.trim(),
+            fileHint: `${problem.platform}/${problem.pid}/main.cpp`,
+            editorPath: `/algo/editor?platform=${encodeURIComponent(problem.platform)}&pid=${encodeURIComponent(problem.pid)}`,
+            sourcePath: "/algo/source",
+            sourceBody: () => ({ platform: problem.platform, pid: problem.pid }),
+            savePath: "/algo/save",
+            saveBody: (code) => ({ platform: problem.platform, pid: problem.pid, code }),
+            completePath: "/algo/complete",
+            completeBody: (prefix, suffix) => ({
+              path: `${problem.platform}/${problem.pid}/main.cpp`,
+              prefix,
+              suffix,
+              language: "cpp",
+            }),
+            testPath: "/algo/test",
+            testBody: () => ({ platform: problem.platform, pid: problem.pid }),
+            submitPath: "/algo/submit",
+            submitBody: () => ({ platform: problem.platform, pid: problem.pid }),
+            togglePath: null,
+            toggleBody: () => ({}),
+          };
+      const hostRef = React.useRef(null);
+      const engineRef = React.useRef(null);
+      const savedTextRef = React.useRef("");
+      const dirtyRef = React.useRef(false);
+      const savingRef = React.useRef(false);
+      const actionRef = React.useRef("");
+      const completionSeqRef = React.useRef(0);
+      const completionTimerRef = React.useRef(null);
+
+      const [loading, setLoading] = useState(true);
+      const [loadError, setLoadError] = useState("");
+      const [dirty, setDirty] = useState(false);
+      const [saving, setSaving] = useState(false);
+      const [busy, setBusy] = useState("");
+      const [completionState, setCompletionState] = useState("idle");
+      const [output, setOutput] = useState(null);
+      const [fileInfo, setFileInfo] = useState(null);
+
+      const saveCode = async () => {
+        const engine = engineRef.current;
+        if (!engine || savingRef.current) return false;
+        savingRef.current = true;
+        setSaving(true);
+        try {
+          const code = engine.getDoc();
+          await apiPost(editorApi.savePath, editorApi.saveBody(code));
+          savedTextRef.current = code;
+          dirtyRef.current = false;
+          setDirty(false);
+          setOutput({ kind: "save", ok: true });
+          return true;
+        } catch (error) {
+          setOutput({
+            kind: "save",
+            ok: false,
+            message: error instanceof Error ? error.message : String(error),
+          });
+          return false;
+        } finally {
+          savingRef.current = false;
+          setSaving(false);
+        }
+      };
+
+      const requestCompletion = async () => {
+        const engine = engineRef.current;
+        if (!engine) return;
+        const doc = engine.getDoc();
+        const cursor = engine.getCursor();
+        if (cursor <= 0) return;
+        const prefix = doc.slice(Math.max(0, cursor - 4000), cursor);
+        if (!prefix.trim()) return;
+        const suffix = doc.slice(cursor, cursor + 1200);
+        const seq = ++completionSeqRef.current;
+        setCompletionState("loading");
+        try {
+          const data = await apiPost(
+            editorApi.completePath,
+            editorApi.completeBody(prefix, suffix),
+          );
+          if (seq !== completionSeqRef.current) return;
+          if (!data || typeof data.text !== "string" || data.text === "") {
+            setCompletionState("idle");
+            return;
+          }
+          const fresh = engineRef.current;
+          if (!fresh || fresh.getCursor() !== cursor) {
+            setCompletionState("idle");
+            return;
+          }
+          fresh.setGhost(cursor, data.text);
+          setCompletionState("ready");
+        } catch {
+          if (seq === completionSeqRef.current) setCompletionState("error");
+        }
+      };
+
+      const scheduleCompletion = (delay = 700) => {
+        if (completionTimerRef.current) {
+          window.clearTimeout(completionTimerRef.current);
+        }
+        completionTimerRef.current = window.setTimeout(() => {
+          completionTimerRef.current = null;
+          void requestCompletion();
+        }, delay);
+      };
+
+      const runTest = async () => {
+        if (actionRef.current) return;
+        const saved = await saveCode();
+        if (!saved) return;
+        actionRef.current = "test";
+        setBusy("test");
+        try {
+          const payload = await apiPost(editorApi.testPath, editorApi.testBody());
+          setOutput({
+            kind: "test",
+            passed: Boolean(payload.passed),
+            output: payload.output || "",
+          });
+          if (typeof onProgress === "function") onProgress();
+        } catch (error) {
+          setOutput({
+            kind: "test",
+            passed: false,
+            output: error instanceof Error ? error.message : String(error),
+          });
+        } finally {
+          actionRef.current = "";
+          setBusy("");
+        }
+      };
+
+      const runSubmit = async () => {
+        if (actionRef.current) return;
+        const saved = await saveCode();
+        if (!saved) return;
+        const action = editorApi.submitPath ? "submit" : "toggle";
+        actionRef.current = action;
+        setBusy(action);
+        try {
+          if (editorApi.submitPath) {
+            const payload = await apiPost(editorApi.submitPath, editorApi.submitBody());
+            setOutput({ kind: "submit", ...payload });
+          } else {
+            const payload = await apiPost(editorApi.togglePath, editorApi.toggleBody());
+            setOutput({
+              kind: "toggle",
+              output: payload.output || "已切换完成状态",
+            });
+          }
+          if (typeof onProgress === "function") onProgress();
+        } catch (error) {
+          setOutput({
+            kind: action,
+            failed: true,
+            message: error instanceof Error ? error.message : String(error),
+          });
+        } finally {
+          actionRef.current = "";
+          setBusy("");
+        }
+      };
+
+      useEffect(() => {
+        let cancelled = false;
+        setLoading(true);
+        setLoadError("");
+        setDirty(false);
+        setOutput(null);
+        setCompletionState("idle");
+        setFileInfo(null);
+        dirtyRef.current = false;
+        savedTextRef.current = "";
+
+        const boot = async () => {
+          try {
+            let info = await apiGet(editorApi.editorPath);
+            if (!info.exists) {
+              await apiPost(editorApi.sourcePath, editorApi.sourceBody());
+              info = await apiGet(editorApi.editorPath);
+            }
+            if (cancelled) return;
+            setFileInfo(info);
+            savedTextRef.current = info.code || "";
+            const lib = await loadCodeMirror();
+            if (cancelled) return;
+            const host = hostRef.current;
+            if (!host) throw new Error("编辑器容器不可用");
+            const engine = createCodeMirrorEngine(lib, host, info.code || "", {
+              onDocChange: () => {
+                const code = engineRef.current ? engineRef.current.getDoc() : "";
+                const isDirty = code !== savedTextRef.current;
+                if (dirtyRef.current !== isDirty) {
+                  dirtyRef.current = isDirty;
+                  setDirty(isDirty);
+                }
+              },
+              onSave: () => {
+                void saveCode();
+              },
+              onComplete: () => {
+                scheduleCompletion(0);
+              },
+            });
+            engineRef.current = engine;
+            setLoading(false);
+          } catch (error) {
+            if (cancelled) return;
+            setLoadError(error instanceof Error ? error.message : String(error));
+            setLoading(false);
+          }
+        };
+        void boot();
+
+        return () => {
+          cancelled = true;
+          if (completionTimerRef.current) {
+            window.clearTimeout(completionTimerRef.current);
+            completionTimerRef.current = null;
+          }
+          if (engineRef.current) {
+            engineRef.current.destroy();
+            engineRef.current = null;
+          }
+        };
+      }, [problemKey]);
+
+      const renderOutput = () => {
+        if (!output) return null;
+        if (output.kind === "save") {
+          return h(
+            "div",
+            { className: "dph-editorOutput" },
+            h(
+              "div",
+              { className: "dph-actionTitle" },
+              output.ok ? "已保存到磁盘" : "保存失败",
+            ),
+            output.ok
+              ? null
+              : h("pre", { className: "dph-actionCode" }, output.message || ""),
+          );
+        }
+        if (output.kind === "test") {
+          return h(
+            "div",
+            { className: "dph-editorOutput" },
+            h(
+              "div",
+              { className: "dph-actionTitle" },
+              output.passed ? "本地测试通过" : "本地测试失败",
+            ),
+            output.output
+              ? h("pre", { className: "dph-actionCode" }, output.output)
+              : null,
+          );
+        }
+        if (output.kind === "toggle") {
+          return h(
+            "div",
+            { className: "dph-editorOutput" },
+            h(
+              "div",
+              { className: "dph-actionTitle" },
+              output.failed ? "状态切换失败" : "已切换完成状态",
+            ),
+            h(
+              "pre",
+              { className: "dph-actionCode" },
+              output.failed ? output.message || "" : output.output || "",
+            ),
+          );
+        }
+        if (output.failed) {
+          return h(
+            "div",
+            { className: "dph-editorOutput" },
+            h("div", { className: "dph-actionTitle" }, "提交准备失败"),
+            h("pre", { className: "dph-actionCode" }, output.message || ""),
+          );
+        }
+        return h(
+          "div",
+          { className: "dph-editorOutput" },
+          h("div", { className: "dph-actionTitle" }, "本地测试通过，可以提交到洛谷"),
+          h(
+            "p",
+            { className: "dph-actionText" },
+            `评测语言：${output.language || "C++"}。复制源码后打开洛谷提交页面粘贴提交。`,
+          ),
+          h(
+            "div",
+            { className: "dph-detailActions", style: { marginTop: 0 } },
+            output.url
+              ? h(
+                  "a",
+                  {
+                    className: "dph-btn primary",
+                    href: output.url,
+                    target: "_blank",
+                    rel: "noreferrer",
+                  },
+                  "打开洛谷提交页面",
+                )
+              : null,
+            h(CopyButton, { text: output.code || "", label: "复制已验证源码" }),
+          ),
+          output.checks
+            ? h("pre", { className: "dph-actionCode" }, output.checks)
+            : null,
+        );
+      };
+
+      return h(
+        "div",
+        { className: "dph-pane dph-editorPane" },
+        h(
+          "div",
+          { className: "dph-editorTop" },
+          h(
+            "div",
+            { style: { minWidth: 0 } },
+            h(
+              "div",
+              { className: "dph-editorTitle" },
+              editorApi.header,
+            ),
+            h(
+              "div",
+              { className: "dph-editorSub" },
+              fileInfo?.workRelativePath
+                ? fileInfo.workRelativePath
+                : editorApi.fileHint,
+            ),
+          ),
+          h(
+            "div",
+            { className: "dph-editorActs" },
+            h(
+              "button",
+              {
+                type: "button",
+                className: "dph-btn primary",
+                disabled: loading || saving || Boolean(busy),
+                onClick: () => {
+                  void saveCode();
+                },
+              },
+              saving ? "保存中…" : "保存",
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "dph-btn",
+                disabled: loading || Boolean(busy),
+                onClick: () => {
+                  void runTest();
+                },
+              },
+              busy === "test" ? "测试中…" : "运行测试",
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "dph-btn",
+                disabled: loading || Boolean(busy),
+                onClick: () => {
+                  void runSubmit();
+                },
+              },
+              isCuda
+                ? busy === "toggle"
+                  ? "切换中…"
+                  : "标记完成"
+                : busy === "submit"
+                  ? "提交准备中…"
+                  : "准备提交",
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "dph-btn ghost",
+                disabled: loading || Boolean(busy),
+                onClick: () => scheduleCompletion(0),
+              },
+              "AI 补全",
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "dph-btn ghost",
+                onClick: onClose,
+              },
+              "关闭",
+            ),
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-editorWrap" },
+          h("div", { className: "dph-editorHost", ref: hostRef }),
+          loading
+            ? h("div", { className: "dph-editorOverlay" }, "打开代码文件…")
+            : loadError
+              ? h("div", { className: "dph-editorOverlay" }, loadError)
+              : null,
+        ),
+        h(
+          "div",
+          { className: "dph-editorStatus" },
+          h("span", null, loading ? "加载中" : dirty ? "未保存" : "已保存"),
+          h(
+            "span",
+            null,
+            completionState === "loading"
+              ? "AI 补全请求中…"
+              : completionState === "ready"
+                ? "AI 补全已生成 · Tab 接受"
+                : completionState === "error"
+                  ? "AI 补全暂不可用（可稍后重试）"
+                  : "AI 补全待命 · Ctrl+Space 或点按钮触发 · Tab 接受",
+          ),
+        ),
+        renderOutput(),
+      );
+    }
+
+    function AlgoView({ refreshTick }) {
+      const [overview, setOverview] = useState(null);
+      const [overviewError, setOverviewError] = useState("");
+      const [viewMode, setViewMode] = useState("route");
+      const [route, setRoute] = useState(null);
+      const [routeError, setRouteError] = useState("");
+      const [routeLoading, setRouteLoading] = useState(false);
+      const [openStageId, setOpenStageId] = useState("");
+      const [selectedGroupId, setSelectedGroupId] = useState("");
+      const [groupData, setGroupData] = useState(null);
+      const [groupError, setGroupError] = useState("");
+      const [groupLoading, setGroupLoading] = useState(false);
+      const [query, setQuery] = useState("");
+      const debouncedQuery = useDebounced(query);
+      const [platform, setPlatform] = useState("luogu");
+      const [status, setStatus] = useState("all");
+      const [offset, setOffset] = useState(0);
+      const [page, setPage] = useState(null);
+      const [pageError, setPageError] = useState("");
+      const [pageLoading, setPageLoading] = useState(false);
+      const [selected, setSelected] = useState(null);
+      const [detailError, setDetailError] = useState("");
+      const [detailLoading, setDetailLoading] = useState(false);
+      const [editorOpen, setEditorOpen] = useState(false);
+      const [actionBusy, setActionBusy] = useState("");
+      const [actionError, setActionError] = useState("");
+      const [actionResult, setActionResult] = useState(null);
+
+      const loadOverview = () => {
+        setOverviewError("");
+        apiGet("/algo/overview")
+          .then(setOverview)
+          .catch((error) => setOverviewError(error.message || String(error)));
+      };
+
+      const loadRoute = () => {
+        setRouteLoading(true);
+        setRouteError("");
+        apiGet("/algo/route")
+          .then((data) => {
+            setRoute(data);
+            setRouteLoading(false);
+            setOpenStageId((value) => value || data?.activeStageId || "");
+            setSelectedGroupId((value) => value || data?.next?.groupId || "");
+          })
+          .catch((error) => {
+            setRouteError(error.message || String(error));
+            setRouteLoading(false);
+          });
+      };
+
+      const loadGroup = (groupId) => {
+        if (!groupId) {
+          setGroupData(null);
+          return;
+        }
+        setGroupLoading(true);
+        setGroupError("");
+        apiGet(`/algo/group?id=${encodeURIComponent(groupId)}`)
+          .then((data) => {
+            setGroupData(data);
+            setGroupLoading(false);
+          })
+          .catch((error) => {
+            setGroupError(error.message || String(error));
+            setGroupLoading(false);
+          });
+      };
+
+      useEffect(() => {
+        loadOverview();
+        loadRoute();
+      }, [refreshTick]);
+
+      useEffect(() => {
+        loadGroup(selectedGroupId);
+      }, [selectedGroupId, refreshTick]);
+
+      useEffect(() => {
+        const controller = new AbortController();
+        setPageLoading(true);
+        setPageError("");
+        const params = new URLSearchParams({
+          platform,
+          status,
+          query: debouncedQuery,
+          offset: String(offset),
+          limit: "30",
+        });
+        apiGet(`/algo/problems?${params}`, controller.signal)
+          .then((data) => {
+            setPage(data);
+            setPageLoading(false);
+          })
+          .catch((error) => {
+            if (error.name === "AbortError") return;
+            setPageError(error.message || String(error));
+            setPageLoading(false);
+          });
+        return () => controller.abort();
+      }, [platform, status, debouncedQuery, offset, refreshTick]);
+
+      const openProblem = (item) => {
+        setEditorOpen(false);
+        setDetailError("");
+        setDetailLoading(true);
+        setActionError("");
+        setActionResult(null);
+        setSelected({ ...item, statement: null });
+        const params = new URLSearchParams({ platform: item.platform, pid: item.pid });
+        apiGet(`/algo/problem?${params}`)
+          .then((data) => {
+            setSelected(data);
+            setDetailLoading(false);
+          })
+          .catch((error) => {
+            setDetailError(error.message || String(error));
+            setDetailLoading(false);
+          });
+      };
+
+      const runAction = async (kind) => {
+        if (!selected || actionBusy) return;
+        setActionBusy(kind);
+        setActionError("");
+        setActionResult(null);
+        try {
+          const payload = await apiPost(`/algo/${kind}`, {
+            platform: selected.platform,
+            pid: selected.pid,
+          });
+          setActionResult({ kind, ...payload });
+          if (kind === "test" || kind === "submit") loadOverview();
+        } catch (error) {
+          setActionError(error.message || String(error));
+        } finally {
+          setActionBusy("");
+        }
+      };
+
+      const toggleDone = async () => {
+        if (!selected || actionBusy) return;
+        setActionBusy("toggle");
+        setActionError("");
+        try {
+          const payload = await apiPost("/algo/toggle", {
+            platform: selected.platform,
+            pid: selected.pid,
+          });
+          const done = Boolean(payload.done);
+          setSelected((current) => (current ? { ...current, done } : current));
+          loadOverview();
+          loadRoute();
+          if (selectedGroupId) loadGroup(selectedGroupId);
+        } catch (error) {
+          setActionError(error.message || String(error));
+        } finally {
+          setActionBusy("");
+        }
+      };
+
+      const statsMap = new Map((overview?.stats || []).map((s) => [s.platform, s]));
+      const luogu = statsMap.get("luogu");
+      const today = overview?.today || [];
+      const total = page?.total ?? 0;
+      const pageStart = total === 0 ? 0 : offset + 1;
+      const pageEnd = Math.min(total, offset + (page?.items?.length || 0));
+
+      const renderProblemItem = (item) =>
+        h(
+          "button",
+          {
+            key: `${item.platform}:${item.pid}`,
+            type: "button",
+            className: `dph-problemButton${
+              selected &&
+              selected.platform === item.platform &&
+              selected.pid === item.pid
+                ? " is-selected"
+                : ""
+            }`,
+            onClick: () => openProblem(item),
+          },
+          h("span", {
+            className: `dph-dot${item.done ? " is-done" : ""}`,
+          }),
+          h(
+            "span",
+            { className: "dph-problemMain" },
+            h(
+              "span",
+              { className: "dph-problemTitle" },
+              `${item.platform === "luogu" ? "" : `${platformLabel(item.platform)} · `}${item.pid} ${item.title}`,
+            ),
+            h(
+              "span",
+              { className: "dph-problemMeta" },
+              h("span", null, item.difficultyLabel || ""),
+              item.hasStatement === false ? h("span", null, "无本地题面") : null,
+              (item.tags || []).slice(0, 3).map((tag) =>
+                h("span", { key: tag, className: "dph-badge" }, tag),
+              ),
+            ),
+          ),
+        );
+
+      return h(
+        "div",
+        { className: `dph-grid${editorOpen && selected ? " has-editor" : ""}` },
+        h(
+          "div",
+          { className: "dph-pane dph-listPane" },
+          overviewError ? h("div", { className: "dph-error" }, overviewError) : null,
+          h(
+            "div",
+            { className: "dph-summary" },
+            h("h2", null, overview?.topic?.title || "洛谷算法题库"),
+            h(
+              "p",
+              null,
+              overview
+                ? `${overview.day} · 今日三题 · 洛谷已做 ${formatNumber(luogu?.done || 0)} / ${formatNumber(luogu?.total || 0)}`
+                : "读取题库中…",
+            ),
+            h(
+              "div",
+              { className: "dph-stats" },
+              ...(overview?.stats || []).map((s) =>
+                h(
+                  "span",
+                  { key: s.platform, className: "dph-stat" },
+                  `${platformLabel(s.platform)} `,
+                  h("b", null, formatNumber(s.total)),
+                  ` · 已做 `,
+                  h("b", null, formatNumber(s.done)),
+                ),
+              ),
+            ),
+          ),
+          h(
+            "div",
+            { className: "dph-seg", role: "group", "aria-label": "题库视图" },
+            h(
+              "button",
+              {
+                type: "button",
+                className: `dph-segBtn${viewMode === "route" ? " is-on" : ""}`,
+                onClick: () => setViewMode("route"),
+              },
+              "学习路线",
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: `dph-segBtn${viewMode === "all" ? " is-on" : ""}`,
+                onClick: () => setViewMode("all"),
+              },
+              "全部题库",
+            ),
+          ),
+          h(
+            "div",
+            null,
+            h(
+              "div",
+              { className: "dph-sectionTitle" },
+              h("span", null, "今日三题"),
+              h(
+                "button",
+                { type: "button", className: "dph-btn ghost", onClick: loadOverview },
+                "刷新",
+              ),
+            ),
+            today.length
+              ? h(
+                  "div",
+                  { className: "dph-today" },
+                  ...today.map((item) => renderProblemItem(item)),
+                )
+              : h("div", { className: "dph-empty" }, "今日还没有生成题目"),
+          ),
+          viewMode === "route"
+            ? h(
+                React.Fragment,
+                null,
+                routeError ? h("div", { className: "dph-error" }, routeError) : null,
+                !route && routeLoading
+                  ? h("div", { className: "dph-empty" }, "读取算法路线中…")
+                  : route
+                    ? h(
+                        React.Fragment,
+                        null,
+                        h(
+                          "div",
+                          { className: "dph-summary" },
+                          h("h2", null, "算法提高路线"),
+                          h("p", null, route.source || "按既定路线循序渐进"),
+                          h(
+                            "div",
+                            { className: "dph-stats" },
+                            h(
+                              "span",
+                              { className: "dph-stat" },
+                              "路线进度 ",
+                              h("b", null, `${route.done}/${route.total}`),
+                            ),
+                            h(
+                              "span",
+                              { className: "dph-stat" },
+                              "完成度 ",
+                              h("b", null, `${route.percent}%`),
+                            ),
+                            h(
+                              "span",
+                              { className: "dph-stat" },
+                              "当前阶段 ",
+                              h("b", null, route.next?.stageTitle || "已完成"),
+                            ),
+                          ),
+                          h(
+                            "div",
+                            { className: "dph-bar" },
+                            h("div", {
+                              className: "dph-barFill",
+                              style: { width: `${route.percent}%` },
+                            }),
+                          ),
+                        ),
+                        route.next
+                          ? h(
+                              "div",
+                              { className: "dph-routeNext" },
+                              h(
+                                "div",
+                                { className: "dph-routeNextMain" },
+                                h(
+                                  "span",
+                                  { className: "dph-routeNextSub" },
+                                  `${route.focus?.groupId === route.next.groupId ? "从当前专题继续" : "接着做"} · ${route.next.groupTitle}`,
+                                ),
+                                h(
+                                  "span",
+                                  { className: "dph-routeNextTitle" },
+                                  `${route.next.pid} ${route.next.title}`,
+                                ),
+                              ),
+                              h(
+                                "button",
+                                {
+                                  type: "button",
+                                  className: "dph-btn primary",
+                                  onClick: () => {
+                                    setOpenStageId(route.next.stageId);
+                                    setSelectedGroupId(route.next.groupId);
+                                    openProblem({
+                                      platform: route.next.platform,
+                                      pid: route.next.pid,
+                                      title: route.next.title,
+                                      difficulty: route.next.difficulty,
+                                      difficultyLabel: route.next.difficultyLabel,
+                                    });
+                                  },
+                                },
+                                "继续下一题",
+                              ),
+                            )
+                          : h(
+                              "div",
+                              { className: "dph-empty" },
+                              route.total > 0
+                                ? "这条路线已经全部完成，恭喜！"
+                                : "路线题单暂未同步",
+                            ),
+                        h(
+                          "div",
+                          { className: "dph-sectionTitle" },
+                          h("span", null, "路线阶段"),
+                          h("span", null, `${route.stages?.length || 0} 个阶段`),
+                        ),
+                        h(
+                          "div",
+                          { className: "dph-today" },
+                          ...(route.stages || []).map((stage) => {
+                            const isOpen = openStageId === stage.id;
+                            return h(
+                              "div",
+                              {
+                                key: stage.id,
+                                className: `dph-routeStage${
+                                  stage.id === route.activeStageId ? " is-current" : ""
+                                }`,
+                              },
+                              h(
+                                "button",
+                                {
+                                  type: "button",
+                                  className: "dph-routeStageHead",
+                                  onClick: () =>
+                                    setOpenStageId((value) =>
+                                      value === stage.id ? "" : stage.id,
+                                    ),
+                                },
+                                h(
+                                  "span",
+                                  null,
+                                  `${isOpen ? "▾" : "▸"} ${stage.title}${stage.optional ? " · 可选" : ""}`,
+                                ),
+                                h(
+                                  "span",
+                                  { className: "dph-topicValue" },
+                                  `${stage.done}/${stage.total} · ${stage.percent}%`,
+                                ),
+                              ),
+                              h(
+                                "div",
+                                { className: "dph-routeStageSub" },
+                                stage.subtitle || "",
+                              ),
+                              h(
+                                "div",
+                                { className: "dph-bar" },
+                                h("div", {
+                                  className: "dph-barFill",
+                                  style: { width: `${stage.percent}%` },
+                                }),
+                              ),
+                              isOpen
+                                ? h(
+                                    React.Fragment,
+                                    null,
+                                    h(
+                                      "div",
+                                      { className: "dph-routeGroups" },
+                                      ...(stage.groups || []).map((group) =>
+                                        h(
+                                          "button",
+                                          {
+                                            key: group.id,
+                                            type: "button",
+                                            className: `dph-routeGroup${
+                                              selectedGroupId === group.id ? " is-active" : ""
+                                            }`,
+                                            onClick: () => setSelectedGroupId(group.id),
+                                          },
+                                          group.title,
+                                          h("b", null, `${group.done}/${group.total}`),
+                                        ),
+                                      ),
+                                    ),
+                                    stage.guides?.length
+                                      ? h(
+                                          "div",
+                                          { className: "dph-routeGuides" },
+                                          ...stage.guides.map((guide, index) =>
+                                            h(
+                                              "a",
+                                              {
+                                                key: index,
+                                                className: "dph-routeGuide",
+                                                href: guide.url,
+                                                target: "_blank",
+                                                rel: "noreferrer",
+                                              },
+                                              `方法卡：${guide.title}`,
+                                            ),
+                                          ),
+                                        )
+                                      : null,
+                                  )
+                                : null,
+                            );
+                          }),
+                        ),
+                        h(
+                          "div",
+                          { className: "dph-sectionTitle" },
+                          h("span", null, groupData?.group?.title || "题单题目"),
+                          h(
+                            "span",
+                            null,
+                            groupData ? `${groupData.done}/${groupData.total}` : "",
+                          ),
+                        ),
+                        groupError ? h("div", { className: "dph-error" }, groupError) : null,
+                        groupLoading
+                          ? h("div", { className: "dph-empty" }, "读取题单中…")
+                          : groupData?.items?.length
+                            ? h(
+                                "div",
+                                { className: "dph-today" },
+                                ...groupData.items.map((item) => renderProblemItem(item)),
+                              )
+                            : h("div", { className: "dph-empty" }, "选择上方题单查看题目"),
+                      )
+                    : null,
+              )
+            : h(
+                React.Fragment,
+                null,
+                h(
+                  "div",
+                  { className: "dph-sectionTitle" },
+                  h("span", null, "全部题库"),
+                  h("span", null, page ? `${formatNumber(total)} 题` : ""),
+                ),
+          h(
+            "div",
+            { className: "dph-toolbar" },
+            h("input", {
+              className: "dph-input",
+              value: query,
+              placeholder: "搜索题号 / 标题 / 标签",
+              "aria-label": "搜索算法题",
+              onChange: (event) => {
+                setQuery(event.target.value);
+                setOffset(0);
+              },
+            }),
+            h(
+              "select",
+              {
+                className: "dph-select",
+                value: platform,
+                "aria-label": "题库平台",
+                onChange: (event) => {
+                  setPlatform(event.target.value);
+                  setOffset(0);
+                },
+              },
+              h("option", { value: "all" }, "全部平台"),
+              h("option", { value: "luogu" }, "洛谷"),
+              h("option", { value: "acwing" }, "AcWing"),
+              h("option", { value: "poj" }, "POJ"),
+            ),
+            h(
+              "select",
+              {
+                className: "dph-select",
+                value: status,
+                "aria-label": "完成状态",
+                onChange: (event) => {
+                  setStatus(event.target.value);
+                  setOffset(0);
+                },
+              },
+              h("option", { value: "all" }, "全部状态"),
+              h("option", { value: "todo" }, "待做"),
+              h("option", { value: "done" }, "已做"),
+            ),
+          ),
+          pageError ? h("div", { className: "dph-error" }, pageError) : null,
+          pageLoading
+            ? h("div", { className: "dph-empty" }, "读取题目中…")
+            : page?.items?.length
+              ? h(
+                  "div",
+                  { className: "dph-today" },
+                  ...page.items.map((item) => renderProblemItem(item)),
+                )
+              : h("div", { className: "dph-empty" }, "没有匹配的题目"),
+          h(
+            "div",
+            { className: "dph-pager" },
+            h(
+              "span",
+              null,
+              total > 0 ? `${formatNumber(pageStart)}–${formatNumber(pageEnd)} / ${formatNumber(total)}` : "",
+            ),
+            h(
+              "span",
+              { style: { display: "flex", gap: "6px" } },
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "dph-btn",
+                  disabled: offset <= 0,
+                  onClick: () => setOffset(Math.max(0, offset - 30)),
+                },
+                "上一页",
+              ),
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "dph-btn",
+                  disabled: offset + 30 >= total,
+                  onClick: () => setOffset(offset + 30),
+                },
+                "下一页",
+              ),
+            ),
+          ),
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-pane dph-detailPane" },
+          detailError ? h("div", { className: "dph-error" }, detailError) : null,
+          selected
+            ? h(
+                React.Fragment,
+                null,
+                h(
+                  "div",
+                  { className: "dph-detailHead" },
+                  h(
+                    "div",
+                    null,
+                    h("h2", null, `${selected.pid} ${selected.title || ""}`),
+                    h(
+                      "div",
+                      { className: "dph-detailMeta" },
+                      h("span", null, selected.difficultyLabel || ""),
+                      selected.done
+                        ? h("span", { className: "dph-badge is-done" }, "已做")
+                        : h("span", { className: "dph-badge" }, "待做"),
+                      ...(selected.tags || []).slice(0, 8).map((tag) =>
+                        h("span", { key: tag, className: "dph-badge" }, tag),
+                      ),
+                    ),
+                    h(
+                      "div",
+                      { className: "dph-detailActions" },
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "dph-btn primary",
+                          onClick: () => setEditorOpen(true),
+                        },
+                        editorOpen ? "编辑中…" : "写代码",
+                      ),
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "dph-btn",
+                          disabled: Boolean(actionBusy),
+                          onClick: () => runAction("source"),
+                        },
+                        actionBusy === "source" ? "初始化中…" : "初始化代码",
+                      ),
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "dph-btn",
+                          disabled: Boolean(actionBusy),
+                          onClick: () => runAction("test"),
+                        },
+                        actionBusy === "test" ? "测试中…" : "运行测试",
+                      ),
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "dph-btn",
+                          disabled: Boolean(actionBusy),
+                          onClick: () => runAction("submit"),
+                        },
+                        actionBusy === "submit" ? "提交准备中…" : "准备提交",
+                      ),
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: `dph-btn${selected.done ? " ghost" : ""}`,
+                          disabled: Boolean(actionBusy),
+                          onClick: () => {
+                            void toggleDone();
+                          },
+                        },
+                        actionBusy === "toggle"
+                          ? "保存中…"
+                          : selected.done
+                            ? "标回待做"
+                            : "标记完成",
+                      ),
+                      h(CopyButton, { text: `lab work ${selected.pid}`, label: "复制 lab work" }),
+                      h(CopyButton, { text: `lab show ${selected.pid}`, label: "复制 lab show" }),
+                      selected.url
+                        ? h(
+                            "a",
+                            {
+                              className: "dph-btn",
+                              href: selected.url,
+                              target: "_blank",
+                              rel: "noreferrer",
+                            },
+                            "原题页面",
+                          )
+                        : null,
+                    ),
+                  ),
+                ),
+                actionError
+                  ? h(
+                      "div",
+                      { className: "dph-actionResult is-error" },
+                      h("div", { className: "dph-actionTitle" }, "操作失败"),
+                      h("pre", { className: "dph-actionCode" }, actionError),
+                    )
+                  : null,
+                actionResult
+                  ? h(
+                      "div",
+                      { className: "dph-actionResult" },
+                      actionResult.kind === "source"
+                        ? h(
+                            React.Fragment,
+                            null,
+                            h("div", { className: "dph-actionTitle" }, "代码文件已就绪"),
+                            h(
+                              "p",
+                              { className: "dph-actionText" },
+                              `文件：${actionResult.workRelativePath || actionResult.path}`,
+                            ),
+                            h(
+                              "p",
+                              { className: "dph-actionText" },
+                              "点上方「写代码」直接在题库里编辑这个文件：内置编辑器带语法高亮和 AI Tab 补全，保存后可直接运行测试、准备提交。",
+                            ),
+                            h(CopyButton, {
+                              text: actionResult.path || actionResult.workRelativePath || "",
+                              label: "复制文件路径",
+                            }),
+                          )
+                        : actionResult.kind === "test"
+                          ? h(
+                              React.Fragment,
+                              null,
+                              h(
+                                "div",
+                                { className: "dph-actionTitle" },
+                                actionResult.passed ? "本地测试通过" : "本地测试失败",
+                              ),
+                              actionResult.output
+                                ? h("pre", { className: "dph-actionCode" }, actionResult.output)
+                                : h("p", { className: "dph-actionText" }, actionResult.passed ? "全部公开样例通过。" : "编译或运行失败。"),
+                            )
+                          : h(
+                              React.Fragment,
+                              null,
+                              h("div", { className: "dph-actionTitle" }, "本地测试通过，可以提交到洛谷"),
+                              h(
+                                "p",
+                                { className: "dph-actionText" },
+                                `评测语言：${actionResult.language || "C++"}。复制源码后打开洛谷提交页面粘贴提交。`,
+                              ),
+                              h(
+                                "div",
+                                { className: "dph-detailActions" },
+                                actionResult.url
+                                  ? h(
+                                      "a",
+                                      {
+                                        className: "dph-btn primary",
+                                        href: actionResult.url,
+                                        target: "_blank",
+                                        rel: "noreferrer",
+                                      },
+                                      "打开洛谷提交页面",
+                                    )
+                                  : null,
+                                h(CopyButton, {
+                                  text: actionResult.code || "",
+                                  label: "复制已验证源码",
+                                }),
+                              ),
+                              actionResult.checks
+                                ? h("pre", { className: "dph-actionCode" }, actionResult.checks)
+                                : null,
+                              actionResult.code
+                                ? h(
+                                    "details",
+                                    { className: "dph-detailsBox" },
+                                    h("summary", null, "查看已验证源码"),
+                                    h("pre", { className: "dph-actionCode" }, actionResult.code),
+                                  )
+                                : null,
+                            ),
+                    )
+                  : null,
+                detailLoading
+                  ? h("div", { className: "dph-detailHint" }, "读取题面中…")
+                  : selected.statement
+                    ? h(RichText, { text: selected.statement })
+                    : h("div", { className: "dph-detailHint" }, "本地题库里没有缓存这道题的题面"),
+              )
+            : h(
+                "div",
+                { className: "dph-detailHint" },
+                "点左侧题目查看题面；点「写代码」在题库内置编辑器里写代码（支持 AI 补全），保存后直接运行测试、准备提交。",
+              ),
+        ),
+        editorOpen && selected
+          ? h(ProblemEditor, {
+              problem: selected,
+              kind: "algo",
+              onClose: () => setEditorOpen(false),
+              onProgress: () => loadOverview(),
+            })
+          : null,
+      );
+    }
+
+    function CudaView({ refreshTick }) {
+      const [overview, setOverview] = useState(null);
+      const [overviewError, setOverviewError] = useState("");
+      const [overviewLoading, setOverviewLoading] = useState(false);
+      const [bank, setBank] = useState("all");
+      const [status, setStatus] = useState("all");
+      const [query, setQuery] = useState("");
+      const debouncedQuery = useDebounced(query);
+      const [offset, setOffset] = useState(0);
+      const [page, setPage] = useState(null);
+      const [pageError, setPageError] = useState("");
+      const [pageLoading, setPageLoading] = useState(false);
+      const [selected, setSelected] = useState(null);
+      const [detailError, setDetailError] = useState("");
+      const [detailLoading, setDetailLoading] = useState(false);
+      const [editorOpen, setEditorOpen] = useState(false);
+
+      const loadOverview = () => {
+        setOverviewError("");
+        setOverviewLoading(true);
+        apiGet("/cuda/overview")
+          .then((data) => {
+            setOverview(data);
+            setOverviewLoading(false);
+          })
+          .catch((error) => {
+            setOverviewError(error.message || String(error));
+            setOverviewLoading(false);
+          });
+      };
+
+      useEffect(() => {
+        loadOverview();
+      }, [refreshTick]);
+
+      useEffect(() => {
+        const controller = new AbortController();
+        setPageLoading(true);
+        setPageError("");
+        const params = new URLSearchParams({
+          bank,
+          status,
+          query: debouncedQuery,
+          offset: String(offset),
+          limit: "30",
+        });
+        apiGet(`/cuda/problems?${params}`, controller.signal)
+          .then((data) => {
+            setPage(data);
+            setPageLoading(false);
+          })
+          .catch((error) => {
+            if (error.name === "AbortError") return;
+            setPageError(error.message || String(error));
+            setPageLoading(false);
+          });
+        return () => controller.abort();
+      }, [bank, status, debouncedQuery, offset, refreshTick]);
+
+      const openProblem = (item) => {
+        setEditorOpen(false);
+        setDetailError("");
+        setDetailLoading(true);
+        setSelected({ ...item, text: null });
+        const params = new URLSearchParams({ bank: item.bank, id: item.id });
+        apiGet(`/cuda/problem?${params}`)
+          .then((data) => {
+            setSelected(data);
+            setDetailLoading(false);
+          })
+          .catch((error) => {
+            setDetailError(error.message || String(error));
+            setDetailLoading(false);
+          });
+      };
+
+      const total = page?.total ?? 0;
+      const pageStart = total === 0 ? 0 : offset + 1;
+      const pageEnd = Math.min(total, offset + (page?.items?.length || 0));
+
+      return h(
+        "div",
+        { className: `dph-grid${editorOpen && selected ? " has-editor" : ""}` },
+        h(
+          "div",
+          { className: "dph-pane dph-listPane" },
+          overviewError ? h("div", { className: "dph-error" }, overviewError) : null,
+          h(
+            "div",
+            { className: "dph-summary" },
+            h("h2", null, "CUDA Operator Lab"),
+            h(
+              "p",
+              null,
+              overview
+                ? `${formatNumber(overview.total)} 道练习 · ${overview.banks.length} 个题库 · 已完成 ${formatNumber(overview.done)}`
+                : overviewLoading
+                  ? "连接 pro5000 读取题库中…"
+                  : "尚未读取远程题库",
+            ),
+            overview?.stages?.length
+              ? h(
+                  "div",
+                  { className: "dph-stageList", style: { marginTop: "10px" } },
+                  ...overview.stages.map((stage) =>
+                    h(
+                      "span",
+                      { key: stage.num, className: "dph-stageChip" },
+                      h("b", null, String(stage.num).padStart(2, "0")),
+                      stage.title,
+                    ),
+                  ),
+                )
+              : null,
+            h(
+              "div",
+              { className: "dph-detailActions" },
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "dph-btn",
+                  onClick: loadOverview,
+                  disabled: overviewLoading,
+                },
+                overviewLoading ? "刷新中…" : "刷新远程数据",
+              ),
+              h(CopyButton, {
+                text: "cd /root/cuda-operator-lab && ./practice.sh roadmap",
+                label: "复制路线命令",
+              }),
+            ),
+          ),
+          h(
+            "div",
+            { className: "dph-sectionTitle" },
+            h("span", null, "全部题目"),
+            h("span", null, page ? `${formatNumber(total)} 题` : ""),
+          ),
+          h(
+            "div",
+            { className: "dph-toolbar" },
+            h("input", {
+              className: "dph-input",
+              value: query,
+              placeholder: "搜索题库 / 题号 / 标题",
+              "aria-label": "搜索 CUDA 题",
+              onChange: (event) => {
+                setQuery(event.target.value);
+                setOffset(0);
+              },
+            }),
+            h(
+              "select",
+              {
+                className: "dph-select",
+                value: bank,
+                "aria-label": "CUDA 题库",
+                onChange: (event) => {
+                  setBank(event.target.value);
+                  setOffset(0);
+                },
+              },
+              h("option", { value: "all" }, "全部题库"),
+              ...(overview?.banks || []).map((item) =>
+                h(
+                  "option",
+                  { key: item.bank, value: item.bank },
+                  `${item.bank} (${item.total})`,
+                ),
+              ),
+            ),
+            h(
+              "select",
+              {
+                className: "dph-select",
+                value: status,
+                "aria-label": "完成状态",
+                onChange: (event) => {
+                  setStatus(event.target.value);
+                  setOffset(0);
+                },
+              },
+              h("option", { value: "all" }, "全部状态"),
+              h("option", { value: "todo" }, "待做"),
+              h("option", { value: "done" }, "已完成"),
+            ),
+          ),
+          pageError ? h("div", { className: "dph-error" }, pageError) : null,
+          pageLoading
+            ? h("div", { className: "dph-empty" }, "读取远程题目中…")
+            : page?.items?.length
+              ? h(
+                  "div",
+                  { className: "dph-today" },
+                  ...page.items.map((item) =>
+                    h(
+                      "button",
+                      {
+                        key: `${item.bank}:${item.id}`,
+                        type: "button",
+                        className: `dph-problemButton${
+                          selected && selected.bank === item.bank && selected.id === item.id
+                            ? " is-selected"
+                            : ""
+                        }`,
+                        onClick: () => openProblem(item),
+                      },
+                      h("span", {
+                        className: `dph-dot${item.done ? " is-done" : ""}`,
+                      }),
+                      h(
+                        "span",
+                        { className: "dph-problemMain" },
+                        h(
+                          "span",
+                          { className: "dph-problemTitle" },
+                          `${item.bank} #${item.id} ${item.title}`,
+                        ),
+                        h(
+                          "span",
+                          { className: "dph-problemMeta" },
+                          h("span", null, item.done ? "已完成" : "待做"),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : h("div", { className: "dph-empty" }, "没有匹配的题目"),
+          h(
+            "div",
+            { className: "dph-pager" },
+            h(
+              "span",
+              null,
+              total > 0 ? `${formatNumber(pageStart)}–${formatNumber(pageEnd)} / ${formatNumber(total)}` : "",
+            ),
+            h(
+              "span",
+              { style: { display: "flex", gap: "6px" } },
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "dph-btn",
+                  disabled: offset <= 0,
+                  onClick: () => setOffset(Math.max(0, offset - 30)),
+                },
+                "上一页",
+              ),
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "dph-btn",
+                  disabled: offset + 30 >= total,
+                  onClick: () => setOffset(offset + 30),
+                },
+                "下一页",
+              ),
+            ),
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-pane dph-detailPane" },
+          detailError ? h("div", { className: "dph-error" }, detailError) : null,
+          selected
+            ? h(
+                React.Fragment,
+                null,
+                h(
+                  "div",
+                  { className: "dph-detailHead" },
+                  h(
+                    "div",
+                    null,
+                    h("h2", null, `${selected.bank} #${selected.id}`),
+                    h(
+                      "div",
+                      { className: "dph-detailMeta" },
+                      h("span", null, selected.done ? "已完成" : "待做"),
+                      h("span", null, "远程 pro5000 · /root/cuda-operator-lab"),
+                    ),
+                    h(
+                      "div",
+                      { className: "dph-detailActions" },
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "dph-btn primary",
+                          onClick: () => setEditorOpen(true),
+                        },
+                        editorOpen ? "编辑中…" : "写代码",
+                      ),
+                      h(CopyButton, {
+                        text: `cd /root/cuda-operator-lab && ./practice.sh show ${selected.bank} ${selected.id}`,
+                        label: "复制查看命令",
+                      }),
+                      h(CopyButton, {
+                        text: `cd /root/cuda-operator-lab && ./practice.sh edit ${selected.bank} ${selected.id}`,
+                        label: "复制编辑命令",
+                      }),
+                    ),
+                  ),
+                ),
+                detailLoading
+                  ? h("div", { className: "dph-detailHint" }, "从 pro5000 读取题面中…")
+                  : selected.text
+                    ? h(RichText, { text: selected.text })
+                    : h("div", { className: "dph-detailHint" }, "没有返回题面"),
+              )
+            : h(
+                "div",
+                { className: "dph-detailHint" },
+                "点左侧题目查看远程题面；点「写代码」在内置编辑器里写 CUDA 并直接远程编译测试。",
+              ),
+        ),
+        editorOpen && selected
+          ? h(ProblemEditor, {
+              problem: selected,
+              kind: "cuda",
+              onClose: () => setEditorOpen(false),
+              onProgress: () => {
+                loadOverview();
+              },
+            })
+          : null,
+      );
+    }
+
+    async function fetchLearningOverview() {
+      const response = await fetch("/dsh-learning-coach/api/overview", {
+        credentials: "same-origin",
+        headers: { accept: "application/json" },
+      });
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        /* non-json error body */
+      }
+      if (!response.ok || !data || data.ok === false) {
+        throw new Error(data?.error || `请求失败（HTTP ${response.status}）`);
+      }
+      return data;
+    }
+
+    function SystemDesignView({ onOpenLearning, refreshTick }) {
+      const [system, setSystem] = useState(null);
+      const [overview, setOverview] = useState(null);
+      const [bank, setBank] = useState(null);
+      const [error, setError] = useState("");
+      const [selectedTrackId, setSelectedTrackId] = useState("inference");
+      const [selectedLessonId, setSelectedLessonId] = useState("");
+      const [selectedQuestion, setSelectedQuestion] = useState(null);
+
+      useEffect(() => {
+        let cancelled = false;
+        setError("");
+        Promise.all([
+          apiGet("/system-design"),
+          fetchLearningOverview(),
+          apiGet("/ai-infra"),
+        ])
+          .then(([systemData, planData, bankData]) => {
+            if (cancelled) return;
+            setSystem(systemData);
+            setOverview(planData);
+            setBank(bankData);
+            const currentId = planData?.current?.lesson?.id || "";
+            const first = (planData?.plans?.[0]?.stages || []).flatMap(
+              (stage) => stage.lessons || [],
+            )[0];
+            setSelectedLessonId((value) => value || currentId || first?.id || "");
+          })
+          .catch((err) => {
+            if (!cancelled) setError(err.message || String(err));
+          });
+        return () => {
+          cancelled = true;
+        };
+      }, [refreshTick]);
+
+      if (error && (!overview || !system)) {
+        return h(
+          "div",
+          { className: "dph-grid" },
+          h(
+            "div",
+            { className: "dph-pane dph-detailPane" },
+            h("div", { className: "dph-error" }, error),
+          ),
+        );
+      }
+      if (!overview || !system) {
+        return h(
+          "div",
+          { className: "dph-grid" },
+          h(
+            "div",
+            { className: "dph-pane dph-detailPane" },
+            h("div", { className: "dph-detailHint" }, "读取系统设计路线…"),
+          ),
+        );
+      }
+
+      const plan = overview.plans?.[0] || { stages: [] };
+      const progress = overview.progress || {};
+      const tracks = system.tracks || [];
+      const activeCount = tracks.filter((track) => track.active).length;
+      const selectedTrack =
+        tracks.find((track) => track.id === selectedTrackId) ||
+        tracks.find((track) => track.active) ||
+        tracks[0] ||
+        null;
+      const lessons = (plan.stages || []).flatMap((stage) =>
+        (stage.lessons || []).map((lesson) => ({
+          ...lesson,
+          stageTitle: stage.title || "",
+        })),
+      );
+      const selectedLesson =
+        lessons.find((lesson) => lesson.id === selectedLessonId) || lessons[0] || null;
+      const learnedIndices = new Set(
+        (selectedLesson?.learnedPoints || selectedLesson?.progress?.learnedPoints || []).map(
+          (value) => Number(value),
+        ),
+      );
+      const lessonBank = (bank?.lessons || []).find(
+        (lesson) => lesson.id === selectedLesson?.id,
+      );
+      const lessonQuestions = lessonBank?.questions || [];
+
+      return h(
+        "div",
+        { className: "dph-grid" },
+        h(
+          "div",
+          { className: "dph-pane dph-listPane" },
+          h(
+            "div",
+            { className: "dph-summary" },
+            h("h2", null, system.title || "系统设计"),
+            h("p", null, system.subtitle || system.goal || ""),
+            h(
+              "div",
+              { className: "dph-stats" },
+              h(
+                "span",
+                { className: "dph-stat" },
+                "方向 ",
+                h("b", null, `${activeCount}/${tracks.length}`),
+                " 已开",
+              ),
+              h(
+                "span",
+                { className: "dph-stat" },
+                "推理系统学习点 ",
+                h("b", null, `${progress.pointsLearned ?? 0}/${progress.pointsTotal ?? 0}`),
+              ),
+              h(
+                "span",
+                { className: "dph-stat" },
+                "本周活跃 ",
+                h("b", null, `${overview.weekActiveDays ?? 0} 天`),
+              ),
+            ),
+            h(
+              "div",
+              { className: "dph-bar" },
+              h("div", {
+                className: "dph-barFill is-learn",
+                style: { width: `${progress.percent ?? 0}%` },
+              }),
+            ),
+            system.references?.length
+              ? h(
+                  "div",
+                  { className: "dph-refLinks" },
+                  ...system.references.map((reference, index) =>
+                    h(
+                      "a",
+                      {
+                        key: index,
+                        className: "dph-link",
+                        href: reference.url,
+                        target: "_blank",
+                        rel: "noreferrer",
+                      },
+                      reference.title || reference.url,
+                    ),
+                  ),
+                )
+              : null,
+          ),
+          h(
+            "div",
+            { className: "dph-sectionTitle" },
+            h("span", null, "系统设计路线"),
+            h("span", null, `${tracks.length} 个方向`),
+          ),
+          h(
+            "div",
+            { className: "dph-trackList" },
+            ...tracks.map((track) =>
+              h(
+                "button",
+                {
+                  key: track.id,
+                  type: "button",
+                  className: `dph-trackBtn${
+                    selectedTrack?.id === track.id ? " is-active" : ""
+                  }${track.active ? "" : " is-muted"}`,
+                  onClick: () => {
+                    setSelectedTrackId(track.id);
+                    setSelectedQuestion(null);
+                  },
+                },
+                h(
+                  "span",
+                  { className: "dph-trackTop" },
+                  h("span", null, track.title),
+                  h(
+                    "span",
+                    { className: `dph-trackStatus${track.active ? " is-active" : ""}` },
+                    track.active ? `${track.percent}% · 进行中` : "待开",
+                  ),
+                ),
+                h("span", { className: "dph-trackSummary" }, track.summary),
+                track.active
+                  ? h(
+                      "span",
+                      { className: "dph-bar" },
+                      h("span", {
+                        className: "dph-barFill is-learn",
+                        style: { width: `${track.percent}%` },
+                      }),
+                    )
+                  : null,
+              ),
+            ),
+          ),
+          selectedTrack?.active
+            ? h(
+                React.Fragment,
+                null,
+                h(
+                  "div",
+                  { className: "dph-sectionTitle" },
+                  h("span", null, "推理系统章节"),
+                  h("span", null, `${lessons.length} 节 · ${progress.percent ?? 0}%`),
+                ),
+                h(
+                  "div",
+                  { className: "dph-lessons" },
+                  ...lessons.map((lesson) => {
+                    const learnedCount = (
+                      lesson.learnedPoints ||
+                      lesson.progress?.learnedPoints ||
+                      []
+                    ).length;
+                    const totalPoints = (lesson.points || []).length;
+                    const done = lesson.status === "done";
+                    return h(
+                      "button",
+                      {
+                        key: lesson.id,
+                        type: "button",
+                        className: `dph-problemButton${
+                          selectedLesson?.id === lesson.id ? " is-selected" : ""
+                        }`,
+                        onClick: () => {
+                          setSelectedLessonId(lesson.id);
+                          setSelectedQuestion(null);
+                        },
+                      },
+                      h("span", { className: `dph-dot${done ? " is-done" : ""}` }),
+                      h(
+                        "span",
+                        { className: "dph-problemMain" },
+                        h("span", { className: "dph-problemTitle" }, lesson.title),
+                        h(
+                          "span",
+                          { className: "dph-problemMeta" },
+                          h("span", null, `学习点 ${learnedCount}/${totalPoints}`),
+                          h("span", null, done ? "已完成" : learnedCount > 0 ? "进行中" : "待学"),
+                          lesson.stageTitle ? h("span", null, lesson.stageTitle) : null,
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              )
+            : null,
+        ),
+        h(
+          "div",
+          { className: "dph-pane dph-detailPane" },
+          selectedTrack && !selectedTrack.active
+            ? h(
+                React.Fragment,
+                null,
+                h(
+                  "div",
+                  { className: "dph-detailHead" },
+                  h(
+                    "div",
+                    null,
+                    h("h2", null, selectedTrack.title),
+                    h(
+                      "div",
+                      { className: "dph-detailMeta" },
+                      h("span", null, "系统设计 · 路线规划"),
+                      h("span", null, "待开"),
+                      h("span", null, `${(selectedTrack.topics || []).length} 个学习点`),
+                    ),
+                  ),
+                ),
+                h(
+                  "p",
+                  { className: "dph-actionText", style: { marginBottom: 12 } },
+                  selectedTrack.summary,
+                ),
+                h(
+                  "div",
+                  { className: "dph-sectionTitle" },
+                  h("span", null, "计划学习点"),
+                  h("span", null, `${(selectedTrack.topics || []).length} 项`),
+                ),
+                h(
+                  "div",
+                  { className: "dph-lessons" },
+                  ...(selectedTrack.topics || []).map((topic, index) =>
+                    h(
+                      "div",
+                      { key: index, className: "dph-lesson" },
+                      h(
+                        "div",
+                        {
+                          style: {
+                            display: "flex",
+                            justifyContent: "space-between",
+                            gap: "10px",
+                            alignItems: "flex-start",
+                          },
+                        },
+                        h("h3", null, `${String(index + 1).padStart(2, "0")} · ${topic}`),
+                        h("span", { className: "dph-badge" }, "待开"),
+                      ),
+                    ),
+                  ),
+                ),
+                selectedTrack.references?.length
+                  ? h(
+                      "div",
+                      { className: "dph-detailsBox" },
+                      h("h4", null, "参考资料"),
+                      h(
+                        "div",
+                        { className: "dph-refLinks" },
+                        ...selectedTrack.references.map((reference, index) =>
+                          h(
+                            "a",
+                            {
+                              key: index,
+                              className: "dph-link",
+                              href: reference.url,
+                              target: "_blank",
+                              rel: "noreferrer",
+                            },
+                            reference.title || reference.url,
+                          ),
+                        ),
+                      ),
+                    )
+                  : null,
+                h(
+                  "div",
+                  { className: "dph-detailHint" },
+                  "这个方向已列入系统设计路线，讲义与验收题暂未生成；先按上面的学习点自学，或继续 AI Infra · 推理系统。",
+                ),
+              )
+            : selectedLesson
+              ? h(
+                React.Fragment,
+                null,
+                h(
+                  "div",
+                  { className: "dph-detailHead" },
+                  h(
+                    "div",
+                    null,
+                    h("h2", null, selectedLesson.title),
+                    h(
+                      "div",
+                      { className: "dph-detailMeta" },
+                      selectedLesson.stageTitle
+                        ? h("span", null, selectedLesson.stageTitle)
+                        : null,
+                      h(
+                        "span",
+                        null,
+                        selectedLesson.status === "done" ? "已完成" : "学习进行中",
+                      ),
+                      h(
+                        "span",
+                        null,
+                        `学习点 ${learnedIndices.size}/${(selectedLesson.points || []).length}`,
+                      ),
+                    ),
+                    h(
+                      "div",
+                      { className: "dph-detailActions" },
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "dph-btn primary",
+                          onClick: onOpenLearning,
+                        },
+                        "打开讲义 / 验收室",
+                      ),
+                    ),
+                  ),
+                ),
+                selectedLesson.outline
+                  ? h(
+                      "p",
+                      { className: "dph-actionText", style: { marginBottom: 12 } },
+                      selectedLesson.outline,
+                    )
+                  : null,
+                h(
+                  "div",
+                  { className: "dph-sectionTitle" },
+                  h("span", null, "学习点"),
+                  h("span", null, `${learnedIndices.size} 已学`),
+                ),
+                h(
+                  "div",
+                  { className: "dph-lessons" },
+                  ...(selectedLesson.points || []).map((point, index) =>
+                    h(
+                      "div",
+                      { key: index, className: "dph-lesson" },
+                      h(
+                        "div",
+                        {
+                          style: {
+                            display: "flex",
+                            justifyContent: "space-between",
+                            gap: "10px",
+                            alignItems: "flex-start",
+                          },
+                        },
+                        h("h3", null, `${String(index + 1).padStart(2, "0")} · ${point}`),
+                        h(
+                          "span",
+                          {
+                            className: `dph-badge${
+                              learnedIndices.has(index + 1) ? " is-done" : ""
+                            }`,
+                          },
+                          learnedIndices.has(index + 1) ? "已学" : "待学",
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                selectedLesson.sources?.length
+                  ? h(
+                      "div",
+                      { className: "dph-detailsBox" },
+                      h("h4", null, "材料来源"),
+                      ...selectedLesson.sources.map((source, index) =>
+                        h("p", { key: index }, source),
+                      ),
+                    )
+                  : null,
+                h(
+                  "div",
+                  { className: "dph-sectionTitle", style: { marginTop: 16 } },
+                  h("span", null, "本章练习"),
+                  h("span", null, `${lessonQuestions.length} 题`),
+                ),
+                lessonQuestions.length
+                  ? h(
+                      "div",
+                      { className: "dph-lessonQuestions" },
+                      ...lessonQuestions.map((question) =>
+                        h(
+                          "button",
+                          {
+                            key: question.id,
+                            type: "button",
+                            className: "dph-miniQuestion",
+                            onClick: () => setSelectedQuestion(question),
+                          },
+                          `${question.id} · ${question.title}`,
+                        ),
+                      ),
+                    )
+                  : h("div", { className: "dph-detailHint" }, "这一章还没有缓存练习题"),
+                selectedQuestion
+                  ? h(
+                      "div",
+                      { style: { marginTop: 16 } },
+                      h(
+                        "div",
+                        { className: "dph-detailHead" },
+                        h(
+                          "div",
+                          null,
+                          h("h2", null, `${selectedQuestion.id} ${selectedQuestion.title}`),
+                          h(
+                            "div",
+                            { className: "dph-detailMeta" },
+                            h("span", null, selectedQuestion.lessonTitle || selectedLesson.title),
+                          ),
+                        ),
+                      ),
+                      h(RichText, { text: selectedQuestion.prompt }),
+                      selectedQuestion.rubric?.length
+                        ? h(
+                            "div",
+                            { className: "dph-detailsBox" },
+                            h("h4", null, "评分要点"),
+                            h(
+                              "ul",
+                              { className: "dph-rubric" },
+                              ...selectedQuestion.rubric.map((item, idx) =>
+                                h("li", { key: idx }, item),
+                              ),
+                            ),
+                          )
+                        : null,
+                      selectedQuestion.answer
+                        ? h(
+                            "details",
+                            { className: "dph-detailsBox" },
+                            h("summary", null, "显示参考答案"),
+                            h(RichText, {
+                              text: selectedQuestion.answer,
+                              variant: "compact",
+                              className: "dph-markdown",
+                            }),
+                          )
+                        : null,
+                    )
+                  : null,
+              )
+            : h("div", { className: "dph-detailHint" }, "选择左侧方向或章节查看内容"),
+        ),
+      );
+    }
+
+    function percentOf(done, total) {
+      if (!total) return 0;
+      return Math.max(0, Math.min(100, Math.round((done / total) * 100)));
+    }
+
+    function ProgressView({ refreshTick, onOpenLearning, onOpenTab }) {
+      const [days, setDays] = useState(30);
+      const [data, setData] = useState(null);
+      const [error, setError] = useState("");
+      const [loading, setLoading] = useState(false);
+      const [localTick, setLocalTick] = useState(0);
+      const [coach, setCoach] = useState(null);
+      const [coachLoading, setCoachLoading] = useState(false);
+      const [coachError, setCoachError] = useState("");
+
+      const loadCoach = (force) => {
+        setCoachLoading(true);
+        setCoachError("");
+        apiPost("/coach", { force: Boolean(force) })
+          .then((payload) => {
+            setCoach(payload);
+            setCoachLoading(false);
+          })
+          .catch((err) => {
+            setCoachError(err.message || String(err));
+            setCoachLoading(false);
+          });
+      };
+
+      useEffect(() => {
+        let cancelled = false;
+        setCoachLoading(true);
+        apiPost("/coach", { force: false })
+          .then((payload) => {
+            if (cancelled) return;
+            setCoach(payload);
+            setCoachLoading(false);
+          })
+          .catch((err) => {
+            if (cancelled) return;
+            setCoachError(err.message || String(err));
+            setCoachLoading(false);
+          });
+        return () => {
+          cancelled = true;
+        };
+      }, [localTick, refreshTick]);
+
+      useEffect(() => {
+        let cancelled = false;
+        setLoading(true);
+        setError("");
+        apiGet(`/progress?days=${days}`)
+          .then((payload) => {
+            if (cancelled) return;
+            setData(payload);
+            setLoading(false);
+          })
+          .catch((err) => {
+            if (cancelled) return;
+            setError(err.message || String(err));
+            setLoading(false);
+          });
+        return () => {
+          cancelled = true;
+        };
+      }, [days, refreshTick, localTick]);
+
+      if (error && !data) {
+        return h(
+          "div",
+          { className: "dph-pane dph-progress" },
+          h("div", { className: "dph-error" }, error),
+        );
+      }
+      if (!data) {
+        return h(
+          "div",
+          { className: "dph-pane dph-progress" },
+          h("div", { className: "dph-detailHint" }, loading ? "读取进度中…" : "暂无进度数据"),
+        );
+      }
+
+      const summary = data.summary || {};
+      const algo = summary.algo || null;
+      const cuda = summary.cuda || null;
+      const learn = summary.learning || null;
+      const daily = data.daily || [];
+      const maxTotal = Math.max(1, ...daily.map((item) => item.algo + item.learning));
+      const chartHeight = 120;
+      const labelEvery = data.days === 7 ? 1 : data.days === 30 ? 6 : 18;
+      const todayTasks = algo?.today || [];
+      const todayDone = todayTasks.filter((item) => item.done).length;
+      const kpis = [
+        {
+          label: "算法已做",
+          value: algo ? formatNumber(algo.done) : "—",
+          sub: algo
+            ? `路线 ${algo.route?.done ?? 0}/${algo.route?.total ?? 0} · 今日 ${todayDone}/${todayTasks.length}`
+            : "",
+        },
+        {
+          label: "CUDA 算子",
+          value: cuda ? formatNumber(cuda.done) : "—",
+          sub: cuda
+            ? `共 ${formatNumber(cuda.total)} 题 · ${cuda.banks.length} 个题库`
+            : "pro5000 暂不可达",
+        },
+        {
+          label: "系统设计学习点",
+          value: learn ? `${learn.pointsLearned}/${learn.pointsTotal}` : "—",
+          sub: learn ? `推理系统 · ${learn.percent}% 覆盖` : "",
+        },
+        {
+          label: "推理课程完成",
+          value: learn ? `${learn.lessonsDone}/${learn.lessonsTotal}` : "—",
+          sub: learn ? "AI Infra · 推理系统" : "",
+        },
+        {
+          label: "活跃天数",
+          value: String(summary.activeInRange ?? 0),
+          sub: `近 ${data.days} 天`,
+        },
+        {
+          label: "连续打卡",
+          value: `${summary.streakDays ?? 0} 天`,
+          sub: `累计 ${summary.activeDays ?? 0} 天`,
+        },
+      ];
+
+      const recentAlgo = (data.recent?.algo || []).map((item) => ({
+        day: item.day,
+        text: `${item.kind === "pass" ? "通过" : item.kind === "fail" ? "未通过" : item.kind === "open" ? "打开" : item.kind} ${platformLabel(item.platform)} ${item.pid}${item.detail ? ` · ${item.detail}` : ""}`,
+      }));
+      const recentLearn = (data.recent?.learning || []).map((item) => ({
+        day: item.day,
+        text: `${item.lessonId || "学习"} · ${item.covered || item.event}`,
+      }));
+      const recent = [...recentAlgo, ...recentLearn]
+        .sort((left, right) => (left.day < right.day ? 1 : left.day > right.day ? -1 : 0))
+        .slice(0, 10);
+
+      return h(
+        "div",
+        { className: "dph-pane dph-progress" },
+        h(
+          "div",
+          { className: "dph-progressHead" },
+          h("h2", { className: "dph-progressTitle" }, "学习进度"),
+          h(
+            "span",
+            { className: "dph-progressMeta" },
+            loading ? "刷新中…" : `更新于 ${new Date(data.generatedAt).toLocaleTimeString("zh-CN", { hour12: false })}`,
+          ),
+          h(
+            "div",
+            { className: "dph-seg", role: "group", "aria-label": "时间范围" },
+            ...[7, 30, 90].map((value) =>
+              h(
+                "button",
+                {
+                  key: value,
+                  type: "button",
+                  className: `dph-segBtn${days === value ? " is-on" : ""}`,
+                  onClick: () => setDays(value),
+                },
+                `近 ${value} 天`,
+              ),
+            ),
+          ),
+          h(
+            "button",
+            {
+              type: "button",
+              className: "dph-btn ghost",
+              style: { marginLeft: "auto" },
+              onClick: () => setLocalTick((value) => value + 1),
+            },
+            "刷新",
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-kpis" },
+          ...kpis.map((item) =>
+            h(
+              "div",
+              { key: item.label, className: "dph-kpi" },
+              h("span", { className: "dph-kpiLabel" }, item.label),
+              h("span", { className: "dph-kpiValue" }, item.value),
+              h("span", { className: "dph-kpiSub" }, item.sub),
+            ),
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-card dph-coach" },
+          h(
+            "div",
+            { className: "dph-cardHead" },
+            h(
+              "div",
+              { style: { display: "flex", alignItems: "baseline", gap: "8px", flexWrap: "wrap" } },
+              h("span", { className: "dph-cardTitle" }, "AI 学习教练"),
+              h(
+                "span",
+                { className: "dph-cardSub" },
+                coach?.generatedAt
+                  ? `${coach.cached ? "今日已生成" : "刚刚生成"} · ${new Date(coach.generatedAt).toLocaleTimeString("zh-CN", { hour12: false })}`
+                  : "根据今日进度给出建议",
+              ),
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "dph-btn",
+                disabled: coachLoading,
+                onClick: () => loadCoach(true),
+              },
+              coachLoading ? "生成中…" : "重新生成",
+            ),
+          ),
+          coachError
+            ? h("div", { className: "dph-error" }, coachError)
+            : coach
+              ? h(
+                  "div",
+                  { className: "dph-coachBody" },
+                  h(RichText, { text: coach.text }),
+                )
+              : h(
+                  "div",
+                  { className: "dph-detailHint", style: { padding: "14px 0" } },
+                  coachLoading ? "AI 教练正在看你的进度…" : "还没有建议",
+                ),
+        ),
+        h(
+          "div",
+          { className: "dph-card" },
+          h(
+            "div",
+            { className: "dph-cardHead" },
+            h("span", { className: "dph-cardTitle" }, "学习趋势"),
+            h(
+              "div",
+              { className: "dph-legend" },
+              h(
+                "span",
+                null,
+                h("i", {
+                  className: "dph-legendDot",
+                  style: { background: "var(--dph-accent)" },
+                }),
+                "算法练习",
+              ),
+              h(
+                "span",
+                null,
+                h("i", { className: "dph-legendDot", style: { background: "var(--dph-accent-learn)" } }),
+                "学习记录",
+              ),
+            ),
+          ),
+          h(
+            "div",
+            { className: "dph-chart" },
+            ...daily.map((item) => {
+              const total = item.algo + item.learning;
+              const algoHeight = total
+                ? Math.max(2, Math.round((item.algo / maxTotal) * chartHeight))
+                : 0;
+              const learnHeight = total
+                ? Math.round((item.learning / maxTotal) * chartHeight)
+                : 0;
+              return h(
+                "div",
+                {
+                  key: item.day,
+                  className: "dph-chartCol",
+                  title: `${item.day}：算法 ${item.algo} · 学习 ${item.learning}`,
+                },
+                h(
+                  "div",
+                  { className: "dph-chartStack" },
+                  total === 0
+                    ? h("div", { className: "dph-chartBar is-empty" })
+                    : [
+                        item.algo
+                          ? h("div", {
+                              key: "algo",
+                              className: "dph-chartBar",
+                              style: { height: `${algoHeight}px` },
+                            })
+                          : null,
+                        item.learning
+                          ? h("div", {
+                              key: "learn",
+                              className: "dph-chartBar is-learn",
+                              style: { height: `${learnHeight}px` },
+                            })
+                          : null,
+                      ],
+                ),
+              );
+            }),
+          ),
+          h(
+            "div",
+            { className: "dph-chartLabels" },
+            ...daily.map((item, index) =>
+              h(
+                "div",
+                { key: item.day, className: "dph-chartLabel" },
+                index % labelEvery === 0 || index === daily.length - 1
+                  ? String(item.day).slice(5)
+                  : "",
+              ),
+            ),
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-card" },
+          h(
+            "div",
+            { className: "dph-cardHead" },
+            h("span", { className: "dph-cardTitle" }, "科目进度"),
+            h("span", { className: "dph-cardSub" }, "按已完成的题目与学习点统计"),
+          ),
+          h(
+            "div",
+            { className: "dph-subjectGrid" },
+            h(
+              "div",
+              { className: "dph-subjectCard" },
+              h(
+                "div",
+                { className: "dph-subjectTop" },
+                h("span", { className: "dph-subjectName" }, "洛谷算法"),
+                h(
+                  "span",
+                  { className: "dph-subjectValue" },
+                  `${percentOf(algo?.done || 0, algo?.total || 0)}%`,
+                ),
+              ),
+              h(
+                "div",
+                { className: "dph-subjectSub" },
+                `已做 ${formatNumber(algo?.done || 0)} / ${formatNumber(algo?.total || 0)}`,
+              ),
+              h(
+                "div",
+                { className: "dph-bar" },
+                h("div", {
+                  className: "dph-barFill",
+                  style: { width: `${percentOf(algo?.done || 0, algo?.total || 0)}%` },
+                }),
+              ),
+              h(
+                "div",
+                { className: "dph-subjectSub" },
+                (algo?.platforms || [])
+                  .map((item) => `${platformLabel(item.platform)} ${item.done}/${item.total}`)
+                  .join(" · "),
+              ),
+            ),
+            h(
+              "div",
+              { className: "dph-subjectCard" },
+              h(
+                "div",
+                { className: "dph-subjectTop" },
+                h("span", { className: "dph-subjectName" }, "CUDA 算子"),
+                h(
+                  "span",
+                  { className: "dph-subjectValue" },
+                  `${percentOf(cuda?.done || 0, cuda?.total || 0)}%`,
+                ),
+              ),
+              h(
+                "div",
+                { className: "dph-subjectSub" },
+                `已做 ${formatNumber(cuda?.done || 0)} / ${formatNumber(cuda?.total || 0)}`,
+              ),
+              h(
+                "div",
+                { className: "dph-bar" },
+                h("div", {
+                  className: "dph-barFill is-cuda",
+                  style: { width: `${percentOf(cuda?.done || 0, cuda?.total || 0)}%` },
+                }),
+              ),
+              h(
+                "div",
+                { className: "dph-subjectSub" },
+                cuda
+                  ? `${cuda.banks.length} 个题库 · ${cuda.stages.length} 个阶段`
+                  : "pro5000 暂不可达",
+              ),
+            ),
+            h(
+              "div",
+              { className: "dph-subjectCard" },
+              h(
+                "div",
+                { className: "dph-subjectTop" },
+                h("span", { className: "dph-subjectName" }, "系统设计"),
+                h(
+                  "span",
+                  { className: "dph-subjectValue" },
+                  `${learn?.percent ?? 0}%`,
+                ),
+              ),
+              h(
+                "div",
+                { className: "dph-subjectSub" },
+                `AI Infra · 推理系统 · 学习点 ${learn?.pointsLearned ?? 0} / ${learn?.pointsTotal ?? 0} · 课程 ${learn?.lessonsDone ?? 0} / ${learn?.lessonsTotal ?? 0}`,
+              ),
+              h(
+                "div",
+                { className: "dph-bar" },
+                h("div", {
+                  className: "dph-barFill is-learn",
+                  style: { width: `${learn?.percent ?? 0}%` },
+                }),
+              ),
+              h(
+                "div",
+                { className: "dph-subjectSub" },
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "dph-btn ghost",
+                    style: { padding: "4px 8px", fontSize: 11 },
+                    onClick: () => onOpenTab("system"),
+                  },
+                  "打开系统设计",
+                ),
+              ),
+            ),
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-card" },
+          h(
+            "div",
+            { className: "dph-cardHead" },
+            h("span", { className: "dph-cardTitle" }, "分类进度"),
+            h(
+              "span",
+              { className: "dph-cardSub" },
+              "洛谷官方算法分类 · 算子方向 · 系统设计方向",
+            ),
+          ),
+          h(
+            "div",
+            { className: "dph-topicCols" },
+            h(
+              "div",
+              { className: "dph-topicBlock" },
+              h("div", { className: "dph-topicBlockTitle" }, "算法主题"),
+              h(
+                "div",
+                { className: "dph-topicGrid" },
+                ...(algo?.topics || []).slice(0, 12).map((topic) => {
+                  const ratio = percentOf(topic.done, topic.total);
+                  return h(
+                    "div",
+                    { key: topic.name, className: "dph-topicItem" },
+                    h(
+                      "div",
+                      { className: "dph-topicTop" },
+                      h("span", { className: "dph-topicName" }, topic.name),
+                      h(
+                        "span",
+                        { className: "dph-topicValue" },
+                        `${topic.done}/${topic.total}`,
+                      ),
+                    ),
+                    h(
+                      "div",
+                      { className: "dph-bar" },
+                      h("div", {
+                        className: "dph-barFill",
+                        style: { width: `${ratio}%` },
+                      }),
+                    ),
+                  );
+                }),
+              ),
+            ),
+            h(
+              "div",
+              { className: "dph-topicBlock" },
+              h("div", { className: "dph-topicBlockTitle" }, "算子方向"),
+              cuda?.groups?.length
+                ? h(
+                    "div",
+                    { className: "dph-topicGrid" },
+                    ...cuda.groups.map((group) => {
+                      const ratio = percentOf(group.done, group.total);
+                      return h(
+                        "div",
+                        { key: group.name, className: "dph-topicItem" },
+                        h(
+                          "div",
+                          { className: "dph-topicTop" },
+                          h("span", { className: "dph-topicName" }, group.name),
+                          h(
+                            "span",
+                            { className: "dph-topicValue" },
+                            `${group.done}/${group.total}`,
+                          ),
+                        ),
+                        h(
+                          "div",
+                          { className: "dph-bar" },
+                          h("div", {
+                            className: "dph-barFill is-cuda",
+                            style: { width: `${ratio}%` },
+                          }),
+                        ),
+                      );
+                    }),
+                  )
+                : h("div", { className: "dph-cardSub" }, "pro5000 暂不可达"),
+            ),
+            h(
+              "div",
+              { className: "dph-topicBlock" },
+              h("div", { className: "dph-topicBlockTitle" }, "系统设计方向"),
+              ...(learn?.categories || []).map((category) =>
+                h(
+                  "div",
+                  {
+                    key: category.id,
+                    className: `dph-topicItem${category.active ? "" : " is-muted"}`,
+                  },
+                  h(
+                    "div",
+                    { className: "dph-topicTop" },
+                    h("span", { className: "dph-topicName" }, category.name),
+                    h(
+                      "span",
+                      { className: "dph-topicValue" },
+                      category.active
+                        ? `${category.percent}% · ${category.pointsLearned}/${category.pointsTotal}`
+                        : "待开",
+                    ),
+                  ),
+                  category.active
+                    ? h(
+                        "div",
+                        { className: "dph-bar" },
+                        h("div", {
+                          className: "dph-barFill is-learn",
+                          style: { width: `${category.percent}%` },
+                        }),
+                      )
+                    : null,
+                ),
+              ),
+            ),
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-progressCols" },
+          h(
+            "div",
+            { className: "dph-progressStack" },
+            h(
+              "div",
+              { className: "dph-card" },
+              h(
+                "div",
+                { className: "dph-cardHead" },
+                h("span", { className: "dph-cardTitle" }, "算法学习路线"),
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "dph-btn ghost",
+                    onClick: () => onOpenTab("algo"),
+                  },
+                  "打开路线",
+                ),
+              ),
+              h(
+                "div",
+                { className: "dph-lessonRows" },
+                ...(algo?.route?.stages || []).map((stage) => {
+                  const ratio = percentOf(stage.done, stage.total);
+                  const isCurrent = stage.id === algo?.route?.activeStageId;
+                  return h(
+                    "div",
+                    { key: stage.id, className: "dph-lessonRow" },
+                    h(
+                      "div",
+                      { className: "dph-lessonTop" },
+                      h("span", null, isCurrent ? `● ${stage.title}` : stage.title),
+                      h(
+                        "span",
+                        { className: "dph-lessonMeta" },
+                        `${stage.done}/${stage.total} · ${stage.percent}%`,
+                      ),
+                    ),
+                    h(
+                      "div",
+                      { className: "dph-bar" },
+                      h("div", {
+                        className: "dph-barFill",
+                        style: { width: `${ratio}%` },
+                      }),
+                    ),
+                  );
+                }),
+              ),
+              algo?.route?.next
+                ? h(
+                    "div",
+                    {
+                      className: "dph-detailHint",
+                      style: { padding: "10px 0 0", textAlign: "left" },
+                    },
+                    `下一题：${algo.route.next.groupTitle} · ${algo.route.next.pid} ${algo.route.next.title}`,
+                  )
+                : null,
+            ),
+            h(
+              "div",
+              { className: "dph-card" },
+              h(
+                "div",
+                { className: "dph-cardHead" },
+                h("span", { className: "dph-cardTitle" }, "推理系统章节进度"),
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "dph-btn ghost",
+                    onClick: () => onOpenTab("system"),
+                  },
+                  "进入系统设计",
+                ),
+              ),
+              h(
+                "div",
+                { className: "dph-lessonRows" },
+                ...(learn?.stages || []).flatMap((stage) =>
+                  stage.lessons.map((lesson) => {
+                    const ratio = percentOf(lesson.pointsLearned, lesson.pointsTotal);
+                    return h(
+                      "div",
+                      { key: lesson.id, className: "dph-lessonRow" },
+                      h(
+                        "div",
+                        { className: "dph-lessonTop" },
+                        h("span", null, lesson.title),
+                        h(
+                          "span",
+                          { className: "dph-lessonMeta" },
+                          `${lesson.pointsLearned}/${lesson.pointsTotal} 学习点 · ${lesson.status === "done" ? "已完成" : lesson.status === "skipped" ? "已跳过" : "进行中"}`,
+                        ),
+                      ),
+                      h(
+                        "div",
+                        { className: "dph-bar" },
+                        h("div", {
+                          className: "dph-barFill is-learn",
+                          style: { width: `${ratio}%` },
+                        }),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ),
+          ),
+          h(
+            "div",
+            { className: "dph-card" },
+            h(
+              "div",
+              { className: "dph-cardHead" },
+              h("span", { className: "dph-cardTitle" }, "今日三题"),
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "dph-btn ghost",
+                  onClick: () => onOpenTab("algo"),
+                },
+                "去刷题",
+              ),
+            ),
+            todayTasks.length
+              ? h(
+                  "div",
+                  { className: "dph-todayGrid" },
+                  ...todayTasks.map((item) =>
+                    h(
+                      "div",
+                      {
+                        key: item.pid,
+                        className: `dph-todayCard${item.done ? " is-done" : ""}`,
+                      },
+                      h("b", null, item.pid),
+                      h(
+                        "span",
+                        null,
+                        `${item.done ? "已完成" : "待做"} · ${item.title || ""}`,
+                      ),
+                    ),
+                  ),
+                )
+              : h("div", { className: "dph-detailHint" }, "今天还没有题目"),
+            recent.length
+              ? h(
+                  React.Fragment,
+                  null,
+                  h(
+                    "div",
+                    { className: "dph-cardHead", style: { marginTop: 16 } },
+                    h("span", { className: "dph-cardTitle" }, "最近动态"),
+                  ),
+                  h(
+                    "div",
+                    { className: "dph-recentRows" },
+                    ...recent.map((item, index) =>
+                      h(
+                        "div",
+                        { key: `${item.day}-${index}`, className: "dph-recentRow" },
+                        h("span", { className: "dph-recentText" }, item.text),
+                        h("span", { className: "dph-recentDay" }, item.day),
+                      ),
+                    ),
+                  ),
+                )
+              : null,
+          ),
+        ),
+      );
+    }
+
+    function PracticeHub({ onBack, onOpenLearning }) {
+      const [tab, setTab] = useState("algo");
+      const [refreshTick, setRefreshTick] = useState(0);
+      const tabs = [
+        { id: "algo", label: "洛谷路线", count: "8 阶段" },
+        { id: "cuda", label: "CUDA 算子", count: "519" },
+        { id: "system", label: "系统设计", count: "7 方向" },
+        { id: "progress", label: "进度" },
+      ];
+      return h(
+        "div",
+        { className: "dph-panel", "data-panel": PANEL_ID },
+        h(
+          "header",
+          { className: "dph-top" },
+          h(
+            "div",
+            { className: "dph-title" },
+            h("div", { className: "dph-kicker" }, "PRACTICE HUB"),
+            h("h1", null, "题库"),
+            h(
+              "p",
+              { className: "dph-sub" },
+              "洛谷算法路线、CUDA 算子、系统设计学习路线与进度看板；学习工作台已合并到本面板。",
+            ),
+          ),
+          h(
+            "div",
+            { className: "dph-topActions" },
+            h(
+              "button",
+              {
+                type: "button",
+                className: "dph-btn",
+                onClick: () => setRefreshTick((n) => n + 1),
+              },
+              "刷新",
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "dph-btn",
+                onClick: onOpenLearning,
+              },
+              "讲义 / 验收室",
+            ),
+            h(
+              "button",
+              { type: "button", className: "dph-btn ghost", onClick: onBack },
+              "返回对话",
+            ),
+          ),
+        ),
+        h(
+          "nav",
+          { className: "dph-tabs", role: "tablist" },
+          ...tabs.map((item) =>
+            h(
+              "button",
+              {
+                key: item.id,
+                type: "button",
+                role: "tab",
+                "aria-selected": tab === item.id ? "true" : "false",
+                className: `dph-tab${tab === item.id ? " is-active" : ""}`,
+                onClick: () => setTab(item.id),
+              },
+              item.label,
+              item.count ? h("span", { className: "dph-tabCount" }, item.count) : null,
+            ),
+          ),
+        ),
+        h(
+          "main",
+          { className: "dph-body" },
+          tab === "algo"
+            ? h(AlgoView, { refreshTick })
+            : tab === "cuda"
+              ? h(CudaView, { refreshTick })
+              : tab === "system"
+                ? h(SystemDesignView, { refreshTick, onOpenLearning })
+                : h(ProgressView, {
+                    refreshTick,
+                    onOpenLearning,
+                    onOpenTab: setTab,
+                  }),
+        ),
+      );
+    }
+
+    function pluginFace() {
+      return {
+        inject: ["slots", "layout"],
+        apply(ctx) {
+          ctx.effect(() => injectStyles(), "dsh-practice-hub: styles");
+          ctx.slots.inject("main", () =>
+            ctx.slots.register(
+              {
+                name: "main",
+                key: PANEL_ID,
+                inject: () => ({
+                  onBack: () => {
+                    try {
+                      ctx.layout.selectPanel(null);
+                    } catch {
+                      /* layout may already be on conversation */
+                    }
+                  },
+                  onOpenLearning: () => {
+                    try {
+                      ctx.layout.selectPanel("dsh-learning-coach");
+                    } catch {
+                      /* fallback: sidebar remains available */
+                    }
+                  },
+                }),
+              },
+              PracticeHub,
+            ),
+          );
+          ctx.slots.inject("sidebar.panellist", () =>
+            ctx.slots.register(
+              {
+                name: "sidebar.panellist",
+                id: PANEL_ID,
+                order: 1,
+                label: () => "题库",
+              },
+              PracticeIcon,
+            ),
+          );
+        },
+      };
+    }
+
+    return pluginFace();
+  },
+});
