@@ -2,7 +2,7 @@
  * Practice Hub host side.
  *
  * Serves read-only question-bank views for:
- *   - /root/algorithm-practice-lab/data/catalog.db (Luogu / AcWing / POJ)
+ *   - /root/algorithm-practice-lab/data/catalog.db (Luogu only)
  *   - pro5000:/root/cuda-operator-lab (CUDA Operator Lab)
  *   - /root/study/learning/ai-infra (AI Infra Learning Coach subject)
  */
@@ -28,6 +28,12 @@ const PLUGIN_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SYSTEM_DESIGN_PATH = path.join(PLUGIN_DIR, "system-design-roadmap.json");
 const LUOGU_TAGS_PATH = path.join(ALGO_ROOT, "data", "luogu-tags.json");
 const COACH_DIR = "/root/.dsh/practice-hub";
+const STUDY_FILE = path.join(COACH_DIR, "study-records.json");
+const COACH_PLAN_FILE = path.join(COACH_DIR, "coach-plan.json");
+const PRACTICE_NOTES_DIR = "/root/study/learning/practice-notes";
+const STUDY_SUBJECTS = new Set(["algo", "cuda", "proof", "system"]);
+const STUDY_STATUSES = new Set(["todo", "learning", "solved", "review", "mastered"]);
+let studyQueue = Promise.resolve();
 const EDITOR_MAX_BYTES = 1024 * 1024;
 const COMPLETION_BASE_URL =
   process.env.DPH_COMPLETION_BASE_URL ||
@@ -173,6 +179,79 @@ const ALGO_ROUTE_STAGES = [
   },
 ];
 
+const TRAINING_PLAN_12M = {
+  title: "洛谷 12 个月训练计划",
+  startMonth: "2026-12",
+  months: [
+    {
+      theme: "语言入门与基础算法",
+      topics: ["语言入门", "基础算法"],
+      goals: ["输入输出、模拟、枚举、排序、二分、前缀和与差分、贪心基础", "完成学习路线阶段 1–2 的核心题单"],
+    },
+    {
+      theme: "线性数据结构与搜索",
+      topics: ["线性数据结构", "搜索"],
+      goals: ["栈、队列、链表、堆与并查集", "DFS / BFS、剪枝与记忆化搜索"],
+    },
+    {
+      theme: "图论",
+      topics: ["图论"],
+      goals: ["最短路、最小生成树、拓扑排序、连通性与二分图", "图论建模与常见变形"],
+    },
+    {
+      theme: "树论与树形数据结构",
+      topics: ["树论", "树形数据结构"],
+      goals: ["树的遍历与 LCA、树形 DP、树链剖分、线段树与平衡树"],
+    },
+    {
+      theme: "动态规划基础",
+      topics: ["动态规划 DP"],
+      goals: ["线性 / 区间 / 背包 / 树形 / 状态压缩 DP 的转移设计与实现"],
+    },
+    {
+      theme: "动态规划优化与组合优化",
+      topics: ["动态规划优化", "组合优化"],
+      goals: ["单调队列、斜率优化、决策单调性与常见优化套路"],
+    },
+    {
+      theme: "数学与数论",
+      topics: ["数学", "数论"],
+      goals: ["整除、同余、素数筛、扩展欧几里得、组合计数基础"],
+    },
+    {
+      theme: "组合数学、概率与博弈",
+      topics: ["组合数学", "概率论", "博弈论"],
+      goals: ["计数原理、期望与概率 DP、SG 函数与常见博弈模型"],
+    },
+    {
+      theme: "字符串",
+      topics: ["字符串"],
+      goals: ["哈希、KMP、Trie、AC 自动机、后缀数组与后缀自动机入门"],
+    },
+    {
+      theme: "计算几何与线性代数",
+      topics: ["计算几何", "线性代数"],
+      goals: ["向量与凸包、叉积应用、矩阵与高斯消元"],
+    },
+    {
+      theme: "多项式与其它技巧",
+      topics: ["多项式", "微积分", "群论", "其它技巧"],
+      goals: ["FFT / NTT 入门、分治与根号分治、CDQ、整体二分等技巧"],
+    },
+    {
+      theme: "综合提升与查漏补缺",
+      topics: ["未分类"],
+      goals: ["复习所有到期题目与薄弱题", "补做未分类与综合题，整理错题笔记"],
+    },
+  ],
+};
+
+function addMonthsToYm(ym, delta) {
+  const [year, month] = String(ym).split("-").map(Number);
+  const total = year * 12 + (month - 1) + delta;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
+}
+
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
@@ -275,10 +354,10 @@ async function runAlgoCli(args, timeoutMs = 60_000) {
 }
 
 function algoIdentity(input) {
-  const platform = String(input?.platform || "");
+  const platform = String(input?.platform || "luogu");
   const pid = String(input?.pid || "");
-  if (!PLATFORM_RE.test(platform) || !PID_RE.test(pid)) {
-    throw new Error("无效的题库或题号");
+  if (platform !== "luogu" || !PLATFORM_RE.test(platform) || !PID_RE.test(pid)) {
+    throw new Error("当前只支持洛谷题号");
   }
   return { platform, pid };
 }
@@ -555,6 +634,7 @@ function algoOverview() {
                 COALESCE(SUM(CASE WHEN done = 1 THEN 1 ELSE 0 END), 0) AS done,
                 COALESCE(SUM(CASE WHEN statement IS NOT NULL AND length(statement) > 0 THEN 1 ELSE 0 END), 0) AS with_statement
            FROM problems
+          WHERE platform = 'luogu'
           GROUP BY platform
           ORDER BY platform`,
       )
@@ -590,9 +670,7 @@ function algoOverview() {
 }
 
 function algoProblems(params) {
-  const platform = PLATFORM_RE.test(String(params.platform || ""))
-    ? String(params.platform)
-    : "all";
+  const platform = "luogu";
   const status = ["all", "todo", "done"].includes(String(params.status))
     ? String(params.status)
     : "all";
@@ -600,12 +678,8 @@ function algoProblems(params) {
   const offset = toInt(params.offset, 0, 0, 1_000_000);
   const limit = toInt(params.limit, 30, 1, 100);
 
-  const where = [];
-  const values = [];
-  if (platform !== "all") {
-    where.push("platform = ?");
-    values.push(platform);
-  }
+  const where = ["platform = ?"];
+  const values = [platform];
   if (status === "todo") where.push("COALESCE(done, 0) = 0");
   if (status === "done") where.push("COALESCE(done, 0) = 1");
   if (query) {
@@ -654,10 +728,10 @@ function algoProblems(params) {
 }
 
 function algoProblem(params) {
-  const platform = String(params.platform || "");
+  const platform = String(params.platform || "luogu");
   const pid = String(params.pid || "");
-  if (!PLATFORM_RE.test(platform) || !PID_RE.test(pid)) {
-    throw new Error("无效的题库或题号");
+  if (platform !== "luogu" || !PLATFORM_RE.test(platform) || !PID_RE.test(pid)) {
+    throw new Error("当前只支持洛谷题号");
   }
   return withAlgoDb((db) => {
     const row = db
@@ -744,7 +818,7 @@ function buildAlgoRoute(db) {
               COUNT(DISTINCT CASE WHEN p.done = 1 THEN m.platform || ':' || m.pid END) AS done
          FROM members m
          JOIN problems p ON p.platform = m.platform AND p.pid = m.pid
-        WHERE m.group_id IN (${placeholders})`,
+        WHERE m.platform = 'luogu' AND m.group_id IN (${placeholders})`,
     )
     .get(...allGroupIds);
   const total = Number(unique?.total || 0);
@@ -833,7 +907,7 @@ function buildAlgoRoute(db) {
   }
 
   return {
-    source: "洛谷官方【深入浅出】题单为主线 · AcWing 阶段结构参考 · labuladong 方法卡",
+    source: "洛谷官方【深入浅出】题单为主线 · labuladong 方法卡",
     total,
     done,
     percent: percentOf(done, total),
@@ -846,6 +920,113 @@ function buildAlgoRoute(db) {
 
 function algoRoute() {
   return withAlgoDb((db) => buildAlgoRoute(db));
+}
+
+async function algoPlan() {
+  const topicMap = await luoguTopicMap();
+  return withAlgoDb((db) => buildAlgoPlan(db, topicMap));
+}
+
+function buildAlgoPlan(db, topicMap) {
+  const rows = db
+    .prepare("SELECT tags, done FROM problems WHERE platform = 'luogu'")
+    .all();
+  const months = TRAINING_PLAN_12M.months.map((definition, index) => ({
+    index: index + 1,
+    month: addMonthsToYm(TRAINING_PLAN_12M.startMonth, index),
+    theme: definition.theme,
+    topics: definition.topics,
+    goals: definition.goals,
+    total: 0,
+    done: 0,
+    percent: 0,
+  }));
+  const topicToMonth = new Map();
+  for (const month of months) {
+    for (const topic of month.topics) {
+      if (!topicToMonth.has(topic)) topicToMonth.set(topic, month.index - 1);
+    }
+  }
+  let classified = 0;
+  let unclassified = 0;
+  const topicCounts = new Map();
+  for (const row of rows) {
+    let tags = [];
+    try {
+      const parsed = JSON.parse(row.tags || "[]");
+      if (Array.isArray(parsed)) tags = parsed;
+    } catch {
+      tags = [];
+    }
+    const tops = new Set();
+    for (const tag of tags) {
+      const top = topicMap.get(String(tag).replace(/\ufeff/g, "").trim());
+      if (top) tops.add(top);
+    }
+    let monthIndex = null;
+    for (const top of tops) {
+      const candidate = topicToMonth.get(top);
+      if (candidate !== undefined && (monthIndex === null || candidate < monthIndex)) {
+        monthIndex = candidate;
+      }
+    }
+    if (topicsSize(tops) === 0) {
+      unclassified += 1;
+      tops.add("未分类");
+    } else {
+      classified += 1;
+    }
+    for (const top of tops) {
+      const entry = topicCounts.get(top) || { name: top, total: 0, done: 0 };
+      entry.total += 1;
+      if (row.done) entry.done += 1;
+      topicCounts.set(top, entry);
+    }
+    if (monthIndex === null) monthIndex = months.length - 1;
+    months[monthIndex].total += 1;
+    if (row.done) months[monthIndex].done += 1;
+  }
+  const topics = [...topicCounts.values()].sort(
+    (left, right) => right.total - left.total || left.name.localeCompare(right.name),
+  );
+  const todayMonth = beijingDay().slice(0, 7);
+  let activeMonthIndex = months.findIndex((month) => month.month === todayMonth);
+  if (activeMonthIndex < 0) {
+    activeMonthIndex =
+      todayMonth < TRAINING_PLAN_12M.startMonth ? 0 : months.length - 1;
+  }
+  for (const month of months) {
+    month.percent = percentOf(month.done, month.total);
+    month.active = month.index - 1 === activeMonthIndex;
+    month.status =
+      month.total > 0 && month.done >= month.total
+        ? "done"
+        : month.active
+          ? "active"
+          : month.index - 1 < activeMonthIndex
+            ? "past"
+            : "upcoming";
+  }
+  const total = months.reduce((sum, month) => sum + month.total, 0);
+  const done = months.reduce((sum, month) => sum + month.done, 0);
+  return {
+    title: TRAINING_PLAN_12M.title,
+    startMonth: TRAINING_PLAN_12M.startMonth,
+    activeMonthIndex,
+    activeMonth: months[activeMonthIndex]?.month || "",
+    total,
+    done,
+    percent: percentOf(done, total),
+    classified,
+    unclassified,
+    topics,
+    topicCoverage: { total: rows.length, classified, unclassified },
+    months,
+  };
+}
+
+function topicsSize(set) {
+  return set && typeof set.size === "number" ? set.size : 0;
 }
 
 function algoGroup(params) {
@@ -1281,6 +1462,776 @@ async function mathProofOverview() {
   };
 }
 
+function clampInt(value, min, max, fallback = 0) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function addDaysToDay(day, days) {
+  const base = Date.parse(`${day}T00:00:00+08:00`);
+  const next = new Date(base + days * 86_400_000);
+  return beijingDayAt(next);
+}
+
+function completionApiKey() {
+  return String(
+    process.env.DPH_COMPLETION_API_KEY || process.env.OPENAI_API_KEY || "",
+  ).trim();
+}
+
+async function callCoachModel(messages, options = {}) {
+  const apiKey = completionApiKey();
+  if (apiKey === "") {
+    throw new Error("未配置模型凭据（OPENAI_API_KEY），无法调用 AI 教练");
+  }
+  const base = COMPLETION_BASE_URL.replace(/\/+$/, "");
+  const response = await fetchWithRetry(`${base}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: COMPLETION_MODEL,
+      messages,
+      max_tokens: options.maxTokens || 1400,
+      temperature: options.temperature ?? 0.5,
+      stream: false,
+      enable_thinking: false,
+    }),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(
+      `AI 教练请求失败（HTTP ${response.status}）${detail ? `：${detail.slice(0, 160)}` : ""}`,
+    );
+  }
+  const payload = await response.json();
+  return String(payload?.choices?.[0]?.message?.content ?? "").trim();
+}
+
+function escapeJsonControlChars(text) {
+  let output = "";
+  let inString = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (!inString) {
+      if (char === '"') inString = true;
+      output += char;
+      continue;
+    }
+    if (char === '"') {
+      inString = false;
+      output += char;
+      continue;
+    }
+    if (char === "\\") {
+      const next = text[index + 1];
+      if (next && '"\\/bfnrtu'.includes(next)) {
+        output += char + next;
+        index += 1;
+      } else {
+        output += "\\\\";
+      }
+      continue;
+    }
+    if (char === "\n") output += "\\n";
+    else if (char === "\r") output += "\\r";
+    else if (char === "\t") output += "\\t";
+    else output += char;
+  }
+  return output;
+}
+
+function parseLooseJson(text) {
+  const raw = String(text || "").trim();
+  if (raw === "") return null;
+  const candidates = [];
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(raw);
+  if (fenced) candidates.push(fenced[1]);
+  candidates.push(raw);
+  const first = raw.indexOf("{");
+  const last = raw.lastIndexOf("}");
+  if (first >= 0 && last > first) candidates.push(raw.slice(first, last + 1));
+  for (let start = first; start >= 0 && start < raw.length; start = raw.indexOf("{", start + 1)) {
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let end = -1;
+    for (let index = start; index < raw.length; index += 1) {
+      const char = raw[index];
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (char === "\\") {
+        escaped = true;
+        continue;
+      }
+      if (char === '"') {
+        inString = !inString;
+        continue;
+      }
+      if (inString) continue;
+      if (char === "{") depth += 1;
+      else if (char === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          end = index;
+          break;
+        }
+      }
+    }
+    if (end > start) {
+      candidates.unshift(raw.slice(start, end + 1));
+      break;
+    }
+  }
+  for (const candidate of candidates) {
+    const trimmed = candidate.trim();
+    for (const variant of [trimmed, escapeJsonControlChars(trimmed)]) {
+      try {
+        const parsed = JSON.parse(variant);
+        if (parsed && typeof parsed === "object") return parsed;
+      } catch {
+        /* try next shape */
+      }
+    }
+  }
+  return null;
+}
+
+function emptyStudyStore() {
+  return { version: 1, items: {}, daily: {}, updatedAt: null };
+}
+
+async function readStudyStore() {
+  try {
+    const parsed = JSON.parse(await readFile(STUDY_FILE, "utf8"));
+    if (parsed && typeof parsed === "object") {
+      return {
+        version: 1,
+        items: parsed.items && typeof parsed.items === "object" ? parsed.items : {},
+        daily: parsed.daily && typeof parsed.daily === "object" ? parsed.daily : {},
+        updatedAt: parsed.updatedAt || null,
+      };
+    }
+  } catch {
+    /* first run */
+  }
+  return emptyStudyStore();
+}
+
+async function mutateStudyStore(mutator) {
+  const task = studyQueue.then(async () => {
+    const store = await readStudyStore();
+    const result = await mutator(store);
+    store.updatedAt = new Date().toISOString();
+    await mkdir(COACH_DIR, { recursive: true });
+    await writeTextAtomic(STUDY_FILE, `${JSON.stringify(store, null, 2)}\n`);
+    return result;
+  });
+  studyQueue = task.catch(() => {});
+  return task;
+}
+
+function normalizeStudyRecord(key, subject, id, title) {
+  return {
+    key,
+    subject,
+    id,
+    title: title || id || key,
+    status: "todo",
+    timeSec: 0,
+    visits: 0,
+    askCount: 0,
+    lastAskAt: null,
+    mastery: 0,
+    masteryNote: "",
+    foundationSignal: "",
+    codeQuality: 0,
+    codeQualityNote: "",
+    notes: [],
+    chats: [],
+    review: { nextAt: null, intervalDays: 0, streak: 0, lastAt: null, count: 0 },
+    createdAt: new Date().toISOString(),
+    lastStudiedAt: null,
+    updatedAt: null,
+  };
+}
+
+function ensureStudyRecord(store, input) {
+  const subject = String(input?.subject || "");
+  if (!STUDY_SUBJECTS.has(subject)) throw new Error("无效的科目");
+  const id = cleanText(input?.id, 120);
+  if (id === "") throw new Error("缺少题目或小节 id");
+  const key = cleanText(input?.key, 200) || `${subject}:${id}`;
+  let record = store.items[key];
+  if (!record || typeof record !== "object") {
+    record = normalizeStudyRecord(key, subject, id, cleanText(input?.title, 300));
+    store.items[key] = record;
+  } else {
+    if (!record.review || typeof record.review !== "object") {
+      record.review = { nextAt: null, intervalDays: 0, streak: 0, lastAt: null, count: 0 };
+    }
+    if (!Array.isArray(record.notes)) record.notes = [];
+    if (!Array.isArray(record.chats)) record.chats = [];
+  }
+  if (input?.title && String(input.title).trim() !== "") {
+    record.title = cleanText(input.title, 300);
+  }
+  record.subject = subject;
+  record.id = id;
+  return record;
+}
+
+function studyNoteFile(record) {
+  const safeId = String(record.id || "item").replace(/[^A-Za-z0-9._-]+/g, "_");
+  return path.join(PRACTICE_NOTES_DIR, record.subject, `${safeId}.md`);
+}
+
+function renderStudyNoteMarkdown(record) {
+  const lines = [
+    `# ${record.title || record.id}`,
+    "",
+    `- 科目：${record.subject}`,
+    `- 条目：${record.id}`,
+    `- 状态：${record.status}`,
+    `- 掌握度：${record.mastery}/5`,
+    `- 累计用时：${record.timeSec || 0} 秒`,
+    `- 提问次数：${record.askCount || 0}`,
+    `- 代码质量：${record.codeQuality || 0}/5${record.codeQualityNote ? `（${record.codeQualityNote}）` : ""}`,
+    `- 下次复习：${record.review?.nextAt || "未安排"}`,
+    `- 更新时间：${record.updatedAt || new Date().toISOString()}`,
+    "",
+    "## 笔记",
+  ];
+  for (const note of record.notes || []) {
+    lines.push(`- [${note.ts || ""}] [${note.kind || "note"}] ${String(note.text || "").replace(/\n/g, "  \n  ")}`);
+  }
+  if ((record.chats || []).length) {
+    lines.push("", "## 最近问答");
+    for (const chat of (record.chats || []).slice(-6)) {
+      lines.push("", `### ${chat.ts || ""}`, "", `**问：** ${chat.question || ""}`, "", `**答：**`, "", chat.answer || "");
+    }
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+async function syncStudyNoteFile(record) {
+  try {
+    const file = studyNoteFile(record);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeTextAtomic(file, renderStudyNoteMarkdown(record));
+  } catch {
+    /* markdown export is best-effort */
+  }
+}
+
+async function studyItem(params) {
+  const key = cleanText(params?.key, 200);
+  const store = await readStudyStore();
+  if (key && store.items[key]) return { record: store.items[key] };
+  const subject = String(params?.subject || "");
+  const id = cleanText(params?.id, 120);
+  if (STUDY_SUBJECTS.has(subject) && id !== "") {
+    return {
+      record: normalizeStudyRecord(
+        key || `${subject}:${id}`,
+        subject,
+        id,
+        cleanText(params?.title, 300),
+      ),
+    };
+  }
+  return { record: null };
+}
+
+async function studyUpdate(input) {
+  const day = beijingDay();
+  return mutateStudyStore(async (store) => {
+    const record = ensureStudyRecord(store, input);
+    const now = new Date().toISOString();
+    const addTime = clampInt(input?.addTimeSec, 0, 3600, 0);
+    if (addTime > 0) {
+      record.timeSec = (Number(record.timeSec) || 0) + addTime;
+      record.lastStudiedAt = now;
+      const daily = store.daily[day] || { timeSec: 0, asks: 0 };
+      daily.timeSec = (Number(daily.timeSec) || 0) + addTime;
+      store.daily[day] = daily;
+    }
+    if (input?.status !== undefined && STUDY_STATUSES.has(String(input.status))) {
+      record.status = String(input.status);
+      if ((record.status === "solved" || record.status === "mastered") && !record.review.nextAt) {
+        const interval = record.status === "mastered" ? 7 : 3;
+        record.review.nextAt = addDaysToDay(day, interval);
+        record.review.intervalDays = interval;
+      }
+    }
+    if (input?.mastery !== undefined) {
+      record.mastery = clampInt(input.mastery, 0, 5, record.mastery || 0);
+    }
+    if (input?.masteryNote !== undefined) {
+      record.masteryNote = cleanText(input.masteryNote, 500);
+    }
+    if (input?.foundationSignal !== undefined) {
+      record.foundationSignal = cleanText(input.foundationSignal, 300);
+    }
+    if (input?.codeQuality !== undefined) {
+      record.codeQuality = clampInt(input.codeQuality, 0, 5, record.codeQuality || 0);
+    }
+    if (input?.codeQualityNote !== undefined) {
+      record.codeQualityNote = cleanText(input.codeQualityNote, 500);
+    }
+    if (input?.reviewNextAt !== undefined) {
+      record.review.nextAt = input.reviewNextAt ? cleanText(input.reviewNextAt, 20) : null;
+    }
+    if (input?.resetTimer) {
+      record.lastStudiedAt = now;
+    }
+    record.updatedAt = now;
+    if (input?.touch) record.visits = (Number(record.visits) || 0) + 1;
+    return { record };
+  });
+}
+
+async function studyNote(input) {
+  const text = String(input?.text || "").trim().slice(0, 4000);
+  if (text === "") throw new Error("笔记内容不能为空");
+  const kind = ["manual", "ask", "code-review"].includes(String(input?.kind))
+    ? String(input.kind)
+    : "manual";
+  const result = await mutateStudyStore(async (store) => {
+    const record = ensureStudyRecord(store, input);
+    const note = { id: `n-${Date.now()}`, ts: new Date().toISOString(), kind, text };
+    record.notes.unshift(note);
+    record.notes = record.notes.slice(0, 100);
+    record.updatedAt = note.ts;
+    return { record, note };
+  });
+  await syncStudyNoteFile(result.record);
+  return result;
+}
+
+async function studyReview(input) {
+  const rating = ["again", "hard", "good", "easy"].includes(String(input?.rating))
+    ? String(input.rating)
+    : "good";
+  const day = beijingDay();
+  const result = await mutateStudyStore(async (store) => {
+    const record = ensureStudyRecord(store, input);
+    const streak = Number(record.review.streak) || 0;
+    const base = { again: 0, hard: 2, good: 4, easy: 7 }[rating];
+    const interval =
+      rating === "again" ? 1 : Math.min(120, Math.round(base * Math.max(1, 1 + streak)));
+    const now = new Date().toISOString();
+    record.review = {
+      nextAt: addDaysToDay(day, interval),
+      intervalDays: interval,
+      streak: rating === "again" ? 0 : streak + 1,
+      lastAt: day,
+      count: (Number(record.review.count) || 0) + 1,
+    };
+    if (rating === "again") {
+      record.mastery = Math.max(0, (Number(record.mastery) || 0) - 1);
+      record.status = "review";
+    } else if (rating === "hard") {
+      record.status = "review";
+    } else {
+      record.mastery = Math.min(5, (Number(record.mastery) || 0) + 1);
+      record.status = record.mastery >= 4 && rating === "easy" ? "mastered" : "solved";
+    }
+    record.lastStudiedAt = now;
+    record.updatedAt = now;
+    return { record };
+  });
+  await syncStudyNoteFile(result.record);
+  return result;
+}
+
+async function studyOverview(params) {
+  const store = await readStudyStore();
+  const today = beijingDay();
+  const subject = String(params?.subject || "");
+  const filterSubject = STUDY_SUBJECTS.has(subject) ? subject : "";
+  const items = Object.values(store.items)
+    .filter((record) => !filterSubject || record.subject === filterSubject)
+    .sort((left, right) => {
+      const a = String(left.lastStudiedAt || left.updatedAt || "");
+      const b = String(right.lastStudiedAt || right.updatedAt || "");
+      return a < b ? 1 : a > b ? -1 : 0;
+    });
+  const due = items.filter(
+    (record) => record.review?.nextAt && record.review.nextAt <= today && record.status !== "mastered",
+  );
+  const bySubject = {};
+  for (const record of Object.values(store.items)) {
+    const entry = bySubject[record.subject] || {
+      items: 0,
+      timeSec: 0,
+      asks: 0,
+      mastered: 0,
+      solved: 0,
+      due: 0,
+    };
+    entry.items += 1;
+    entry.timeSec += Number(record.timeSec) || 0;
+    entry.asks += Number(record.askCount) || 0;
+    if (record.status === "mastered") entry.mastered += 1;
+    if (record.status === "solved" || record.status === "mastered") entry.solved += 1;
+    if (record.review?.nextAt && record.review.nextAt <= today && record.status !== "mastered") {
+      entry.due += 1;
+    }
+    bySubject[record.subject] = entry;
+  }
+  const notes = items
+    .flatMap((record) =>
+      (record.notes || []).map((note) => ({
+        ...note,
+        key: record.key,
+        subject: record.subject,
+        title: record.title,
+      })),
+    )
+    .sort((left, right) => String(right.ts || "").localeCompare(String(left.ts || "")))
+    .slice(0, 12);
+  return {
+    today,
+    subject: filterSubject || "all",
+    items,
+    due,
+    notes,
+    stats: { bySubject, daily: store.daily || {} },
+  };
+}
+
+async function coachAsk(input) {
+  const question = String(input?.question || "").trim().slice(0, 2000);
+  if (question === "") throw new Error("请输入你的问题或卡点");
+  const store = await readStudyStore();
+  const key = cleanText(input?.key, 200) || `${String(input?.subject || "")}:${cleanText(input?.id, 120)}`;
+  const existing = store.items[key];
+  const record = existing || normalizeStudyRecord(
+    key,
+    String(input?.subject || "algo"),
+    cleanText(input?.id, 120),
+    cleanText(input?.title, 300),
+  );
+  const history = (record.chats || []).slice(-4).flatMap((chat) => [
+    { role: "user", content: String(chat.question || "").slice(0, 1200) },
+    { role: "assistant", content: String(chat.answer || "").slice(0, 1200) },
+  ]);
+  const context = String(input?.context || "").slice(0, 6000);
+  const systemPrompt = [
+    "你是一位耐心、严谨的一对一学习教练，辅导算法竞赛、CUDA 算子、数学证明与系统设计。",
+    "根据学生的问题质量、追问深度和历史记录判断其真实卡点与基础，不要直接甩出完整答案。",
+    "优先用启发式提问和分步提示引导学生；如果学生已经尝试过或明确要求，再给出关键思路和必要的代码/推导。",
+    "回答使用中文 Markdown，具体、简洁、可执行。",
+    "只输出一个 JSON 对象，不要输出其他文字，格式：",
+    '{"answer":"给学生的中文 Markdown 回答","assessment":{"mastery":1,"needsReview":true,"reviewInDays":2,"foundation":"对学生当前基础的简短判断","note":"一句话关键笔记（薄弱点或方法）"}}',
+    "mastery 取 1-5 的整数；needsReview 表示是否应该安排复习；reviewInDays 取 1-30；note 必须填写。",
+  ].join("\n");
+  const userPrompt = [
+    `科目：${record.subject}`,
+    `条目：${record.title || record.id} (${record.id})`,
+    `历史统计：提问 ${record.askCount || 0} 次，掌握度 ${record.mastery || 0}/5，状态 ${record.status}，代码质量 ${record.codeQuality || 0}/5，累计用时 ${record.timeSec || 0} 秒`,
+    record.notes?.length
+      ? `已有笔记摘录：\n${record.notes.slice(0, 4).map((note) => `- ${String(note.text || "").slice(0, 200)}`).join("\n")}`
+      : "已有笔记：无",
+    context ? `题目/材料上下文：\n${context}` : "",
+    `学生的问题：${question}`,
+    "请严格按系统要求只输出 JSON 对象（answer 与 assessment 字段），不要输出 JSON 以外的任何内容。",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+  const raw = await callCoachModel(
+    [
+      { role: "system", content: systemPrompt },
+      ...history,
+      { role: "user", content: userPrompt },
+    ],
+    { maxTokens: 1400, temperature: 0.5 },
+  );
+  const parsed = parseLooseJson(raw);
+  const answer = String(parsed?.answer || raw || "").trim() || "（AI 没有返回内容）";
+  const assessmentRaw = parsed?.assessment && typeof parsed.assessment === "object" ? parsed.assessment : {};
+  const assessment = {
+    mastery: clampInt(assessmentRaw.mastery, 1, 5, 0) || null,
+    needsReview: Boolean(assessmentRaw.needsReview),
+    reviewInDays: clampInt(assessmentRaw.reviewInDays, 1, 30, 2),
+    foundation: cleanText(assessmentRaw.foundation, 300),
+    note: cleanText(assessmentRaw.note, 500),
+  };
+  const day = beijingDay();
+  const now = new Date().toISOString();
+  const result = await mutateStudyStore(async (nextStore) => {
+    const rec = ensureStudyRecord(nextStore, {
+      key,
+      subject: record.subject,
+      id: record.id,
+      title: record.title,
+    });
+    rec.askCount = (Number(rec.askCount) || 0) + 1;
+    rec.lastAskAt = now;
+    rec.lastStudiedAt = now;
+    rec.updatedAt = now;
+    if (rec.status === "todo") rec.status = "learning";
+    if (assessment.mastery) rec.mastery = assessment.mastery;
+    if (assessment.foundation) rec.foundationSignal = assessment.foundation;
+    if (assessment.needsReview) {
+      rec.review.nextAt = addDaysToDay(day, assessment.reviewInDays);
+      rec.review.intervalDays = assessment.reviewInDays;
+    }
+    const note = {
+      id: `n-${Date.now()}`,
+      ts: now,
+      kind: "ask",
+      text: `提问：${question.slice(0, 300)}\n${assessment.note || answer.slice(0, 500)}`,
+    };
+    rec.notes.unshift(note);
+    rec.notes = rec.notes.slice(0, 100);
+    rec.chats.push({ ts: now, question, answer, assessment });
+    rec.chats = rec.chats.slice(-20);
+    const daily = nextStore.daily[day] || { timeSec: 0, asks: 0 };
+    daily.asks = (Number(daily.asks) || 0) + 1;
+    nextStore.daily[day] = daily;
+    return { record: rec, note };
+  });
+  await syncStudyNoteFile(result.record);
+  return { answer, assessment, record: result.record, note: result.note };
+}
+
+async function coachReviewCode(input) {
+  const code = String(input?.code || "").trim();
+  if (code === "") throw new Error("编辑器里没有代码可评审");
+  const subject = String(input?.subject || "algo") === "cuda" ? "cuda" : "algo";
+  const key = cleanText(input?.key, 200) || `${subject}:${cleanText(input?.id, 120)}`;
+  const title = cleanText(input?.title, 300);
+  const id = cleanText(input?.id, 120);
+  const context = String(input?.context || "").slice(0, 4000);
+  const raw = await callCoachModel(
+    [
+      {
+        role: "system",
+        content: [
+          "你是严格的算法竞赛与 CUDA 代码评审教练。",
+          "从正确性、边界情况、时间复杂度/空间复杂度、可读性、潜在 bug 五方面点评，给出可执行的改进建议。",
+          "只输出一个 JSON 对象，不要输出其他文字：",
+          '{"review":"中文 Markdown 代码评审","quality":4,"issues":["..."],"summary":"一句话结论","mastery":3,"needsReview":false,"reviewInDays":3}',
+          "quality 与 mastery 取 1-5 的整数。",
+        ].join("\n"),
+      },
+      {
+        role: "user",
+        content: [
+          `科目：${subject}`,
+          `题目：${title || id}`,
+          context ? `题目上下文：\n${context}` : "",
+          `代码：\n\`\`\`${subject === "cuda" ? "cuda" : "cpp"}\n${code.slice(0, 8000)}\n\`\`\``,
+          "请严格按系统要求只输出 JSON 对象，不要输出 JSON 以外的任何内容。",
+        ]
+          .filter(Boolean)
+          .join("\n\n"),
+      },
+    ],
+    { maxTokens: 1400, temperature: 0.3 },
+  );
+  const parsed = parseLooseJson(raw);
+  const review = String(parsed?.review || raw || "").trim() || "（AI 没有返回评审）";
+  const quality = clampInt(parsed?.quality, 1, 5, 0) || null;
+  const mastery = clampInt(parsed?.mastery, 1, 5, 0) || null;
+  const issues = Array.isArray(parsed?.issues)
+    ? parsed.issues.map((item) => cleanText(item, 300)).filter(Boolean)
+    : [];
+  const summary = cleanText(parsed?.summary, 500);
+  const needsReview = Boolean(parsed?.needsReview);
+  const reviewInDays = clampInt(parsed?.reviewInDays, 1, 30, 3);
+  const day = beijingDay();
+  const now = new Date().toISOString();
+  const result = await mutateStudyStore(async (store) => {
+    const record = ensureStudyRecord(store, { key, subject, id, title });
+    if (quality) record.codeQuality = quality;
+    record.codeQualityNote = summary;
+    if (mastery) record.mastery = mastery;
+    if (record.status === "todo") record.status = "learning";
+    if (needsReview) {
+      record.review.nextAt = addDaysToDay(day, reviewInDays);
+      record.review.intervalDays = reviewInDays;
+    }
+    const note = {
+      id: `n-${Date.now()}`,
+      ts: now,
+      kind: "code-review",
+      text: `代码评审（质量 ${quality || "-"}/5）：${summary || review.slice(0, 400)}`,
+    };
+    record.notes.unshift(note);
+    record.notes = record.notes.slice(0, 100);
+    record.lastStudiedAt = now;
+    record.updatedAt = now;
+    return { record };
+  });
+  await syncStudyNoteFile(result.record);
+  return { review, quality, issues, summary, mastery, assessment: { needsReview, reviewInDays }, record: result.record };
+}
+
+async function coachPlan(input) {
+  const force = Boolean(input?.force);
+  const day = beijingDay();
+  const cached = await readFile(COACH_PLAN_FILE, "utf8")
+    .then((raw) => JSON.parse(raw))
+    .catch(() => null);
+  if (!force && cached && cached.date === day && cached.plan) {
+    return { date: day, generatedAt: cached.generatedAt || null, cached: true, plan: cached.plan };
+  }
+  const [progress, study, plan] = await Promise.all([
+    progressOverview({ days: 30 }),
+    studyOverview({}),
+    algoPlan().catch(() => null),
+  ]);
+  const summary = progress.summary;
+  const weakRecords = study.items
+    .filter((record) => record.askCount > 0 || (record.mastery > 0 && record.mastery <= 2) || (record.codeQuality > 0 && record.codeQuality <= 2))
+    .slice(0, 25)
+    .map((record) => ({
+      subject: record.subject,
+      title: record.title,
+      status: record.status,
+      mastery: record.mastery,
+      codeQuality: record.codeQuality,
+      askCount: record.askCount,
+      timeSec: record.timeSec,
+      foundation: record.foundationSignal,
+      due: record.review?.nextAt || null,
+      notes: (record.notes || []).slice(0, 2).map((note) => String(note.text || "").slice(0, 160)),
+    }));
+  const payload = {
+    date: day,
+    algo: {
+      done: summary.algo.done,
+      total: summary.algo.total,
+      route: summary.algo.route && {
+        done: summary.algo.route.done,
+        total: summary.algo.route.total,
+        next: summary.algo.route.next,
+      },
+      topics: (summary.algo.topics || []).slice(0, 15),
+      plan: plan && {
+        activeMonth: plan.activeMonth,
+        activeTheme: plan.months?.[plan.activeMonthIndex]?.theme,
+        months: plan.months?.map((month) => ({
+          month: month.month,
+          theme: month.theme,
+          done: month.done,
+          total: month.total,
+        })),
+      },
+    },
+    cuda: summary.cuda && { done: summary.cuda.done, total: summary.cuda.total, groups: summary.cuda.groups },
+    system: {
+      learning: summary.learning && {
+        pointsLearned: summary.learning.pointsLearned,
+        pointsTotal: summary.learning.pointsTotal,
+        categories: summary.learning.categories,
+      },
+    },
+    mathProof: summary.mathProof,
+    studyStats: study.stats.bySubject,
+    dueCount: study.due.length,
+    records: weakRecords,
+  };
+  const raw = await callCoachModel(
+    [
+      {
+        role: "system",
+        content: [
+          "你是学习规划教练，负责根据学生的真实学习行为（提问频率与深度、掌握度、代码质量、用时、复习到期）评估基础并调整 12 个月训练计划。",
+          "不要只看完成数量：提问很多且掌握度低说明基础薄弱，需要放慢节奏、补前置和安排复习；提问少且掌握度高可以加速。",
+          "只输出一个 JSON 对象，不要输出其他文字：",
+          '{"foundation":{"level":"入门|基础|进阶|熟练","score":0,"evidence":["..."]},"weakTopics":["..."],"strengths":["..."],"monthAdjustments":[{"month":"YYYY-MM","suggestion":"..."}],"dailyPlan":[{"task":"...","minutes":20}],"reviewAdvice":["..."],"summary":"中文 Markdown 总结与总体建议"}',
+          "控制篇幅：evidence 最多 4 条，weakTopics 最多 6 个，strengths 最多 3 个，monthAdjustments 最多 5 条（只列需要调整的月份），dailyPlan 最多 3 条，reviewAdvice 最多 3 条，summary 300 字以内。",
+        ].join("\n"),
+      },
+      {
+        role: "user",
+        content: `${JSON.stringify(payload).slice(0, 12000)}\n\n请严格按系统要求只输出 JSON 对象，不要输出 JSON 以外的任何内容。`,
+      },
+    ],
+    { maxTokens: 3000, temperature: 0.3 },
+  );
+  const parsed = parseLooseJson(raw);
+  const foundationRaw = parsed?.foundation;
+  const foundationObject =
+    foundationRaw && typeof foundationRaw === "object" ? foundationRaw : {};
+  const foundationLevel =
+    typeof foundationRaw === "string" && foundationRaw.trim() !== ""
+      ? foundationRaw.trim()
+      : String(foundationObject.level || parsed?.level || "待评估");
+  const foundationScore = clampInt(
+    foundationObject.score ?? parsed?.score,
+    0,
+    100,
+    0,
+  );
+  const foundationEvidenceRaw = Array.isArray(foundationObject.evidence)
+    ? foundationObject.evidence
+    : Array.isArray(parsed?.evidence)
+      ? parsed.evidence
+      : [];
+  const planResult = parsed && typeof parsed === "object"
+    ? {
+        foundation: {
+          level: foundationLevel,
+          score: foundationScore,
+          evidence: foundationEvidenceRaw
+            .map((item) => cleanText(item, 400))
+            .filter(Boolean),
+        },
+        weakTopics: Array.isArray(parsed.weakTopics)
+          ? parsed.weakTopics.map((item) => cleanText(item, 200)).filter(Boolean)
+          : [],
+        strengths: Array.isArray(parsed.strengths)
+          ? parsed.strengths.map((item) => cleanText(item, 200)).filter(Boolean)
+          : [],
+        monthAdjustments: Array.isArray(parsed.monthAdjustments)
+          ? parsed.monthAdjustments.map((item) => ({
+              month: cleanText(item?.month, 20),
+              suggestion: cleanText(item?.suggestion, 500),
+            }))
+          : [],
+        dailyPlan: Array.isArray(parsed.dailyPlan)
+          ? parsed.dailyPlan.map((item) => ({
+              task: cleanText(item?.task, 300),
+              minutes: clampInt(item?.minutes, 5, 240, 30),
+            }))
+          : [],
+        reviewAdvice: Array.isArray(parsed.reviewAdvice)
+          ? parsed.reviewAdvice.map((item) => cleanText(item, 400)).filter(Boolean)
+          : [],
+        summary: String(parsed.summary || "").trim() || "（AI 未返回总结）",
+      }
+    : {
+        foundation: { level: "待评估", score: 0, evidence: [] },
+        weakTopics: [],
+        strengths: [],
+        monthAdjustments: [],
+        dailyPlan: [],
+        reviewAdvice: [],
+        summary: raw,
+      };
+  const generatedAt = new Date().toISOString();
+  try {
+    await mkdir(COACH_DIR, { recursive: true });
+    await writeTextAtomic(
+      COACH_PLAN_FILE,
+      `${JSON.stringify({ date: day, generatedAt, plan: planResult }, null, 2)}\n`,
+    );
+  } catch {
+    /* cache is best-effort */
+  }
+  return { date: day, generatedAt, cached: false, plan: planResult };
+}
+
 function normalizeLearnedPoints(values) {
   return [
     ...new Set(
@@ -1581,6 +2532,7 @@ async function algoProgress(dayKeys) {
                 COUNT(*) AS total,
                 COALESCE(SUM(CASE WHEN done = 1 THEN 1 ELSE 0 END), 0) AS done
            FROM problems
+          WHERE platform = 'luogu'
           GROUP BY platform
           ORDER BY total DESC`,
       )
@@ -1594,19 +2546,20 @@ async function algoProgress(dayKeys) {
       .prepare(
         `SELECT day, COUNT(*) AS n
            FROM practice_events
-          WHERE day >= ?
+          WHERE platform = 'luogu' AND day >= ?
           GROUP BY day`,
       )
       .all(dayKeys[0] || "0000-00-00")
       .map((row) => ({ day: String(row.day), n: Number(row.n || 0) }));
     const allDays = db
-      .prepare("SELECT DISTINCT day FROM practice_events")
+      .prepare("SELECT DISTINCT day FROM practice_events WHERE platform = 'luogu'")
       .all()
       .map((row) => String(row.day));
     const recent = db
       .prepare(
         `SELECT day, platform, pid, kind, detail
            FROM practice_events
+          WHERE platform = 'luogu'
           ORDER BY day DESC, id DESC
           LIMIT 12`,
       )
@@ -1635,6 +2588,9 @@ async function algoProgress(dayKeys) {
         done: Boolean(row.done),
       }));
     const topicCounts = new Map();
+    const unclassifiedName = "未分类";
+    let classified = 0;
+    let unclassified = 0;
     const tagRows = db
       .prepare("SELECT tags, done FROM problems WHERE platform = 'luogu'")
       .all();
@@ -1651,6 +2607,12 @@ async function algoProgress(dayKeys) {
         const top = topicMap.get(String(tag).replace(/\ufeff/g, "").trim());
         if (top) tops.add(top);
       }
+      if (tops.size === 0) {
+        unclassified += 1;
+        tops.add(unclassifiedName);
+      } else {
+        classified += 1;
+      }
       for (const top of tops) {
         const entry = topicCounts.get(top) || { name: top, total: 0, done: 0 };
         entry.total += 1;
@@ -1658,6 +2620,11 @@ async function algoProgress(dayKeys) {
         topicCounts.set(top, entry);
       }
     }
+    const topicCoverage = {
+      total: tagRows.length,
+      classified,
+      unclassified,
+    };
     const topics = [...topicCounts.values()].sort(
       (left, right) => right.total - left.total || left.name.localeCompare(right.name),
     );
@@ -1672,6 +2639,7 @@ async function algoProgress(dayKeys) {
       today,
       daily,
       topics,
+      topicCoverage,
       route,
     };
   });
@@ -1840,6 +2808,7 @@ async function progressOverview(params) {
         done: algo.done,
         platforms: algo.platforms,
         topics: algo.topics,
+        topicCoverage: algo.topicCoverage,
         route: algo.route,
         today: algo.daily,
         todayDay: algo.today,
@@ -2132,6 +3101,7 @@ function createRouteHandlers(connection) {
   return {
     algoOverview: withRequest(async () => algoOverview()),
     algoRoute: withRequest(async () => algoRoute()),
+    algoPlan: withRequest(async () => algoPlan()),
     algoGroup: withRequest(async (params) => algoGroup(params)),
     algoProblems: withRequest(async (params) => algoProblems(params)),
     algoProblem: withRequest(async (params) => algoProblem(params)),
@@ -2156,6 +3126,14 @@ function createRouteHandlers(connection) {
     systemDesign: withRequest(async () => systemDesignOverview()),
     progress: withRequest(async (params) => progressOverview(params)),
     coach: withPost(coachAdvice),
+    studyOverview: withRequest(async (params) => studyOverview(params)),
+    studyItem: withRequest(async (params) => studyItem(params)),
+    studyUpdate: withPost(studyUpdate),
+    studyNote: withPost(studyNote),
+    studyReview: withPost(studyReview),
+    coachAsk: withPost(coachAsk, 65_536),
+    coachCode: withPost(coachReviewCode, 262_144),
+    coachPlan: withPost(coachPlan),
     editorAsset: async (req, res) => {
       const rejection = trustRejection(connection, req);
       if (rejection !== undefined) {
@@ -2190,6 +3168,7 @@ export function apply(ctx) {
     const routes = [
       ["/algo/overview", handlers.algoOverview],
       ["/algo/route", handlers.algoRoute],
+      ["/algo/plan", handlers.algoPlan],
       ["/algo/group", handlers.algoGroup],
       ["/algo/problems", handlers.algoProblems],
       ["/algo/problem", handlers.algoProblem],
@@ -2214,6 +3193,14 @@ export function apply(ctx) {
       ["/system-design", handlers.systemDesign],
       ["/progress", handlers.progress],
       ["/coach", handlers.coach],
+      ["/study/overview", handlers.studyOverview],
+      ["/study/item", handlers.studyItem],
+      ["/study/update", handlers.studyUpdate],
+      ["/study/note", handlers.studyNote],
+      ["/study/review", handlers.studyReview],
+      ["/coach/ask", handlers.coachAsk],
+      ["/coach/code", handlers.coachCode],
+      ["/coach/plan", handlers.coachPlan],
     ];
     for (const [suffix, handler] of routes) {
       webCtx.effect(
@@ -2243,6 +3230,7 @@ export function apply(ctx) {
 export const __internal = {
   algoOverview,
   algoRoute,
+  algoPlan,
   algoGroup,
   algoProblems,
   algoProblem,
@@ -2264,5 +3252,12 @@ export const __internal = {
   systemDesignOverview,
   progressOverview,
   coachAdvice,
+  studyOverview,
+  studyUpdate,
+  studyNote,
+  studyReview,
+  coachAsk,
+  coachReviewCode,
+  coachPlan,
   createRouteHandlers,
 };
