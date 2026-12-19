@@ -205,6 +205,9 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-problemMeta{font-size:11px;color:var(--dsw-alias-label-tertiary,#7b8491);display:flex;gap:6px;flex-wrap:wrap}
 .dph-badge{display:inline-flex;align-items:center;border-radius:5px;padding:1px 5px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);font-size:10.5px}
 .dph-badge.is-done{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 16%,transparent);color:var(--dsw-alias-state-success-primary)}
+.dph-pointBtn{appearance:none;border:1px solid transparent;font:inherit;font-size:10.5px;cursor:pointer;line-height:1.5}
+.dph-pointBtn:hover{border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}
+.dph-pointBtn:disabled{opacity:.55;cursor:default}
 .dph-pointToggle{appearance:none;border:0;font:inherit;cursor:pointer}
 .dph-pointToggle:disabled{opacity:.55;cursor:default}
 .dph-study{margin-top:16px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:12px 13px;background:var(--dsw-alias-bg-layer-2)}
@@ -217,6 +220,15 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-studyNote:last-child{border-bottom:0}
 .dph-study .dph-select{padding:4px 7px;font-size:11.5px;max-width:170px}
 .dph-planGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.dph-planGraph{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px;align-items:stretch}
+.dph-graphLevel{display:flex;flex-direction:column;gap:8px;min-width:196px;flex:1}
+.dph-graphNode{border:1px solid var(--dsw-alias-border-l2);border-radius:10px;padding:9px 10px;background:var(--dsw-alias-bg-layer-2);min-width:0;display:flex;flex-direction:column;gap:4px}
+.dph-graphNode.is-locked{opacity:.62;border-style:dashed}
+.dph-graphNode.is-done{border-color:var(--dph-accent-learn)}
+.dph-graphNodeTop{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.dph-graphNodeTitle{font-size:12.5px;font-weight:700;color:var(--dsw-alias-label-primary)}
+.dph-graphNodeMeta{font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.45}
+.dph-graphArrow{display:flex;align-items:center;color:var(--dsw-alias-label-secondary);font-size:18px;flex:none;padding-top:12px}
 .dph-planMonth{border:1px solid var(--dsw-alias-border-l2);border-radius:10px;padding:10px 11px;background:var(--dsw-alias-bg-layer-1);display:flex;flex-direction:column;gap:5px}
 .dph-planMonth.is-active{border-color:var(--dsw-alias-label-primary);box-shadow:0 0 0 1px var(--dsw-alias-label-primary)}
 .dph-planMonthHead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:12.5px;font-weight:600}
@@ -369,7 +381,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
     const STUDY_SUBJECT_LABELS = {
       algo: "算法",
       cuda: "CUDA 算子",
-      proof: "数学证明",
+      proof: "数学",
       system: "系统设计",
     };
     const COACH_PRESETS = [
@@ -1772,6 +1784,90 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       );
     }
 
+    function PlanGraph({ graph }) {
+      const nodes = graph?.nodes || [];
+      if (!nodes.length) return null;
+      const maxLevel = Math.max(...nodes.map((node) => Number(node.level) || 0));
+      const levels = [];
+      for (let level = 0; level <= maxLevel; level += 1) {
+        levels.push(nodes.filter((node) => (Number(node.level) || 0) === level));
+      }
+      return h(
+        "div",
+        null,
+        h(
+          "div",
+          { className: "dph-sectionTitle" },
+          h("span", null, "学习路径图"),
+          h("span", null, `${nodes.length} 个模块 · 按先修关系分层`),
+        ),
+        h(
+          "div",
+          { className: "dph-planGraph" },
+          ...levels.map((levelNodes, levelIndex) => [
+            h(
+              "div",
+              { key: `level-${levelIndex}`, className: "dph-graphLevel" },
+              ...levelNodes.map((node) =>
+                h(
+                  "div",
+                  {
+                    key: node.id,
+                    className: `dph-graphNode${node.unlocked ? "" : " is-locked"}${
+                      node.total > 0 && node.done >= node.total ? " is-done" : ""
+                    }`,
+                  },
+                  h(
+                    "div",
+                    { className: "dph-graphNodeTop" },
+                    h(
+                      "span",
+                      { className: "dph-graphNodeTitle" },
+                      `${node.unlocked ? "" : "🔒 "}${node.shortTitle || node.title}`,
+                    ),
+                    h(
+                      "span",
+                      { className: "dph-topicValue" },
+                      node.total > 0 ? `${node.percent}%` : "—",
+                    ),
+                  ),
+                  h(
+                    "div",
+                    { className: "dph-graphNodeMeta" },
+                    node.requires?.length
+                      ? `先修：${node.requires.join(" / ")}`
+                      : "入口模块",
+                  ),
+                  h(
+                    "div",
+                    { className: "dph-graphNodeMeta" },
+                    node.total > 0
+                      ? `${formatNumber(node.done)} / ${formatNumber(node.total)} 学习点`
+                      : "待补充",
+                  ),
+                  h(
+                    "div",
+                    { className: "dph-bar" },
+                    h("div", {
+                      className: "dph-barFill",
+                      style: { width: `${node.percent || 0}%` },
+                    }),
+                  ),
+                ),
+              ),
+            ),
+            levelIndex < levels.length - 1
+              ? h(
+                  "div",
+                  { key: `arrow-${levelIndex}`, className: "dph-graphArrow" },
+                  "→",
+                )
+              : null,
+          ]).flat(),
+        ),
+      );
+    }
+
     function SubjectPlanView({
       plan,
       planError,
@@ -1814,6 +1910,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             h("div", { className: "dph-barFill", style: { width: `${plan.percent}%` } }),
           ),
         ),
+        h(PlanGraph, { graph: plan.graph }),
         h(
           "div",
           { className: "dph-card" },
@@ -3823,10 +3920,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 
     function SystemDesignView({ onOpenLearning, refreshTick }) {
       const [system, setSystem] = useState(null);
-      const [overview, setOverview] = useState(null);
-      const [bank, setBank] = useState(null);
       const [error, setError] = useState("");
-      const [selectedTrackId, setSelectedTrackId] = useState("inference");
+      const [selectedTrackId, setSelectedTrackId] = useState("sd-foundations");
       const [selectedLessonId, setSelectedLessonId] = useState("");
       const [selectedQuestion, setSelectedQuestion] = useState(null);
       const [studyPlan, setStudyPlan] = useState(null);
@@ -3834,6 +3929,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       const [coachPlan, setCoachPlan] = useState(null);
       const [coachPlanLoading, setCoachPlanLoading] = useState(false);
       const [coachPlanError, setCoachPlanError] = useState("");
+      const [tick, setTick] = useState(0);
+      const [pendingPoint, setPendingPoint] = useState(null);
 
       const loadPlan = () => {
         setPlanError("");
@@ -3854,26 +3951,30 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       useEffect(() => {
         loadPlan();
         loadCoachPlan(false);
-      }, [refreshTick]);
+      }, [refreshTick, tick]);
 
       useEffect(() => {
         let cancelled = false;
         setError("");
-        Promise.all([
-          apiGet("/system-design"),
-          fetchLearningOverview(),
-          apiGet("/ai-infra"),
-        ])
-          .then(([systemData, planData, bankData]) => {
+        apiGet("/system-design")
+          .then((systemData) => {
             if (cancelled) return;
             setSystem(systemData);
-            setOverview(planData);
-            setBank(bankData);
-            const currentId = planData?.current?.lesson?.id || "";
-            const first = (planData?.plans?.[0]?.stages || []).flatMap(
-              (stage) => stage.lessons || [],
-            )[0];
-            setSelectedLessonId((value) => value || currentId || first?.id || "");
+            const firstTrack = (systemData.tracks || [])[0];
+            const firstLesson = firstTrack?.lessons?.[0];
+            setSelectedTrackId((value) =>
+              (systemData.tracks || []).some((track) => track.id === value)
+                ? value
+                : firstTrack?.id || "",
+            );
+            setSelectedLessonId((value) => {
+              const allLessons = (systemData.tracks || []).flatMap(
+                (track) => track.lessons || [],
+              );
+              return value && allLessons.some((lesson) => lesson.id === value)
+                ? value
+                : firstLesson?.id || "";
+            });
           })
           .catch((err) => {
             if (!cancelled) setError(err.message || String(err));
@@ -3881,9 +3982,9 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         return () => {
           cancelled = true;
         };
-      }, [refreshTick]);
+      }, [refreshTick, tick]);
 
-      if (error && (!overview || !system)) {
+      if (error && !system) {
         return h(
           "div",
           { className: "dph-grid" },
@@ -3894,7 +3995,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           ),
         );
       }
-      if (!overview || !system) {
+      if (!system) {
         return h(
           "div",
           { className: "dph-grid" },
@@ -3906,32 +4007,43 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         );
       }
 
-      const plan = overview.plans?.[0] || { stages: [] };
-      const progress = overview.progress || {};
+      const progress = system.progress || {};
       const tracks = system.tracks || [];
       const activeCount = tracks.filter((track) => track.active).length;
+      const graphNodeById = new Map(
+        (system.graph?.nodes || []).map((node) => [node.id, node]),
+      );
       const selectedTrack =
         tracks.find((track) => track.id === selectedTrackId) ||
-        tracks.find((track) => track.active) ||
         tracks[0] ||
         null;
-      const lessons = (plan.stages || []).flatMap((stage) =>
-        (stage.lessons || []).map((lesson) => ({
-          ...lesson,
-          stageTitle: stage.title || "",
-        })),
-      );
+      const lessons = (selectedTrack?.lessons || []).map((lesson) => ({
+        ...lesson,
+        stageTitle: selectedTrack?.title || "",
+      }));
       const selectedLesson =
         lessons.find((lesson) => lesson.id === selectedLessonId) || lessons[0] || null;
       const learnedIndices = new Set(
-        (selectedLesson?.learnedPoints || selectedLesson?.progress?.learnedPoints || []).map(
-          (value) => Number(value),
-        ),
+        (selectedLesson?.learnedPoints || []).map((value) => Number(value)),
       );
-      const lessonBank = (bank?.lessons || []).find(
-        (lesson) => lesson.id === selectedLesson?.id,
-      );
-      const lessonQuestions = lessonBank?.questions || [];
+      const lessonQuestions = selectedLesson?.questions || [];
+      const togglePoint = (pointIndex) => {
+        if (!selectedLesson || pendingPoint !== null) return;
+        setPendingPoint(pointIndex);
+        setError("");
+        apiPost("/system-design/toggle", {
+          lessonId: selectedLesson.id,
+          pointIndex,
+        })
+          .then(() => {
+            setPendingPoint(null);
+            setTick((value) => value + 1);
+          })
+          .catch((err) => {
+            setError(err.message || String(err));
+            setPendingPoint(null);
+          });
+      };
 
       return h(
         "div",
@@ -3950,21 +4062,20 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
               h(
                 "span",
                 { className: "dph-stat" },
-                "方向 ",
+                "模块 ",
                 h("b", null, `${activeCount}/${tracks.length}`),
-                " 已开",
               ),
               h(
                 "span",
                 { className: "dph-stat" },
-                "推理系统学习点 ",
+                "学习点 ",
                 h("b", null, `${progress.pointsLearned ?? 0}/${progress.pointsTotal ?? 0}`),
               ),
               h(
                 "span",
                 { className: "dph-stat" },
-                "本周活跃 ",
-                h("b", null, `${overview.weekActiveDays ?? 0} 天`),
+                "章节 ",
+                h("b", null, `${progress.lessonsDone ?? 0}/${progress.lessonsTotal ?? 0}`),
               ),
             ),
             h(
@@ -4003,14 +4114,18 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             coachPlanError,
             onCoach: loadCoachPlan,
             onOpenItem: (item) => {
-              const lesson = lessons.find((entry) => entry.id === item.lessonId);
+              const allLessons = tracks.flatMap((track) =>
+                (track.lessons || []).map((lesson) => ({
+                  ...lesson,
+                  trackId: track.id,
+                })),
+              );
+              const lesson = allLessons.find((entry) => entry.id === item.lessonId);
               if (!lesson) return;
-              setSelectedTrackId("inference");
+              setSelectedTrackId(lesson.trackId);
               setSelectedLessonId(lesson.id);
-              const lessonQuestionsAll =
-                (bank?.lessons || []).find((entry) => entry.id === lesson.id)?.questions || [];
               const question = item.questionId
-                ? lessonQuestionsAll.find((entry) => entry.id === item.questionId)
+                ? (lesson.questions || []).find((entry) => entry.id === item.questionId)
                 : null;
               setSelectedQuestion(question || null);
             },
@@ -4032,45 +4147,55 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                   type: "button",
                   className: `dph-trackBtn${
                     selectedTrack?.id === track.id ? " is-active" : ""
-                  }${track.active ? "" : " is-muted"}`,
+                  }${graphNodeById.get(track.id)?.unlocked === false ? " is-muted" : ""}`,
                   onClick: () => {
                     setSelectedTrackId(track.id);
+                    setSelectedLessonId(track.lessons?.[0]?.id || "");
                     setSelectedQuestion(null);
                   },
                 },
                 h(
                   "span",
                   { className: "dph-trackTop" },
-                  h("span", null, track.title),
                   h(
                     "span",
-                    { className: `dph-trackStatus${track.active ? " is-active" : ""}` },
-                    track.active ? `${track.percent}% · 进行中` : "待开",
+                    null,
+                    `${graphNodeById.get(track.id)?.unlocked === false ? "🔒 " : ""}${track.title}`,
+                  ),
+                  h(
+                    "span",
+                    { className: "dph-trackStatus is-active" },
+                    `${track.percent}% · ${track.lessonsDone}/${track.lessonsTotal} 节`,
                   ),
                 ),
                 h("span", { className: "dph-trackSummary" }, track.summary),
-                track.active
+                track.requiresNames?.length
                   ? h(
                       "span",
-                      { className: "dph-bar" },
-                      h("span", {
-                        className: "dph-barFill is-learn",
-                        style: { width: `${track.percent}%` },
-                      }),
+                      { className: "dph-detailHint" },
+                      `先修：${track.requiresNames.join(" / ")}`,
                     )
                   : null,
+                h(
+                  "span",
+                  { className: "dph-bar" },
+                  h("span", {
+                    className: "dph-barFill is-learn",
+                    style: { width: `${track.percent}%` },
+                  }),
+                ),
               ),
             ),
           ),
-          selectedTrack?.active
+          selectedTrack
             ? h(
                 React.Fragment,
                 null,
                 h(
                   "div",
                   { className: "dph-sectionTitle" },
-                  h("span", null, "推理系统章节"),
-                  h("span", null, `${lessons.length} 节 · ${progress.percent ?? 0}%`),
+                  h("span", null, `${selectedTrack.shortTitle || selectedTrack.title} · 章节`),
+                  h("span", null, `${lessons.length} 节 · ${selectedTrack.percent ?? 0}%`),
                 ),
                 h(
                   "div",
@@ -4082,7 +4207,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                       []
                     ).length;
                     const totalPoints = (lesson.points || []).length;
-                    const done = lesson.status === "done";
+                    const done = learnedCount >= totalPoints && totalPoints > 0;
                     return h(
                       "button",
                       {
@@ -4257,19 +4382,13 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                         null,
                         `学习点 ${learnedIndices.size}/${(selectedLesson.points || []).length}`,
                       ),
-                    ),
-                    h(
-                      "div",
-                      { className: "dph-detailActions" },
-                      h(
-                        "button",
-                        {
-                          type: "button",
-                          className: "dph-btn primary",
-                          onClick: onOpenLearning,
-                        },
-                        "打开讲义 / 验收室",
-                      ),
+                      selectedLesson.requiresNames?.length
+                        ? h(
+                            "span",
+                            null,
+                            `先修：${selectedLesson.requiresNames.join(" / ")}`,
+                          )
+                        : null,
                     ),
                   ),
                 ),
@@ -4305,13 +4424,20 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                         },
                         h("h3", null, `${String(index + 1).padStart(2, "0")} · ${point}`),
                         h(
-                          "span",
+                          "button",
                           {
-                            className: `dph-badge${
+                            type: "button",
+                            className: `dph-badge dph-pointBtn${
                               learnedIndices.has(index + 1) ? " is-done" : ""
                             }`,
+                            disabled: pendingPoint !== null,
+                            onClick: () => togglePoint(index + 1),
                           },
-                          learnedIndices.has(index + 1) ? "已学" : "待学",
+                          pendingPoint === index + 1
+                            ? "保存中…"
+                            : learnedIndices.has(index + 1)
+                              ? "已学"
+                              : "待学",
                         ),
                       ),
                     ),
@@ -4557,12 +4683,12 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         {
           label: "系统设计学习点",
           value: learn ? `${learn.pointsLearned}/${learn.pointsTotal}` : "—",
-          sub: learn ? `推理系统 · ${learn.percent}% 覆盖` : "",
+          sub: learn ? `10 模块 · ${learn.percent}% 覆盖` : "",
         },
         {
-          label: "推理课程完成",
+          label: "系统设计章节",
           value: learn ? `${learn.lessonsDone}/${learn.lessonsTotal}` : "—",
-          sub: learn ? "AI Infra · 推理系统" : "",
+          sub: learn ? "设计基础 → AI Infra" : "",
         },
         {
           label: "活跃天数",
@@ -4586,7 +4712,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       }));
       const recentProof = (data.recent?.proof || []).map((item) => ({
         day: item.day,
-        text: `数学证明 · ${item.covered || item.event}`,
+        text: `数学 · ${item.covered || item.event}`,
       }));
       const recent = [...recentAlgo, ...recentLearn, ...recentProof]
         .sort((left, right) => (left.day < right.day ? 1 : left.day > right.day ? -1 : 0))
@@ -4766,7 +4892,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                 "span",
                 null,
                 h("i", { className: "dph-legendDot", style: { background: "var(--dph-accent-proof)" } }),
-                "数学证明",
+                "数学",
               ),
             ),
           ),
@@ -4790,7 +4916,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                 {
                   key: item.day,
                   className: "dph-chartCol",
-                  title: `${item.day}：算法 ${item.algo} · 学习 ${item.learning} · 数学证明 ${proofCount}`,
+                  title: `${item.day}：算法 ${item.algo} · 系统设计 ${item.learning} · 数学 ${proofCount}`,
                 },
                 h(
                   "div",
@@ -4934,7 +5060,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
               h(
                 "div",
                 { className: "dph-subjectSub" },
-                `AI Infra · 推理系统 · 学习点 ${learn?.pointsLearned ?? 0} / ${learn?.pointsTotal ?? 0} · 课程 ${learn?.lessonsDone ?? 0} / ${learn?.lessonsTotal ?? 0}`,
+                `10 个模块 · 学习点 ${learn?.pointsLearned ?? 0} / ${learn?.pointsTotal ?? 0} · 章节 ${learn?.lessonsDone ?? 0} / ${learn?.lessonsTotal ?? 0}`,
               ),
               h(
                 "div",
@@ -4965,7 +5091,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
               h(
                 "div",
                 { className: "dph-subjectTop" },
-                h("span", { className: "dph-subjectName" }, "数学证明"),
+                h("span", { className: "dph-subjectName" }, "数学"),
                 h(
                   "span",
                   { className: "dph-subjectValue" },
@@ -4988,7 +5114,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
               h(
                 "div",
                 { className: "dph-subjectSub" },
-                `小节 ${proof?.lessonsDone ?? 0} / ${proof?.lessonsTotal ?? 0} · Book of Proof`,
+                `章节 ${proof?.lessonsDone ?? 0} / ${proof?.lessonsTotal ?? 0} · 证明 / 微积分 / 线代 / 概率 / 进阶`,
               ),
             ),
           ),
@@ -5003,7 +5129,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             h(
               "span",
               { className: "dph-cardSub" },
-              `洛谷官方算法分类${algo?.topicCoverage ? `（已分类 ${formatNumber(algo.topicCoverage.classified)} / ${formatNumber(algo.topicCoverage.total)}，未分类 ${formatNumber(algo.topicCoverage.unclassified)}）` : ""} · 算子方向 · 系统设计方向 · 数学证明`,
+              `洛谷官方算法分类${algo?.topicCoverage ? `（已分类 ${formatNumber(algo.topicCoverage.classified)} / ${formatNumber(algo.topicCoverage.total)}，未分类 ${formatNumber(algo.topicCoverage.unclassified)}）` : ""} · 算子方向 · 系统设计模块 · 数学`,
             ),
           ),
           h(
@@ -5118,7 +5244,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             h(
               "div",
               { className: "dph-topicBlock" },
-              h("div", { className: "dph-topicBlockTitle" }, "数学证明"),
+              h("div", { className: "dph-topicBlockTitle" }, "数学"),
               ...(proof?.stages || []).map((stage) => {
                 const stageLessons = stage.lessons || [];
                 const total = stageLessons.reduce(
@@ -5378,7 +5504,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           h(
             "div",
             { className: "dph-pane dph-detailPane" },
-            h("div", { className: "dph-detailHint" }, "读取数学证明路线…"),
+            h("div", { className: "dph-detailHint" }, "读取数学路线…"),
           ),
         );
       }
@@ -5430,12 +5556,12 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           h(
             "div",
             { className: "dph-summary" },
-            h("h2", null, data.title || "数学证明思维"),
+            h("h2", null, data.title || "数学"),
             h("p", null, data.goal || ""),
             h(
               "div",
               { className: "dph-stats" },
-              h("span", { className: "dph-stat" }, "阶段 ", h("b", null, `${stages.length}`)),
+              h("span", { className: "dph-stat" }, "模块 ", h("b", null, `${stages.length}`)),
               h(
                 "span",
                 { className: "dph-stat" },
@@ -5462,6 +5588,39 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                 "① 翻译：圈出假设、目标与量词；② 拆定义：把关键概念展开成可操作的条件；③ 选策略：看目标形式，选直接、逆否、反证、构造、归纳或分类；④ 写草稿：从条件正推、从结论倒推，在中间接上；⑤ 成文与自检：每步写依据，查边界、量词与循环论证，最后回扣原命题。",
               ),
             ),
+            data.goalDetail?.success?.length
+              ? h(
+                  "details",
+                  { className: "dph-detailsBox" },
+                  h("summary", null, "学完能做到什么"),
+                  h(
+                    "ul",
+                    { className: "dph-rubric" },
+                    ...data.goalDetail.success.map((item, index) =>
+                      h("li", { key: index }, item),
+                    ),
+                  ),
+                )
+              : null,
+            data.references?.length
+              ? h(
+                  "div",
+                  { className: "dph-refLinks" },
+                  ...data.references.map((reference, index) =>
+                    h(
+                      "a",
+                      {
+                        key: index,
+                        className: "dph-link",
+                        href: reference.url,
+                        target: "_blank",
+                        rel: "noreferrer",
+                      },
+                      reference.title || reference.url,
+                    ),
+                  ),
+                )
+              : null,
           ),
           h(SubjectPlanView, {
             plan,
@@ -5484,7 +5643,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             "div",
             { className: "dph-sectionTitle" },
             h("span", null, "章节列表"),
-            h("span", null, `${stages.length} 个阶段`),
+            h("span", null, `${stages.length} 个模块`),
           ),
           h(
             "div",
@@ -5574,6 +5733,13 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                         null,
                         `学习点 ${learnedIndices.size}/${(selectedLesson.points || []).length}`,
                       ),
+                      selectedLesson.requiresNames?.length
+                        ? h(
+                            "span",
+                            null,
+                            `先修：${selectedLesson.requiresNames.join(" / ")}`,
+                          )
+                        : null,
                     ),
                   ),
                 ),
@@ -5738,7 +5904,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                   studyKey: `proof:${selectedLesson.id}`,
                   title: selectedLesson.title,
                   context: [
-                    `数学证明 · ${selectedLesson.stageTitle || ""}`,
+                    `数学 · ${selectedLesson.stageTitle || ""}`,
                     selectedLesson.outline || "",
                     `学习点：${(selectedLesson.points || []).join("；")}`,
                     selectedQuestion
@@ -5777,8 +5943,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       const tabs = [
         { id: "algo", label: "算法训练", count: "18,352" },
         { id: "cuda", label: "CUDA 算子", count: "519" },
-        { id: "proof", label: "数学证明", count: "14 节" },
-        { id: "system", label: "系统设计", count: "7 方向" },
+        { id: "proof", label: "数学", count: "5 模块" },
+        { id: "system", label: "系统设计", count: "10 模块" },
         { id: "progress", label: "进度" },
       ];
       return h(

@@ -21,11 +21,12 @@ const ALGO_ROOT = "/root/algorithm-practice-lab";
 const ALGO_DB_PATH = "/root/algorithm-practice-lab/data/catalog.db";
 const AI_INFRA_DIR = "/root/study/learning/ai-infra";
 const MATH_PROOF_DIR = "/root/study/learning/math-proof";
+const SYSTEM_DESIGN_DIR = "/root/study/learning/system-design";
 let mathProofQueue = Promise.resolve();
+let systemDesignQueue = Promise.resolve();
 const CUDA_HOST = "pro5000";
 const CUDA_ROOT = "/root/cuda-operator-lab";
 const PLUGIN_DIR = path.dirname(fileURLToPath(import.meta.url));
-const SYSTEM_DESIGN_PATH = path.join(PLUGIN_DIR, "system-design-roadmap.json");
 const LUOGU_TAGS_PATH = path.join(ALGO_ROOT, "data", "luogu-tags.json");
 const COACH_DIR = "/root/.dsh/practice-hub";
 const STUDY_FILE = path.join(COACH_DIR, "study-records.json");
@@ -888,6 +889,101 @@ function planFingerprint(parts) {
   return hash.toString(16);
 }
 
+function planLessonTitleMap(plan) {
+  const map = new Map();
+  for (const stage of plan?.stages || []) {
+    for (const lesson of stage.lessons || []) {
+      map.set(String(lesson.id || ""), String(lesson.title || lesson.id || ""));
+    }
+  }
+  return map;
+}
+
+function collectPlanReferences(plan) {
+  const seen = new Set();
+  const result = [];
+  const add = (reference) => {
+    if (!reference || typeof reference !== "object") return;
+    const url = String(reference.url || "");
+    const title = String(reference.title || url || "");
+    if (!url || !title || seen.has(url)) return;
+    seen.add(url);
+    result.push({ title, url });
+  };
+  for (const reference of plan?.references || []) add(reference);
+  for (const stage of plan?.stages || []) {
+    for (const reference of stage.references || []) add(reference);
+  }
+  return result;
+}
+
+function buildPlanGraph(plan, phases) {
+  const stageById = new Map(
+    (plan?.stages || []).map((stage) => [String(stage.id || ""), stage]),
+  );
+  const phaseById = new Map(phases.map((phase) => [String(phase.id || ""), phase]));
+  const levelMemo = new Map();
+  const visiting = new Set();
+  const levelOf = (id) => {
+    if (levelMemo.has(id)) return levelMemo.get(id);
+    if (visiting.has(id)) return 0;
+    visiting.add(id);
+    const requires = Array.isArray(stageById.get(id)?.requires)
+      ? stageById.get(id).requires.map(String)
+      : [];
+    const level = requires.length
+      ? 1 + Math.max(...requires.map((item) => levelOf(item)), 0)
+      : 0;
+    visiting.delete(id);
+    levelMemo.set(id, level);
+    return level;
+  };
+  const nodes = phases.map((phase) => {
+    const id = String(phase.id || "");
+    const stage = stageById.get(id);
+    const requiresIds = Array.isArray(stage?.requires)
+      ? stage.requires.map(String)
+      : [];
+    const topics = phase.topics || [];
+    const total = topics.reduce((sum, topic) => sum + Number(topic.total || 0), 0);
+    const done = topics.reduce(
+      (sum, topic) => sum + Math.min(Number(topic.done || 0), Number(topic.total || 0)),
+      0,
+    );
+    const prereqStatus = requiresIds.map((reqId) => {
+      const prereqPhase = phaseById.get(reqId);
+      const prereqTopics = prereqPhase?.topics || [];
+      const satisfied =
+        prereqTopics.length > 0 &&
+        prereqTopics.every(
+          (topic) => Number(topic.total || 0) > 0 && Number(topic.done || 0) >= Number(topic.total || 0),
+        );
+      return {
+        id: reqId,
+        title: String(prereqPhase?.title || stageById.get(reqId)?.shortTitle || stageById.get(reqId)?.title || reqId),
+        satisfied,
+      };
+    });
+    return {
+      id,
+      title: String(phase.title || id),
+      shortTitle: String(stage?.shortTitle || phase.title || id),
+      level: levelOf(id),
+      requires: prereqStatus.map((item) => item.title),
+      requiresIds,
+      prereqStatus,
+      unlocked: prereqStatus.every((item) => item.satisfied),
+      total,
+      done,
+      percent: percentOf(done, total),
+    };
+  });
+  const edges = nodes.flatMap((node) =>
+    node.requiresIds.map((from) => ({ from, to: node.id })),
+  );
+  return { nodes, edges };
+}
+
 function normalizeCoachSubject(value) {
   const subject = String(value || "algo");
   return ["algo", "cuda", "proof", "system"].includes(subject) ? subject : "algo";
@@ -1728,11 +1824,12 @@ async function loadMathProofPlan() {
   for (const record of records) {
     if (record.subject === "proof") recordByLesson.set(String(record.id || ""), record);
   }
+  const lessonTitleById = planLessonTitleMap(plan);
   const topicCounts = new Map();
   const idToName = new Map();
   const pools = new Map();
   const lessonsOrdered = [];
-  let previousTitle = null;
+  let previousLessonId = null;
   for (const stage of plan.stages || []) {
     for (const lesson of stage.lessons || []) {
       const lessonId = String(lesson.id || "");
@@ -1772,26 +1869,34 @@ async function loadMathProofPlan() {
         });
       }
       pools.set(title, pool);
+      const hasExplicit = Array.isArray(lesson.requires);
+      const requiresIds = hasExplicit
+        ? lesson.requires.map(String)
+        : previousLessonId
+          ? [previousLessonId]
+          : [];
       lessonsOrdered.push({
         id: lessonId,
         title,
+        stageId: String(stage.id || `stage-${lessonsOrdered.length}`),
         stageTitle: String(stage.title || ""),
-        requires: previousTitle ? [previousTitle] : [],
+        requiresIds,
+        requires: requiresIds.map((id) => lessonTitleById.get(id) || id),
         total: points.length,
         done,
         learnedCount: learned.length,
         record,
       });
-      previousTitle = title;
+      previousLessonId = lessonId;
     }
   }
   const studyByTopic = collectStudyByTopic(records, "proof", idToName);
   const stages = [];
   const stageMap = new Map();
   for (const lesson of lessonsOrdered) {
-    if (!stageMap.has(lesson.stageTitle)) {
-      const entry = { id: `proof-stage-${stages.length + 1}`, title: lesson.stageTitle, topics: [] };
-      stageMap.set(lesson.stageTitle, entry);
+    if (!stageMap.has(lesson.stageId)) {
+      const entry = { id: lesson.stageId, title: lesson.stageTitle, topics: [] };
+      stageMap.set(lesson.stageId, entry);
       stages.push(entry);
     }
     const stat = topicCounts.get(lesson.title);
@@ -1809,9 +1914,10 @@ async function loadMathProofPlan() {
         satisfied: total > 0 && done >= total,
       };
     });
-    stageMap.get(lesson.stageTitle).topics.push({
+    stageMap.get(lesson.stageId).topics.push({
       name: lesson.title,
       requires: lesson.requires,
+      requiresIds: lesson.requiresIds,
       prereqStatus,
       unlocked: prereqStatus.every((item) => item.satisfied),
       ...base,
@@ -1856,6 +1962,9 @@ async function loadMathProofPlan() {
   const doneLessons = lessonsOrdered.filter((lesson) => lesson.done >= lesson.total && lesson.total > 0).length;
   const pointsTotal = lessonsOrdered.reduce((sum, lesson) => sum + lesson.total, 0);
   const pointsDone = lessonsOrdered.reduce((sum, lesson) => sum + Math.min(lesson.done, lesson.total), 0);
+  const lockedTopics = stages.flatMap((phase) =>
+    phase.topics.filter((topic) => !topic.unlocked && topic.total > 0),
+  );
   const adjustments = [
     `每日目标 ${dailyCount} 个学习点/练习 · 约 ${dailyMinutes} 分钟${coachMinutes > 0 ? "（参考 AI 教练每日计划）" : "（默认节奏）"}`,
   ];
@@ -1866,9 +1975,17 @@ async function loadMathProofPlan() {
         .join(" → ")}`,
     );
   }
+  if (lockedTopics.length) {
+    adjustments.push(
+      `还有 ${lockedTopics.length} 个章节等待前置完成：${lockedTopics
+        .slice(0, 3)
+        .map((topic) => `${topic.name}（先学 ${(topic.requires || []).join(" / ")}）`)
+        .join("；")}`,
+    );
+  }
   if (weakTopics.length) {
     adjustments.push(
-      `最近在 ${weakTopics.map((topic) => topic.name).join("、")} 提问较多且掌握度偏低：今天减少新内容，先复盘定义与证明步骤`,
+      `最近在 ${weakTopics.map((topic) => topic.name).join("、")} 提问较多且掌握度偏低：今天减少新内容，先复盘定义与例题`,
     );
   }
   if (week[0]?.reviewCount) adjustments.push(`今天有 ${week[0].reviewCount} 个到期复习`);
@@ -1883,13 +2000,14 @@ async function loadMathProofPlan() {
   });
   return {
     subject: "proof",
-    title: "数学证明学习计划",
+    title: String(plan.title || "数学学习计划"),
     total: pointsTotal,
     done: pointsDone,
     percent: percentOf(pointsDone, pointsTotal),
     lessonsTotal: totalLessons,
     lessonsDone: doneLessons,
     roadmap: stages,
+    graph: buildPlanGraph(plan, stages),
     topics: [...topicCounts.values()].map((stat) => ({
       name: stat.name,
       total: stat.total,
@@ -1914,49 +2032,26 @@ async function loadMathProofPlan() {
   };
 }
 
-const SYSTEM_TRACK_REQUIRES = {
-  fundamentals: [],
-  network: ["fundamentals"],
-  database: ["fundamentals"],
-  mq: ["database"],
-  os: ["fundamentals"],
-  distributed: ["database", "mq", "os"],
-  inference: [],
-};
-
-const SYSTEM_PHASES = [
-  { id: "s1", title: "阶段 1 · 基础与网络", trackIds: ["fundamentals", "network"] },
-  { id: "s2", title: "阶段 2 · 数据与异步", trackIds: ["database", "mq"] },
-  { id: "s3", title: "阶段 3 · 操作系统与分布式", trackIds: ["os", "distributed"] },
-  { id: "s4", title: "阶段 4 · AI Infra 推理系统", trackIds: ["inference"] },
-];
-
 function systemDesignPlan() {
   return memoize("system:plan", MEMO_TTL_MS, loadSystemDesignPlan);
 }
 
 async function loadSystemDesignPlan() {
-  const [roadmap, planRaw, bankRaw, studyStore, coachCache] = await Promise.all([
-    loadSystemDesignRoadmap(),
-    readFile(path.join(AI_INFRA_DIR, "plan.json"), "utf8"),
-    readFile(path.join(AI_INFRA_DIR, "question-bank.json"), "utf8"),
+  const [planRaw, bankRaw, studyStore, coachCache] = await Promise.all([
+    readFile(path.join(SYSTEM_DESIGN_DIR, "plan.json"), "utf8"),
+    readFile(path.join(SYSTEM_DESIGN_DIR, "question-bank.json"), "utf8"),
     readStudyStore(),
     readCoachPlanCache("system"),
   ]);
   const learningPlan = JSON.parse(planRaw);
   const bank = JSON.parse(bankRaw);
   const today = beijingDay();
-  const tracks = roadmap.tracks || [];
-  const trackById = new Map(tracks.map((track) => [track.id, track]));
-  const trackName = (id) => String(trackById.get(id)?.shortTitle || trackById.get(id)?.title || id);
   const records = Object.values(studyStore?.items || {});
   const recordByLesson = new Map();
-  const recordByTrack = new Map();
   for (const record of records) {
     if (record.subject !== "system") continue;
     const id = String(record.id || "");
-    if (id.startsWith("track:")) recordByTrack.set(id.slice(6), record);
-    else recordByLesson.set(id, record);
+    if (!id.startsWith("track:")) recordByLesson.set(id, record);
   }
   const questionsByLesson = new Map();
   for (const item of bank.items || []) {
@@ -1964,11 +2059,12 @@ async function loadSystemDesignPlan() {
     if (!questionsByLesson.has(lessonId)) questionsByLesson.set(lessonId, []);
     questionsByLesson.get(lessonId).push(item);
   }
+  const lessonTitleById = planLessonTitleMap(learningPlan);
   const topicCounts = new Map();
   const idToName = new Map();
   const pools = new Map();
   const lessonsOrdered = [];
-  let previousTitle = null;
+  let previousLessonId = null;
   for (const stage of learningPlan.stages || []) {
     for (const lesson of stage.lessons || []) {
       const lessonId = String(lesson.id || "");
@@ -2008,120 +2104,80 @@ async function loadSystemDesignPlan() {
         });
       }
       pools.set(title, pool);
+      const hasExplicit = Array.isArray(lesson.requires);
+      const requiresIds = hasExplicit
+        ? lesson.requires.map(String)
+        : previousLessonId
+          ? [previousLessonId]
+          : [];
       lessonsOrdered.push({
         id: lessonId,
         title,
+        stageId: String(stage.id || `stage-${lessonsOrdered.length}`),
         stageTitle: String(stage.title || ""),
-        requires: previousTitle ? [previousTitle] : [],
+        requiresIds,
+        requires: requiresIds.map((id) => lessonTitleById.get(id) || id),
         total: points.length,
         done,
       });
-      previousTitle = title;
+      previousLessonId = lessonId;
     }
   }
   const studyByLesson = collectStudyByTopic(records, "system", idToName);
-  const studyByTrack = new Map();
-  for (const [trackId, record] of recordByTrack.entries()) {
-    const active =
-      record.status !== "todo" ||
-      Number(record.askCount) > 0 ||
-      Number(record.mastery) > 0 ||
-      Number(record.timeSec) > 0;
-    if (!active) continue;
-    studyByTrack.set(trackName(trackId), {
-      studied: 1,
-      mastered: Number(record.mastery) >= 4 ? 1 : 0,
-      asks: Number(record.askCount) || 0,
-      timeSec: Number(record.timeSec) || 0,
-      masterySum: Number(record.mastery) || 0,
-      masteryCount: Number(record.mastery) > 0 ? 1 : 0,
-    });
-  }
-  const inferenceTrack = trackById.get("inference");
-  const inferenceTotal = lessonsOrdered.reduce((sum, lesson) => sum + lesson.total, 0);
-  const inferenceDone = lessonsOrdered.reduce(
-    (sum, lesson) => sum + Math.min(lesson.done, lesson.total),
-    0,
-  );
-  const trackStats = new Map();
-  for (const track of tracks) {
-    const name = trackName(track.id);
-    if (track.id === "inference") {
-      trackStats.set(name, {
-        name,
-        total: inferenceTotal,
-        done: inferenceDone,
-        studies: collectStudyByTopic(records, "system", idToName).get(`${name}`) || null,
-      });
-    } else {
-      const learned = studyByTrack.get(name);
-      const solved =
-        learned && (learned.mastered > 0 || (learned.studied > 0 && learned.masterySum / Math.max(1, learned.masteryCount) >= 4));
-      trackStats.set(name, {
-        name,
-        total: (track.topics || []).length,
-        done: solved ? (track.topics || []).length : 0,
-        studies: learned || null,
-      });
-    }
-  }
-  const roadmapPhases = SYSTEM_PHASES.map((phase) => ({
-    id: phase.id,
-    title: phase.title,
-    topics: phase.trackIds
-      .filter((id) => trackById.has(id))
-      .map((trackId) => {
-        const track = trackById.get(trackId);
-        const name = trackName(trackId);
-        const stat = trackStats.get(name) || { name, total: 0, done: 0 };
-        const learned = stat.studies;
-        const base = makeTopicStats(stat, learned);
-        const requirements = SYSTEM_TRACK_REQUIRES[trackId] || [];
-        const prereqStatus = requirements.map((id) => {
-          const prerequisiteName = trackName(id);
-          const prerequisite = trackStats.get(prerequisiteName);
-          const prerequisiteStudy = studyByTrack.get(prerequisiteName);
-          return {
-            name: prerequisiteName,
-            done: Number(prerequisite?.done || 0),
-            studied: Number(prerequisiteStudy?.studied || 0),
-            satisfied:
-              Number(prerequisite?.done || 0) > 0 ||
-              Number(prerequisiteStudy?.studied || 0) > 0,
-          };
-        });
-        return {
-          name,
-          trackId,
-          requires: requirements.map((id) => trackName(id)),
-          prereqStatus,
-          unlocked: prereqStatus.every((item) => item.satisfied),
-          ...base,
-          target: Math.max(1, base.total),
-        };
-      }),
-  }));
-  const unlockedLessons = [];
-  for (const lesson of lessonsOrdered) {
-    const prerequisites = lesson.requires.map((name) => topicCounts.get(name));
-    const unlocked = prerequisites.every((item) => {
-      const total = Number(item?.total || 0);
-      return total > 0 && Number(item?.done || 0) >= total;
-    });
-    if (unlocked) {
+  const roadmapPhases = [];
+  for (const stage of learningPlan.stages || []) {
+    const stageId = String(stage.id || "");
+    const stageLessons = lessonsOrdered.filter((lesson) => lesson.stageId === stageId);
+    const topics = stageLessons.map((lesson) => {
       const stat = topicCounts.get(lesson.title);
       const learned = studyByLesson.get(lesson.title);
       const base = makeTopicStats(stat, learned);
-      unlockedLessons.push({
+      const prereqStatus = lesson.requires.map((name) => {
+        const prerequisite = topicCounts.get(name);
+        const prerequisiteStudy = studyByLesson.get(name);
+        const total = Number(prerequisite?.total || 0);
+        const done = Number(prerequisite?.done || 0);
+        return {
+          name,
+          done,
+          studied: Number(prerequisiteStudy?.studied || 0),
+          satisfied: total > 0 && done >= total,
+        };
+      });
+      return {
         name: lesson.title,
         requires: lesson.requires,
-        unlocked,
+        requiresIds: lesson.requiresIds,
+        prereqStatus,
+        unlocked: prereqStatus.every((item) => item.satisfied),
         ...base,
         target: Math.max(1, base.total),
         lessonId: lesson.id,
-      });
-    }
+      };
+    });
+    roadmapPhases.push({
+      id: stageId,
+      title: String(stage.title || stageId),
+      shortTitle: String(stage.shortTitle || stage.title || stageId),
+      topics,
+    });
   }
+  const trackStats = new Map();
+  for (const phase of roadmapPhases) {
+    const total = phase.topics.reduce((sum, topic) => sum + Number(topic.total || 0), 0);
+    const done = phase.topics.reduce(
+      (sum, topic) => sum + Math.min(Number(topic.done || 0), Number(topic.total || 0)),
+      0,
+    );
+    trackStats.set(phase.title, {
+      name: phase.shortTitle || phase.title,
+      total,
+      done,
+    });
+  }
+  const unlockedLessons = roadmapPhases.flatMap((phase) =>
+    phase.topics.filter((topic) => topic.unlocked && topic.total > 0),
+  );
   const weakTopics = computeFocusAndWeak(unlockedLessons, studyByLesson);
   const preferred = unlockedLessons.filter((topic) => topic.done < topic.total);
   let focusTopics = (preferred.length ? preferred : unlockedLessons).slice(0, 2);
@@ -2152,6 +2208,9 @@ async function loadSystemDesignPlan() {
     today,
     studyRecords: records,
   });
+  const lockedTopics = roadmapPhases.flatMap((phase) =>
+    phase.topics.filter((topic) => !topic.unlocked && topic.total > 0),
+  );
   const adjustments = [
     `每日目标 ${dailyCount} 个学习点/练习 · 约 ${dailyMinutes} 分钟${coachMinutes > 0 ? "（参考 AI 教练每日计划）" : "（默认节奏）"}`,
   ];
@@ -2160,6 +2219,14 @@ async function loadSystemDesignPlan() {
       `当前章节重点：${focusTopics
         .map((topic) => `${topic.name}（学习点 ${topic.done}/${topic.total}）`)
         .join(" → ")}`,
+    );
+  }
+  if (lockedTopics.length) {
+    adjustments.push(
+      `还有 ${lockedTopics.length} 个章节等待前置完成：${lockedTopics
+        .slice(0, 3)
+        .map((topic) => `${topic.name}（先学 ${(topic.requires || []).join(" / ")}）`)
+        .join("；")}`,
     );
   }
   if (weakTopics.length) {
@@ -2184,11 +2251,12 @@ async function loadSystemDesignPlan() {
   });
   return {
     subject: "system",
-    title: "系统设计学习计划",
+    title: String(learningPlan.title || "系统设计学习计划"),
     total: pointsTotal,
     done: pointsDone,
     percent: percentOf(pointsDone, pointsTotal),
     roadmap: roadmapPhases,
+    graph: buildPlanGraph(learningPlan, roadmapPhases),
     topics: [...trackStats.values()].map((stat) => ({
       name: stat.name,
       total: stat.total,
@@ -2604,6 +2672,7 @@ async function loadMathProofOverview() {
       hints: Array.isArray(item.hints) ? item.hints : [],
     });
   }
+  const lessonTitleById = planLessonTitleMap(plan);
   let pointsTotal = 0;
   let pointsLearned = 0;
   let lessonsDone = 0;
@@ -2629,12 +2698,23 @@ async function loadMathProofOverview() {
         learnedPoints: learned,
         stageId: String(stage.id || ""),
         stageTitle: String(stage.title || ""),
+        requires: (Array.isArray(lesson.requires) ? lesson.requires : []).map(String),
+        requiresNames: (Array.isArray(lesson.requires) ? lesson.requires : []).map(
+          (id) => lessonTitleById.get(String(id)) || String(id),
+        ),
         questions: byLesson.get(lessonId) || [],
       };
     });
     return {
       id: String(stage.id || ""),
       title: String(stage.title || ""),
+      shortTitle: String(stage.shortTitle || stage.title || ""),
+      summary: String(stage.summary || ""),
+      requires: Array.isArray(stage.requires) ? stage.requires.map(String) : [],
+      requiresNames: (Array.isArray(stage.requires) ? stage.requires : []).map(
+        (id) => lessonTitleById.get(String(id)) || String(id),
+      ),
+      references: Array.isArray(stage.references) ? stage.references : [],
       lessons,
     };
   });
@@ -2643,8 +2723,10 @@ async function loadMathProofOverview() {
     .find((lesson) => lesson.status !== "done");
   return {
     subject: String(plan.subject || "math-proof"),
-    title: String(plan.title || "数学证明思维"),
+    title: String(plan.title || "数学"),
     goal: String(plan.goal?.summary || ""),
+    goalDetail: plan.goal && typeof plan.goal === "object" ? plan.goal : null,
+    references: collectPlanReferences(plan),
     revision: plan.revision,
     total: items.length,
     stages,
@@ -3127,7 +3209,7 @@ async function coachAsk(input) {
   ]);
   const context = String(input?.context || "").slice(0, 6000);
   const systemPrompt = [
-    "你是一位耐心、严谨的一对一学习教练，辅导算法竞赛、CUDA 算子、数学证明与系统设计。",
+    "你是一位耐心、严谨的一对一学习教练，辅导算法竞赛、CUDA 算子、数学与系统设计。",
     "根据学生的问题质量、追问深度和历史记录判断其真实卡点与基础，不要直接甩出完整答案。",
     "优先用启发式提问和分步提示引导学生；如果学生已经尝试过或明确要求，再给出关键思路和必要的代码/推导。",
     "回答使用中文 Markdown，具体、简洁、可执行。",
@@ -3284,7 +3366,7 @@ async function coachPlan(input) {
   const force = Boolean(input?.force);
   const subject = normalizeCoachSubject(input?.subject);
   const subjectLabel =
-    { algo: "算法训练", cuda: "CUDA 算子", proof: "数学证明", system: "系统设计" }[subject] ||
+    { algo: "算法训练", cuda: "CUDA 算子", proof: "数学", system: "系统设计" }[subject] ||
     subject;
   const day = beijingDay();
   const cached = await readCoachPlanCache(subject);
@@ -3404,6 +3486,21 @@ async function coachPlan(input) {
         avgMastery: topic.studies?.avgMastery || 0,
       })),
     })),
+    graph: plan.graph
+      ? {
+          nodes: (plan.graph.nodes || []).map((node) => ({
+            id: node.id,
+            title: node.shortTitle || node.title,
+            level: node.level,
+            unlocked: node.unlocked,
+            requires: node.requires,
+            done: node.done,
+            total: node.total,
+            percent: node.percent,
+          })),
+          edges: plan.graph.edges || [],
+        }
+      : null,
     months: plan.months?.map((month) => ({
       month: month.month,
       theme: month.theme,
@@ -3439,7 +3536,7 @@ async function coachPlan(input) {
         content: [
           `你是${subjectLabel}的学习规划教练，负责根据学生的真实学习行为（提问频率与深度、掌握度、代码质量、用时、复习到期）评估基础，并持续调整学习计划：每日做什么 topic、几道题、每周重点、阶段/月份节奏。`,
           "不要只看完成数量：提问很多且掌握度低说明基础薄弱，需要减少新题、补前置和安排复习；提问少且掌握度高可以加速或跳过已掌握主题。",
-          "参考输入中的 plan.todayPlan / plan.week / plan.roadmap，给出具体的每日/每周调整建议，并保持 topic 之间的先修顺序。",
+          "参考输入中的 plan.todayPlan / plan.week / plan.roadmap / plan.graph，严格遵守 topic 之间及模块之间的先修顺序与解锁状态；给出具体的每日/每周调整建议，并明确下一位该学什么、为什么。",
           "只输出一个 JSON 对象，不要输出其他文字：",
           '{"foundation":{"level":"入门|基础|进阶|熟练","score":0,"evidence":["..."]},"weakTopics":["..."],"strengths":["..."],"monthAdjustments":[{"month":"YYYY-MM","suggestion":"..."}],"weeklyAdjustments":[{"day":"YYYY-MM-DD","suggestion":"..."}],"dailyPlan":[{"task":"...","minutes":20}],"reviewAdvice":["..."],"summary":"中文 Markdown 总结与总体建议"}',
           "控制篇幅：evidence 最多 4 条，weakTopics 最多 6 个，strengths 最多 3 个，monthAdjustments 最多 5 条，weeklyAdjustments 最多 7 条（对应未来 7 天），dailyPlan 最多 3 条，reviewAdvice 最多 3 条，summary 300 字以内。",
@@ -3632,6 +3729,90 @@ async function mathProofToggle(input) {
   return task;
 }
 
+async function systemDesignToggle(input) {
+  const lessonId = String(input?.lessonId || "").trim();
+  const pointIndex = Number(input?.pointIndex);
+  if (lessonId === "") throw new Error("缺少 lessonId");
+  if (!Number.isInteger(pointIndex) || pointIndex < 1) {
+    throw new Error("学习点序号无效");
+  }
+  const task = systemDesignQueue.then(async () => {
+    const planFile = path.join(SYSTEM_DESIGN_DIR, "plan.json");
+    const plan = JSON.parse(await readFile(planFile, "utf8"));
+    let lesson = null;
+    for (const stage of plan.stages || []) {
+      for (const item of stage.lessons || []) {
+        if (String(item.id || "") === lessonId) {
+          lesson = item;
+          break;
+        }
+      }
+      if (lesson) break;
+    }
+    if (!lesson) throw new Error(`未找到小节：${lessonId}`);
+    const total = Array.isArray(lesson.points) ? lesson.points.length : 0;
+    if (pointIndex > total) throw new Error(`学习点序号超出范围：${pointIndex}`);
+    const valid = normalizeLearnedPoints(lesson.progress?.learnedPoints).filter(
+      (value) => value >= 1 && value <= total,
+    );
+    const has = valid.includes(pointIndex);
+    const learned = typeof input?.learned === "boolean" ? input.learned : !has;
+    const nextPoints = learned
+      ? normalizeLearnedPoints([...valid, pointIndex])
+      : valid.filter((value) => value !== pointIndex);
+    const status =
+      total > 0 && nextPoints.length >= total
+        ? "done"
+        : nextPoints.length > 0
+          ? "in_progress"
+          : "todo";
+    const now = new Date().toISOString();
+    lesson.progress = {
+      ...(lesson.progress || {}),
+      learnedPoints: nextPoints,
+      updatedAt: now,
+    };
+    lesson.status = status;
+    plan.updatedAt = now;
+    await writeTextAtomic(planFile, `${JSON.stringify(plan, null, 2)}\n`);
+    try {
+      await mkdir(SYSTEM_DESIGN_DIR, { recursive: true });
+      const logFile = path.join(SYSTEM_DESIGN_DIR, "log.jsonl");
+      let existing = "";
+      try {
+        existing = await readFile(logFile, "utf8");
+      } catch {
+        existing = "";
+      }
+      const separator = existing === "" || existing.endsWith("\n") ? "" : "\n";
+      await writeFile(
+        logFile,
+        `${existing}${separator}${JSON.stringify({
+          ts: now,
+          subject: String(plan.subject || "system-design"),
+          event: learned ? "point_learned" : "point_unlearned",
+          lessonId,
+          pointIndex,
+          covered: `${lesson.title || lessonId} · 学习点 ${pointIndex}`,
+        })}\n`,
+        "utf8",
+      );
+    } catch {
+      /* learning log is best-effort */
+    }
+    return {
+      lessonId,
+      pointIndex,
+      learned,
+      status,
+      learnedPoints: nextPoints,
+      total,
+    };
+  });
+  systemDesignQueue = task.catch(() => {});
+  return task;
+}
+
 async function mathProofProgress() {
   let plan = {};
   try {
@@ -3704,7 +3885,7 @@ async function mathProofProgress() {
   recent.reverse();
   return {
     subject: String(plan.subject || "math-proof"),
-    title: String(plan.title || "数学证明"),
+    title: String(plan.title || "数学"),
     lessonsTotal,
     lessonsDone,
     pointsTotal,
@@ -3718,26 +3899,92 @@ async function mathProofProgress() {
 }
 
 async function loadSystemDesignRoadmap() {
-  return JSON.parse(await readFile(SYSTEM_DESIGN_PATH, "utf8"));
+  const plan = JSON.parse(
+    await readFile(path.join(SYSTEM_DESIGN_DIR, "plan.json"), "utf8"),
+  );
+  const tracks = (plan.stages || []).map((stage) => ({
+    id: String(stage.id || ""),
+    title: String(stage.title || stage.id || ""),
+    shortTitle: String(stage.shortTitle || stage.title || stage.id || ""),
+    summary: String(stage.summary || ""),
+    requires: Array.isArray(stage.requires) ? stage.requires.map(String) : [],
+    topics: (stage.lessons || []).map((lesson) => String(lesson.title || lesson.id || "")),
+    references: Array.isArray(stage.references) ? stage.references : [],
+    lessons: Array.isArray(stage.lessons) ? stage.lessons : [],
+  }));
+  return {
+    title: String(plan.title || "系统设计"),
+    subtitle: String(
+      plan.subtitle || "从基础到分布式与 AI Infra 的系统专家路线",
+    ),
+    goal: String(plan.goal?.summary || plan.goal || ""),
+    goalDetail: plan.goal && typeof plan.goal === "object" ? plan.goal : null,
+    references: collectPlanReferences(plan),
+    tracks,
+    _plan: plan,
+  };
 }
 
-function systemDesignTracks(roadmap, learning) {
+function systemDesignTracks(roadmap) {
+  const plan = roadmap._plan || { stages: [] };
+  const lessonTitleById = planLessonTitleMap(plan);
   return (roadmap.tracks || []).map((track) => {
-    const active = String(track.id) === "inference";
+    const lessons = (track.lessons || []).map((lesson) => {
+      const lessonId = String(lesson.id || "");
+      const points = Array.isArray(lesson.points) ? lesson.points : [];
+      const learned = normalizeLearnedPoints(lesson.progress?.learnedPoints).filter(
+        (value) => value >= 1 && value <= points.length,
+      );
+      const finished = lesson.status === "done" || lesson.status === "skipped";
+      const learnedCount = finished ? points.length : learned.length;
+      const requires = Array.isArray(lesson.requires)
+        ? lesson.requires.map(String)
+        : [];
+      return {
+        id: lessonId,
+        title: String(lesson.title || lessonId),
+        outline: String(lesson.outline || ""),
+        points,
+        sources: Array.isArray(lesson.sources) ? lesson.sources : [],
+        status: String(lesson.status || "todo"),
+        learnedPoints: learned,
+        learnedPointCount: learnedCount,
+        requires,
+        requiresNames: requires.map((id) => lessonTitleById.get(id) || id),
+        questions: [],
+      };
+    });
+    const pointsTotal = lessons.reduce((sum, lesson) => sum + lesson.points.length, 0);
+    const pointsLearned = lessons.reduce(
+      (sum, lesson) => sum + Math.min(lesson.learnedPointCount, lesson.points.length),
+      0,
+    );
+    const lessonsDone = lessons.filter(
+      (lesson) => lesson.points.length > 0 && lesson.learnedPointCount >= lesson.points.length,
+    ).length;
+    const active = lessons.length > 0;
     return {
       id: String(track.id || ""),
       name: String(track.shortTitle || track.title || track.id || ""),
       title: String(track.title || track.id || ""),
       summary: String(track.summary || ""),
+      requires: Array.isArray(track.requires) ? track.requires.map(String) : [],
+      requiresNames: (Array.isArray(track.requires) ? track.requires : []).map(
+        (id) => {
+          const target = (roadmap.tracks || []).find((item) => item.id === id);
+          return target?.shortTitle || target?.title || id;
+        },
+      ),
       topics: Array.isArray(track.topics) ? track.topics : [],
       references: Array.isArray(track.references) ? track.references : [],
       active,
       status: active ? "active" : "planned",
-      percent: active ? learning.percent : 0,
-      pointsLearned: active ? learning.pointsLearned : 0,
-      pointsTotal: active ? learning.pointsTotal : 0,
-      lessonsDone: active ? learning.lessonsDone : 0,
-      lessonsTotal: active ? learning.lessonsTotal : 0,
+      percent: percentOf(pointsLearned, pointsTotal),
+      pointsLearned,
+      pointsTotal,
+      lessonsDone,
+      lessonsTotal: lessons.length,
+      lessons,
     };
   });
 }
@@ -3747,16 +3994,59 @@ function systemDesignOverview() {
 }
 
 async function loadSystemDesignOverview() {
-  const [roadmap, learning] = await Promise.all([
-    loadSystemDesignRoadmap(),
-    learningProgress(),
-  ]);
+  const roadmap = await loadSystemDesignRoadmap();
+  const bank = JSON.parse(
+    await readFile(path.join(SYSTEM_DESIGN_DIR, "question-bank.json"), "utf8"),
+  );
+  const questionsByLesson = new Map();
+  for (const item of bank.items || []) {
+    const lessonId = String(item.lessonId || "");
+    if (!questionsByLesson.has(lessonId)) questionsByLesson.set(lessonId, []);
+    questionsByLesson.get(lessonId).push({
+      id: String(item.id || ""),
+      title: String(item.title || ""),
+      pointIndex: Number(item.pointIndex || 0),
+      prompt: String(item.question || ""),
+      rubric: Array.isArray(item.rubric) ? item.rubric : [],
+      answer: String(item.answer || ""),
+      hints: Array.isArray(item.hints) ? item.hints : [],
+    });
+  }
+  const tracks = systemDesignTracks(roadmap).map((track) => ({
+    ...track,
+    lessons: track.lessons.map((lesson) => ({
+      ...lesson,
+      questions: questionsByLesson.get(lesson.id) || [],
+    })),
+  }));
+  const total = tracks.reduce((sum, track) => sum + track.pointsTotal, 0);
+  const learned = tracks.reduce((sum, track) => sum + track.pointsLearned, 0);
+  const lessonsTotal = tracks.reduce((sum, track) => sum + track.lessonsTotal, 0);
+  const lessonsDone = tracks.reduce((sum, track) => sum + track.lessonsDone, 0);
+  const graphPhases = tracks.map((track) => ({
+    id: track.id,
+    title: track.title,
+    topics: track.lessons.map((lesson) => ({
+      total: lesson.points.length,
+      done: Math.min(lesson.learnedPointCount, lesson.points.length),
+    })),
+  }));
   return {
     title: String(roadmap.title || "系统设计"),
     subtitle: String(roadmap.subtitle || ""),
     goal: String(roadmap.goal || ""),
+    goalDetail: roadmap.goalDetail || null,
     references: Array.isArray(roadmap.references) ? roadmap.references : [],
-    tracks: systemDesignTracks(roadmap, learning),
+    total,
+    progress: {
+      lessonsTotal,
+      lessonsDone,
+      pointsTotal: total,
+      pointsLearned: learned,
+      percent: percentOf(learned, total),
+    },
+    tracks,
+    graph: buildPlanGraph(roadmap._plan || { stages: [] }, graphPhases),
   };
 }
 
@@ -3934,7 +4224,7 @@ async function algoProgress(dayKeys) {
 async function learningProgress() {
   let plan = {};
   try {
-    plan = JSON.parse(await readFile(path.join(AI_INFRA_DIR, "plan.json"), "utf8"));
+    plan = JSON.parse(await readFile(path.join(SYSTEM_DESIGN_DIR, "plan.json"), "utf8"));
   } catch {
     plan = {};
   }
@@ -3976,7 +4266,7 @@ async function learningProgress() {
   const daily = {};
   const recent = [];
   try {
-    const raw = await readFile(path.join(AI_INFRA_DIR, "log.jsonl"), "utf8");
+    const raw = await readFile(path.join(SYSTEM_DESIGN_DIR, "log.jsonl"), "utf8");
     for (const line of raw.split(/\r?\n/)) {
       const text = line.trim();
       if (!text) continue;
@@ -4001,8 +4291,8 @@ async function learningProgress() {
   recent.reverse();
 
   return {
-    subject: String(plan.subject || "ai-infra"),
-    title: String(plan.title || "AI Infra"),
+    subject: String(plan.subject || "system-design"),
+    title: String(plan.title || "系统设计"),
     goal: String(plan.goal?.summary || ""),
     lessonsTotal,
     lessonsDone,
@@ -4113,7 +4403,7 @@ async function loadProgressOverview(params) {
           }
         : null,
       learning: {
-        title: learning.title,
+        title: "系统设计",
         lessonsTotal: learning.lessonsTotal,
         lessonsDone: learning.lessonsDone,
         pointsTotal: learning.pointsTotal,
@@ -4123,7 +4413,7 @@ async function loadProgressOverview(params) {
         categories: learningCategories,
       },
       mathProof: {
-        title: proof.title,
+        title: "数学",
         lessonsTotal: proof.lessonsTotal,
         lessonsDone: proof.lessonsDone,
         pointsTotal: proof.pointsTotal,
@@ -4224,27 +4514,27 @@ async function coachAdvice(input) {
   const currentProofLesson =
     proofLessons.find((lesson) => lesson.status !== "done") || null;
   const proofLine = mathProof
-    ? `数学证明：学习点 ${mathProof.pointsLearned}/${mathProof.pointsTotal}（${mathProof.percent}%），小节 ${mathProof.lessonsDone}/${mathProof.lessonsTotal}；当前：${
+    ? `数学：学习点 ${mathProof.pointsLearned}/${mathProof.pointsTotal}（${mathProof.percent}%），小节 ${mathProof.lessonsDone}/${mathProof.lessonsTotal}；当前：${
         currentProofLesson
           ? `${currentProofLesson.title} ${currentProofLesson.pointsLearned}/${currentProofLesson.pointsTotal}`
           : "已完成"
       }`
-    : "数学证明：暂无";
+    : "数学：暂无";
   const lines = [
     `日期：${day}`,
     `算法：已做 ${summary.algo.done}/${summary.algo.total}`,
     routeLine,
     `洛谷官方分主题进度：${topicLine || "暂无"}`,
     `CUDA 算子：${cudaLine}`,
-    `系统设计路线：${systemTracks || "暂无"}`,
-    `系统设计 · AI Infra 推理系统：学习点 ${learning.pointsLearned}/${learning.pointsTotal}（${learning.percent}%），课程 ${learning.lessonsDone}/${learning.lessonsTotal}`,
-    `推理系统章节：${lessonLine || "暂无"}`,
+    `系统设计模块：${systemTracks || "暂无"}`,
+    `系统设计整体：学习点 ${learning.pointsLearned}/${learning.pointsTotal}（${learning.percent}%），章节 ${learning.lessonsDone}/${learning.lessonsTotal}`,
+    `系统设计章节：${lessonLine || "暂无"}`,
     proofLine,
     `近 7 天活跃 ${summary.activeInRange} 天，连续打卡 ${summary.streakDays} 天`,
   ];
 
   const prompt = [
-    "你是我的学习教练，帮助我规划算法刷题、CUDA 算子练习、数学证明和系统设计（含 AI Infra 推理系统）学习。",
+    "你是我的学习教练，帮助我规划算法刷题、CUDA 算子练习、数学（证明、微积分、线性代数、概率统计）和系统设计（基础、网络、数据库、缓存、消息、OS、分布式、可靠性、架构案例、AI Infra）学习。",
     "请根据下面今天的进度，用中文 Markdown 给出简洁、具体、可执行的学习建议：",
     "1. 今天最该优先做的 2–3 件事（算法优先沿着既定路线推进，具体到题单、题目、章节或算子主题）；",
     "2. 建议的时间分配（总计 30–60 分钟）；",
@@ -4481,6 +4771,7 @@ function createRouteHandlers(connection) {
     mathProofToggle: withPost(mathProofToggle),
     systemDesign: withRequest(async () => systemDesignOverview()),
     systemDesignPlan: withRequest(async () => systemDesignPlan()),
+    systemDesignToggle: withPost(systemDesignToggle),
     progress: withRequest(async (params) => progressOverview(params)),
     coach: withPost(coachAdvice, 32_768, false),
     studyOverview: withRequest(async (params) => studyOverview(params)),
@@ -4560,6 +4851,7 @@ export function apply(ctx) {
       ["/math-proof/toggle", handlers.mathProofToggle],
       ["/system-design", handlers.systemDesign],
       ["/system-design/plan", handlers.systemDesignPlan],
+      ["/system-design/toggle", handlers.systemDesignToggle],
       ["/progress", handlers.progress],
       ["/coach", handlers.coach],
       ["/study/overview", handlers.studyOverview],
@@ -4621,6 +4913,7 @@ export const __internal = {
   mathProofProgress,
   systemDesignOverview,
   systemDesignPlan,
+  systemDesignToggle,
   progressOverview,
   coachAdvice,
   studyOverview,
