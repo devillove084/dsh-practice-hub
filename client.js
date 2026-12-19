@@ -40,6 +40,7 @@ window.__ModuleLoader__.load({
   --dph-accent:#2b7fff;
   --dph-accent-learn:var(--dsw-alias-state-success-primary,#22c55e);
   --dph-accent-cuda:#f59e0b;
+  --dph-accent-proof:#8b5cf6;
   --dph-shadow:var(--dsw-shadow-lv1,0 2px 4px #0000000d),var(--dsw-shadow-lv1-blur,0 4px 12px #00000005);
   --dph-code-keyword:#8250df;
   --dph-code-type:#0550ae;
@@ -130,13 +131,14 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-chartStack{width:100%;max-width:14px;display:flex;flex-direction:column-reverse;justify-content:flex-start}
 .dph-chartBar{width:100%;border-radius:2px 2px 0 0;background:var(--dph-accent);opacity:.9}
 .dph-chartBar.is-learn{background:var(--dph-accent-learn)}
+.dph-chartBar.is-proof{background:var(--dph-accent-proof)}
 .dph-chartBar.is-empty{background:var(--dsw-alias-interactive-bg-hover);height:2px;opacity:1;border-radius:2px}
 .dph-chartLabels{display:flex;gap:3px;margin-top:5px}
 .dph-chartLabel{flex:1;min-width:0;text-align:center;font-size:10px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
 .dph-legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dsw-alias-label-secondary)}
 .dph-legendDot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
 .dph-progressCols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;align-items:start}
-.dph-subjectGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dph-subjectGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .dph-subjectCard{background:var(--dsw-alias-interactive-bg-hover);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .dph-subjectTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .dph-subjectName{font-size:12px;font-weight:600}
@@ -145,6 +147,7 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-bar{height:7px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);overflow:hidden;margin-top:4px}
 .dph-barFill{height:100%;border-radius:999px;background:var(--dph-accent)}
 .dph-barFill.is-learn{background:var(--dph-accent-learn)}
+.dph-barFill.is-proof{background:var(--dph-accent-proof)}
 .dph-barFill.is-cuda{background:var(--dph-accent-cuda)}
 .dph-lessonRows{display:flex;flex-direction:column;gap:10px}
 .dph-lessonRow{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:1px solid var(--dsw-alias-border-l1)}
@@ -162,7 +165,7 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-todayCard b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dph-todayCard span{font-size:11px;color:var(--dsw-alias-label-secondary)}
 .dph-coachBody .dph-markdown{padding:0;border:0;background:transparent}
-.dph-topicCols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dph-topicCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .dph-topicBlock{min-width:0;display:flex;flex-direction:column;gap:6px}
 .dph-topicBlockTitle{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}
 .dph-topicGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -190,6 +193,8 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-problemMeta{font-size:11px;color:var(--dsw-alias-label-tertiary,#7b8491);display:flex;gap:6px;flex-wrap:wrap}
 .dph-badge{display:inline-flex;align-items:center;border-radius:5px;padding:1px 5px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);font-size:10.5px}
 .dph-badge.is-done{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 16%,transparent);color:var(--dsw-alias-state-success-primary)}
+.dph-pointToggle{appearance:none;border:0;font:inherit;cursor:pointer}
+.dph-pointToggle:disabled{opacity:.55;cursor:default}
 .dph-toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .dph-input,.dph-select{border:1px solid var(--dsw-alias-border-l2,#cfd5dd);background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#20242a);border-radius:9px;padding:7px 9px;font:inherit;font-size:12px;min-width:0}
 .dph-input{flex:1;min-width:150px}
@@ -242,6 +247,9 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 .dph-trackStatus.is-active{color:var(--dsw-alias-state-success-primary)}
 .dph-trackSummary{font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.5}
 .dph-trackTopics{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
+.dph-courseStage{border:1px solid var(--dsw-alias-border-l1,#dfe3e8);border-radius:12px;padding:10px 11px;background:var(--dsw-alias-bg-layer-2,#f7f8fa)}
+.dph-courseStageTitle{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary,#67707c);margin-bottom:8px}
+.dph-courseStage .dph-lessons{gap:7px}
 .dph-refLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:11.5px}
 .dph-link{color:var(--dph-accent);text-decoration:none}
 .dph-link:hover{text-decoration:underline}
@@ -2828,8 +2836,12 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       const algo = summary.algo || null;
       const cuda = summary.cuda || null;
       const learn = summary.learning || null;
+      const proof = summary.mathProof || null;
       const daily = data.daily || [];
-      const maxTotal = Math.max(1, ...daily.map((item) => item.algo + item.learning));
+      const maxTotal = Math.max(
+        1,
+        ...daily.map((item) => item.algo + item.learning + (item.proof || 0)),
+      );
       const chartHeight = 120;
       const labelEvery = data.days === 7 ? 1 : data.days === 30 ? 6 : 18;
       const todayTasks = algo?.today || [];
@@ -2879,7 +2891,11 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         day: item.day,
         text: `${item.lessonId || "学习"} · ${item.covered || item.event}`,
       }));
-      const recent = [...recentAlgo, ...recentLearn]
+      const recentProof = (data.recent?.proof || []).map((item) => ({
+        day: item.day,
+        text: `数学证明 · ${item.covered || item.event}`,
+      }));
+      const recent = [...recentAlgo, ...recentLearn, ...recentProof]
         .sort((left, right) => (left.day < right.day ? 1 : left.day > right.day ? -1 : 0))
         .slice(0, 10);
 
@@ -3003,25 +3019,35 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                 h("i", { className: "dph-legendDot", style: { background: "var(--dph-accent-learn)" } }),
                 "学习记录",
               ),
+              h(
+                "span",
+                null,
+                h("i", { className: "dph-legendDot", style: { background: "var(--dph-accent-proof)" } }),
+                "数学证明",
+              ),
             ),
           ),
           h(
             "div",
             { className: "dph-chart" },
             ...daily.map((item) => {
-              const total = item.algo + item.learning;
+              const proofCount = item.proof || 0;
+              const total = item.algo + item.learning + proofCount;
               const algoHeight = total
                 ? Math.max(2, Math.round((item.algo / maxTotal) * chartHeight))
                 : 0;
               const learnHeight = total
-                ? Math.round((item.learning / maxTotal) * chartHeight)
+                ? Math.max(2, Math.round((item.learning / maxTotal) * chartHeight))
+                : 0;
+              const proofHeight = total
+                ? Math.max(2, Math.round((proofCount / maxTotal) * chartHeight))
                 : 0;
               return h(
                 "div",
                 {
                   key: item.day,
                   className: "dph-chartCol",
-                  title: `${item.day}：算法 ${item.algo} · 学习 ${item.learning}`,
+                  title: `${item.day}：算法 ${item.algo} · 学习 ${item.learning} · 数学证明 ${proofCount}`,
                 },
                 h(
                   "div",
@@ -3041,6 +3067,13 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                               key: "learn",
                               className: "dph-chartBar is-learn",
                               style: { height: `${learnHeight}px` },
+                            })
+                          : null,
+                        proofCount
+                          ? h("div", {
+                              key: "proof",
+                              className: "dph-chartBar is-proof",
+                              style: { height: `${proofHeight}px` },
                             })
                           : null,
                       ],
@@ -3183,6 +3216,38 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                 ),
               ),
             ),
+            h(
+              "div",
+              { className: "dph-subjectCard" },
+              h(
+                "div",
+                { className: "dph-subjectTop" },
+                h("span", { className: "dph-subjectName" }, "数学证明"),
+                h(
+                  "span",
+                  { className: "dph-subjectValue" },
+                  `${proof?.percent ?? 0}%`,
+                ),
+              ),
+              h(
+                "div",
+                { className: "dph-subjectSub" },
+                `已学 ${proof?.pointsLearned ?? 0} / ${proof?.pointsTotal ?? 0} 学习点`,
+              ),
+              h(
+                "div",
+                { className: "dph-bar" },
+                h("div", {
+                  className: "dph-barFill is-proof",
+                  style: { width: `${proof?.percent ?? 0}%` },
+                }),
+              ),
+              h(
+                "div",
+                { className: "dph-subjectSub" },
+                `小节 ${proof?.lessonsDone ?? 0} / ${proof?.lessonsTotal ?? 0} · Book of Proof`,
+              ),
+            ),
           ),
         ),
         h(
@@ -3195,7 +3260,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             h(
               "span",
               { className: "dph-cardSub" },
-              "洛谷官方算法分类 · 算子方向 · 系统设计方向",
+              "洛谷官方算法分类 · 算子方向 · 系统设计方向 · 数学证明",
             ),
           ),
           h(
@@ -3306,6 +3371,49 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                     : null,
                 ),
               ),
+            ),
+            h(
+              "div",
+              { className: "dph-topicBlock" },
+              h("div", { className: "dph-topicBlockTitle" }, "数学证明"),
+              ...(proof?.stages || []).map((stage) => {
+                const stageLessons = stage.lessons || [];
+                const total = stageLessons.reduce(
+                  (sum, lesson) => sum + (lesson.pointsTotal || 0),
+                  0,
+                );
+                const learned = stageLessons.reduce(
+                  (sum, lesson) => sum + (lesson.pointsLearned || 0),
+                  0,
+                );
+                const ratio = percentOf(learned, total);
+                return h(
+                  "div",
+                  { key: stage.id, className: "dph-topicItem" },
+                  h(
+                    "div",
+                    { className: "dph-topicTop" },
+                    h(
+                      "span",
+                      { className: "dph-topicName", title: stage.title },
+                      stage.title,
+                    ),
+                    h(
+                      "span",
+                      { className: "dph-topicValue" },
+                      `${learned}/${total}`,
+                    ),
+                  ),
+                  h(
+                    "div",
+                    { className: "dph-bar" },
+                    h("div", {
+                      className: "dph-barFill is-proof",
+                      style: { width: `${ratio}%` },
+                    }),
+                  ),
+                );
+              }),
             ),
           ),
         ),
@@ -3489,12 +3597,401 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       );
     }
 
+    function ProofView({ refreshTick }) {
+      const [data, setData] = useState(null);
+      const [error, setError] = useState("");
+      const [selectedLessonId, setSelectedLessonId] = useState("");
+      const [selectedQuestion, setSelectedQuestion] = useState(null);
+      const [tick, setTick] = useState(0);
+      const [pendingPoint, setPendingPoint] = useState(null);
+
+      useEffect(() => {
+        let cancelled = false;
+        setError("");
+        apiGet("/math-proof")
+          .then((payload) => {
+            if (cancelled) return;
+            setData(payload);
+            const stageLessons = (payload.stages || []).flatMap(
+              (stage) => stage.lessons || [],
+            );
+            setSelectedLessonId((value) => {
+              if (value && stageLessons.some((lesson) => lesson.id === value)) {
+                return value;
+              }
+              return payload.currentLessonId || stageLessons[0]?.id || "";
+            });
+          })
+          .catch((err) => {
+            if (!cancelled) setError(err.message || String(err));
+          });
+        return () => {
+          cancelled = true;
+        };
+      }, [refreshTick, tick]);
+
+      if (error && !data) {
+        return h(
+          "div",
+          { className: "dph-grid" },
+          h(
+            "div",
+            { className: "dph-pane dph-detailPane" },
+            h("div", { className: "dph-error" }, error),
+          ),
+        );
+      }
+      if (!data) {
+        return h(
+          "div",
+          { className: "dph-grid" },
+          h(
+            "div",
+            { className: "dph-pane dph-detailPane" },
+            h("div", { className: "dph-detailHint" }, "读取数学证明路线…"),
+          ),
+        );
+      }
+
+      const stages = data.stages || [];
+      const lessons = stages.flatMap((stage) =>
+        (stage.lessons || []).map((lesson) => ({
+          ...lesson,
+          stageTitle: stage.title || "",
+          questions: (lesson.questions || []).map((question) => ({
+            ...question,
+            lessonId: lesson.id,
+            lessonTitle: lesson.title,
+          })),
+        })),
+      );
+      const selectedLesson =
+        lessons.find((lesson) => lesson.id === selectedLessonId) || lessons[0] || null;
+      const progress = data.progress || {};
+      const learnedIndices = new Set(
+        (selectedLesson?.learnedPoints || []).map((value) => Number(value)),
+      );
+      const lessonQuestions = selectedLesson?.questions || [];
+
+      const togglePoint = (pointIndex) => {
+        if (!selectedLesson || pendingPoint !== null) return;
+        setPendingPoint(pointIndex);
+        setError("");
+        apiPost("/math-proof/toggle", {
+          lessonId: selectedLesson.id,
+          pointIndex,
+        })
+          .then(() => {
+            setPendingPoint(null);
+            setTick((value) => value + 1);
+          })
+          .catch((err) => {
+            setError(err.message || String(err));
+            setPendingPoint(null);
+          });
+      };
+
+      return h(
+        "div",
+        { className: "dph-grid" },
+        h(
+          "div",
+          { className: "dph-pane dph-listPane" },
+          h(
+            "div",
+            { className: "dph-summary" },
+            h("h2", null, data.title || "数学证明思维"),
+            h("p", null, data.goal || ""),
+            h(
+              "div",
+              { className: "dph-stats" },
+              h("span", { className: "dph-stat" }, "阶段 ", h("b", null, `${stages.length}`)),
+              h(
+                "span",
+                { className: "dph-stat" },
+                "学习点 ",
+                h("b", null, `${progress.pointsLearned ?? 0}/${progress.pointsTotal ?? 0}`),
+              ),
+              h("span", { className: "dph-stat" }, "练习 ", h("b", null, `${data.total ?? 0} 题`)),
+            ),
+            h(
+              "div",
+              { className: "dph-bar" },
+              h("div", {
+                className: "dph-barFill is-learn",
+                style: { width: `${progress.percent ?? 0}%` },
+              }),
+            ),
+            h(
+              "details",
+              { className: "dph-detailsBox" },
+              h("summary", null, "先记住：证明五步法"),
+              h(
+                "p",
+                null,
+                "① 翻译：圈出假设、目标与量词；② 拆定义：把关键概念展开成可操作的条件；③ 选策略：看目标形式，选直接、逆否、反证、构造、归纳或分类；④ 写草稿：从条件正推、从结论倒推，在中间接上；⑤ 成文与自检：每步写依据，查边界、量词与循环论证，最后回扣原命题。",
+              ),
+            ),
+          ),
+          h(
+            "div",
+            { className: "dph-sectionTitle" },
+            h("span", null, "证明思维路线"),
+            h("span", null, `${stages.length} 个阶段`),
+          ),
+          h(
+            "div",
+            { className: "dph-trackList" },
+            ...stages.map((stage) =>
+              h(
+                "div",
+                { key: stage.id, className: "dph-courseStage" },
+                h("div", { className: "dph-courseStageTitle" }, stage.title),
+                h(
+                  "div",
+                  { className: "dph-lessons" },
+                  ...(stage.lessons || []).map((lesson) => {
+                    const learnedCount = (lesson.learnedPoints || []).length;
+                    const totalPoints = (lesson.points || []).length;
+                    const done = lesson.status === "done";
+                    return h(
+                      "button",
+                      {
+                        key: lesson.id,
+                        type: "button",
+                        className: `dph-problemButton${
+                          selectedLesson?.id === lesson.id ? " is-selected" : ""
+                        }`,
+                        onClick: () => {
+                          setSelectedLessonId(lesson.id);
+                          setSelectedQuestion(null);
+                        },
+                      },
+                      h("span", { className: `dph-dot${done ? " is-done" : ""}` }),
+                      h(
+                        "span",
+                        { className: "dph-problemMain" },
+                        h("span", { className: "dph-problemTitle" }, lesson.title),
+                        h(
+                          "span",
+                          { className: "dph-problemMeta" },
+                          h("span", null, `学习点 ${learnedCount}/${totalPoints}`),
+                          h("span", null, `${lesson.questions?.length || 0} 题`),
+                          h("span", null, done ? "已完成" : learnedCount > 0 ? "进行中" : "待学"),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ),
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-pane dph-detailPane" },
+          error
+            ? h("div", { className: "dph-error", style: { marginBottom: 12 } }, error)
+            : null,
+          selectedLesson
+            ? h(
+                React.Fragment,
+                null,
+                h(
+                  "div",
+                  { className: "dph-detailHead" },
+                  h(
+                    "div",
+                    null,
+                    h("h2", null, selectedLesson.title),
+                    h(
+                      "div",
+                      { className: "dph-detailMeta" },
+                      selectedLesson.stageTitle
+                        ? h("span", null, selectedLesson.stageTitle)
+                        : null,
+                      h(
+                        "span",
+                        null,
+                        selectedLesson.status === "done"
+                          ? "已完成"
+                          : selectedLesson.status === "in_progress"
+                            ? "进行中"
+                            : "待学",
+                      ),
+                      h(
+                        "span",
+                        null,
+                        `学习点 ${learnedIndices.size}/${(selectedLesson.points || []).length}`,
+                      ),
+                    ),
+                  ),
+                ),
+                selectedLesson.outline
+                  ? h(
+                      "p",
+                      { className: "dph-actionText", style: { marginBottom: 12 } },
+                      selectedLesson.outline,
+                    )
+                  : null,
+                h(
+                  "div",
+                  { className: "dph-sectionTitle" },
+                  h("span", null, "学习点"),
+                  h("span", null, `${learnedIndices.size} 已学`),
+                ),
+                h(
+                  "div",
+                  { className: "dph-lessons" },
+                  ...(selectedLesson.points || []).map((point, index) =>
+                    h(
+                      "div",
+                      { key: index, className: "dph-lesson" },
+                      h(
+                        "div",
+                        {
+                          style: {
+                            display: "flex",
+                            justifyContent: "space-between",
+                            gap: "10px",
+                            alignItems: "flex-start",
+                          },
+                        },
+                        h("h3", null, `${String(index + 1).padStart(2, "0")} · ${point}`),
+                        h(
+                          "button",
+                          {
+                            type: "button",
+                            className: `dph-badge dph-pointToggle${
+                              learnedIndices.has(index + 1) ? " is-done" : ""
+                            }`,
+                            disabled: pendingPoint !== null,
+                            title: learnedIndices.has(index + 1)
+                              ? "点击标回待学"
+                              : "点击标记已学",
+                            onClick: () => togglePoint(index + 1),
+                          },
+                          pendingPoint === index + 1
+                            ? "保存中…"
+                            : learnedIndices.has(index + 1)
+                              ? "已学"
+                              : "待学",
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                selectedLesson.sources?.length
+                  ? h(
+                      "div",
+                      { className: "dph-detailsBox" },
+                      h("h4", null, "材料来源"),
+                      ...selectedLesson.sources.map((source, index) =>
+                        h("p", { key: index }, source),
+                      ),
+                    )
+                  : null,
+                h(
+                  "div",
+                  { className: "dph-sectionTitle", style: { marginTop: 16 } },
+                  h("span", null, "本节练习"),
+                  h("span", null, `${lessonQuestions.length} 题`),
+                ),
+                lessonQuestions.length
+                  ? h(
+                      "div",
+                      { className: "dph-lessonQuestions" },
+                      ...lessonQuestions.map((question) =>
+                        h(
+                          "button",
+                          {
+                            key: question.id,
+                            type: "button",
+                            className: "dph-miniQuestion",
+                            onClick: () => setSelectedQuestion(question),
+                          },
+                          `${question.id} · ${question.title}`,
+                        ),
+                      ),
+                    )
+                  : h("div", { className: "dph-detailHint" }, "这一节还没有练习题"),
+                selectedQuestion
+                  ? h(
+                      "div",
+                      { style: { marginTop: 16 } },
+                      h(
+                        "div",
+                        { className: "dph-detailHead" },
+                        h(
+                          "div",
+                          null,
+                          h("h2", null, `${selectedQuestion.id} ${selectedQuestion.title}`),
+                          h(
+                            "div",
+                            { className: "dph-detailMeta" },
+                            h("span", null, selectedQuestion.lessonTitle || selectedLesson.title),
+                            selectedQuestion.pointIndex
+                              ? h("span", null, `对应学习点 ${selectedQuestion.pointIndex}`)
+                              : null,
+                          ),
+                        ),
+                      ),
+                      h(RichText, { text: selectedQuestion.prompt }),
+                      selectedQuestion.hints?.length
+                        ? h(
+                            "details",
+                            { className: "dph-detailsBox" },
+                            h("summary", null, "提示（先自己试，再看）"),
+                            h(
+                              "ul",
+                              { className: "dph-rubric" },
+                              ...selectedQuestion.hints.map((item, idx) =>
+                                h("li", { key: idx }, item),
+                              ),
+                            ),
+                          )
+                        : null,
+                      selectedQuestion.rubric?.length
+                        ? h(
+                            "div",
+                            { className: "dph-detailsBox" },
+                            h("h4", null, "评分要点"),
+                            h(
+                              "ul",
+                              { className: "dph-rubric" },
+                              ...selectedQuestion.rubric.map((item, idx) =>
+                                h("li", { key: idx }, item),
+                              ),
+                            ),
+                          )
+                        : null,
+                      selectedQuestion.answer
+                        ? h(
+                            "details",
+                            { className: "dph-detailsBox" },
+                            h("summary", null, "显示参考答案"),
+                            h(RichText, {
+                              text: selectedQuestion.answer,
+                              variant: "compact",
+                              className: "dph-markdown",
+                            }),
+                          )
+                        : null,
+                    )
+                  : null,
+              )
+            : h("div", { className: "dph-detailHint" }, "选择左侧阶段或小节查看内容"),
+        ),
+      );
+    }
+
     function PracticeHub({ onBack, onOpenLearning }) {
       const [tab, setTab] = useState("algo");
       const [refreshTick, setRefreshTick] = useState(0);
       const tabs = [
         { id: "algo", label: "洛谷路线", count: "8 阶段" },
         { id: "cuda", label: "CUDA 算子", count: "519" },
+        { id: "proof", label: "数学证明", count: "14 节" },
         { id: "system", label: "系统设计", count: "7 方向" },
         { id: "progress", label: "进度" },
       ];
@@ -3509,11 +4006,11 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             { className: "dph-title" },
             h("div", { className: "dph-kicker" }, "PRACTICE HUB"),
             h("h1", null, "题库"),
-            h(
-              "p",
-              { className: "dph-sub" },
-              "洛谷算法路线、CUDA 算子、系统设计学习路线与进度看板；学习工作台已合并到本面板。",
-            ),
+              h(
+                "p",
+                { className: "dph-sub" },
+                "洛谷算法路线、CUDA 算子、数学证明、系统设计学习路线与进度看板；学习工作台已合并到本面板。",
+              ),
           ),
           h(
             "div",
@@ -3569,13 +4066,15 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             ? h(AlgoView, { refreshTick })
             : tab === "cuda"
               ? h(CudaView, { refreshTick })
-              : tab === "system"
-                ? h(SystemDesignView, { refreshTick, onOpenLearning })
-                : h(ProgressView, {
-                    refreshTick,
-                    onOpenLearning,
-                    onOpenTab: setTab,
-                  }),
+              : tab === "proof"
+                ? h(ProofView, { refreshTick })
+                : tab === "system"
+                  ? h(SystemDesignView, { refreshTick, onOpenLearning })
+                  : h(ProgressView, {
+                      refreshTick,
+                      onOpenLearning,
+                      onOpenTab: setTab,
+                    }),
         ),
       );
     }

@@ -20,6 +20,8 @@ const ROUTE_PREFIX = "/dsh-practice-hub/api";
 const ALGO_ROOT = "/root/algorithm-practice-lab";
 const ALGO_DB_PATH = "/root/algorithm-practice-lab/data/catalog.db";
 const AI_INFRA_DIR = "/root/study/learning/ai-infra";
+const MATH_PROOF_DIR = "/root/study/learning/math-proof";
+let mathProofQueue = Promise.resolve();
 const CUDA_HOST = "pro5000";
 const CUDA_ROOT = "/root/cuda-operator-lab";
 const PLUGIN_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -1202,6 +1204,268 @@ async function aiInfraOverview() {
   };
 }
 
+async function mathProofOverview() {
+  const [bankRaw, planRaw] = await Promise.all([
+    readFile(path.join(MATH_PROOF_DIR, "question-bank.json"), "utf8"),
+    readFile(path.join(MATH_PROOF_DIR, "plan.json"), "utf8"),
+  ]);
+  const bank = JSON.parse(bankRaw);
+  const plan = JSON.parse(planRaw);
+  const items = Array.isArray(bank.items) ? bank.items : [];
+  const byLesson = new Map();
+  for (const item of items) {
+    const lessonId = String(item.lessonId || "");
+    if (!byLesson.has(lessonId)) byLesson.set(lessonId, []);
+    byLesson.get(lessonId).push({
+      id: String(item.id || ""),
+      title: String(item.title || ""),
+      pointIndex: Number(item.pointIndex || 0),
+      prompt: String(item.question || ""),
+      rubric: Array.isArray(item.rubric) ? item.rubric : [],
+      answer: String(item.answer || ""),
+      hints: Array.isArray(item.hints) ? item.hints : [],
+    });
+  }
+  let pointsTotal = 0;
+  let pointsLearned = 0;
+  let lessonsDone = 0;
+  let lessonsTotal = 0;
+  const stages = (plan.stages || []).map((stage) => {
+    const lessons = (stage.lessons || []).map((lesson) => {
+      const points = Array.isArray(lesson.points) ? lesson.points : [];
+      const learned = normalizeLearnedPoints(lesson.progress?.learnedPoints).filter(
+        (value) => value >= 1 && value <= points.length,
+      );
+      pointsTotal += points.length;
+      pointsLearned += learned.length;
+      lessonsTotal += 1;
+      if (lesson.status === "done") lessonsDone += 1;
+      const lessonId = String(lesson.id || "");
+      return {
+        id: lessonId,
+        title: String(lesson.title || lessonId),
+        outline: String(lesson.outline || ""),
+        points,
+        sources: Array.isArray(lesson.sources) ? lesson.sources : [],
+        status: String(lesson.status || "todo"),
+        learnedPoints: learned,
+        stageId: String(stage.id || ""),
+        stageTitle: String(stage.title || ""),
+        questions: byLesson.get(lessonId) || [],
+      };
+    });
+    return {
+      id: String(stage.id || ""),
+      title: String(stage.title || ""),
+      lessons,
+    };
+  });
+  const currentLesson = stages
+    .flatMap((stage) => stage.lessons)
+    .find((lesson) => lesson.status !== "done");
+  return {
+    subject: String(plan.subject || "math-proof"),
+    title: String(plan.title || "数学证明思维"),
+    goal: String(plan.goal?.summary || ""),
+    revision: plan.revision,
+    total: items.length,
+    stages,
+    progress: {
+      lessonsTotal,
+      lessonsDone,
+      pointsTotal,
+      pointsLearned,
+      percent: pointsTotal > 0 ? Math.round((pointsLearned / pointsTotal) * 100) : 0,
+    },
+    currentLessonId: currentLesson ? currentLesson.id : null,
+  };
+}
+
+function normalizeLearnedPoints(values) {
+  return [
+    ...new Set(
+      (Array.isArray(values) ? values : [])
+        .map((value) => Number(value))
+        .filter((value) => Number.isInteger(value) && value > 0),
+    ),
+  ].sort((left, right) => left - right);
+}
+
+async function writeTextAtomic(filePath, content) {
+  const temporary = `${filePath}.tmp-${process.pid}-${Date.now()}`;
+  await writeFile(temporary, content, "utf8");
+  await rename(temporary, filePath);
+}
+
+async function appendMathProofLog(entry) {
+  try {
+    await mkdir(MATH_PROOF_DIR, { recursive: true });
+    const logFile = path.join(MATH_PROOF_DIR, "log.jsonl");
+    let existing = "";
+    try {
+      existing = await readFile(logFile, "utf8");
+    } catch {
+      existing = "";
+    }
+    const separator = existing === "" || existing.endsWith("\n") ? "" : "\n";
+    await writeFile(logFile, `${existing}${separator}${JSON.stringify(entry)}\n`, "utf8");
+  } catch {
+    /* learning log is best-effort */
+  }
+}
+
+async function mathProofToggle(input) {
+  const lessonId = String(input?.lessonId || "").trim();
+  const pointIndex = Number(input?.pointIndex);
+  if (lessonId === "") throw new Error("缺少 lessonId");
+  if (!Number.isInteger(pointIndex) || pointIndex < 1) {
+    throw new Error("学习点序号无效");
+  }
+  const task = mathProofQueue.then(async () => {
+    const planFile = path.join(MATH_PROOF_DIR, "plan.json");
+    const plan = JSON.parse(await readFile(planFile, "utf8"));
+    let lesson = null;
+    for (const stage of plan.stages || []) {
+      for (const item of stage.lessons || []) {
+        if (String(item.id || "") === lessonId) {
+          lesson = item;
+          break;
+        }
+      }
+      if (lesson) break;
+    }
+    if (!lesson) throw new Error(`未找到小节：${lessonId}`);
+    const total = Array.isArray(lesson.points) ? lesson.points.length : 0;
+    if (pointIndex > total) throw new Error(`学习点序号超出范围：${pointIndex}`);
+    const valid = normalizeLearnedPoints(lesson.progress?.learnedPoints).filter(
+      (value) => value >= 1 && value <= total,
+    );
+    const has = valid.includes(pointIndex);
+    const learned = typeof input?.learned === "boolean" ? input.learned : !has;
+    const nextPoints = learned
+      ? normalizeLearnedPoints([...valid, pointIndex])
+      : valid.filter((value) => value !== pointIndex);
+    const status =
+      total > 0 && nextPoints.length >= total
+        ? "done"
+        : nextPoints.length > 0
+          ? "in_progress"
+          : "todo";
+    const now = new Date().toISOString();
+    lesson.progress = {
+      ...(lesson.progress || {}),
+      learnedPoints: nextPoints,
+      updatedAt: now,
+    };
+    lesson.status = status;
+    plan.updatedAt = now;
+    await writeTextAtomic(planFile, `${JSON.stringify(plan, null, 2)}\n`);
+    await appendMathProofLog({
+      ts: now,
+      subject: String(plan.subject || "math-proof"),
+      event: learned ? "point_learned" : "point_unlearned",
+      lessonId,
+      pointIndex,
+      covered: `${lesson.title || lessonId} · 学习点 ${pointIndex}`,
+    });
+    return {
+      lessonId,
+      pointIndex,
+      learned,
+      status,
+      learnedPoints: nextPoints,
+      total,
+    };
+  });
+  mathProofQueue = task.catch(() => {});
+  return task;
+}
+
+async function mathProofProgress() {
+  let plan = {};
+  try {
+    plan = JSON.parse(await readFile(path.join(MATH_PROOF_DIR, "plan.json"), "utf8"));
+  } catch {
+    plan = {};
+  }
+  const stages = [];
+  let pointsTotal = 0;
+  let pointsLearned = 0;
+  let lessonsTotal = 0;
+  let lessonsDone = 0;
+  for (const stage of plan.stages || []) {
+    const stageLessons = [];
+    for (const lesson of stage.lessons || []) {
+      const total = Array.isArray(lesson.points) ? lesson.points.length : 0;
+      const finished = lesson.status === "done";
+      const learned = finished
+        ? total
+        : normalizeLearnedPoints(lesson.progress?.learnedPoints).filter(
+            (value) => value >= 1 && value <= total,
+          ).length;
+      pointsTotal += total;
+      pointsLearned += learned;
+      lessonsTotal += 1;
+      if (finished) lessonsDone += 1;
+      stageLessons.push({
+        id: String(lesson.id || ""),
+        title: String(lesson.title || lesson.id || ""),
+        status: String(lesson.status || "todo"),
+        pointsTotal: total,
+        pointsLearned: learned,
+      });
+    }
+    stages.push({
+      id: String(stage.id || ""),
+      title: String(stage.title || stage.id || ""),
+      lessons: stageLessons,
+    });
+  }
+  const daily = {};
+  const recent = [];
+  try {
+    const raw = await readFile(path.join(MATH_PROOF_DIR, "log.jsonl"), "utf8");
+    for (const line of raw.split(/\r?\n/)) {
+      const text = line.trim();
+      if (!text) continue;
+      let entry;
+      try {
+        entry = JSON.parse(text);
+      } catch {
+        continue;
+      }
+      const day = entry?.ts ? beijingDayAt(entry.ts) : "";
+      if (day && /^point_(learned|unlearned)$/.test(String(entry?.event || ""))) {
+        daily[day] = (daily[day] || 0) + 1;
+      }
+      if (/^point_(learned|unlearned)$/.test(String(entry?.event || ""))) {
+        recent.push({
+          day,
+          event: String(entry?.event || ""),
+          lessonId: String(entry?.lessonId || ""),
+          covered: String(entry?.covered || ""),
+        });
+      }
+    }
+  } catch {
+    /* no math proof log yet */
+  }
+  recent.reverse();
+  return {
+    subject: String(plan.subject || "math-proof"),
+    title: String(plan.title || "数学证明"),
+    lessonsTotal,
+    lessonsDone,
+    pointsTotal,
+    pointsLearned,
+    percent:
+      pointsTotal > 0 ? Math.round((pointsLearned / pointsTotal) * 100) : 0,
+    stages,
+    daily,
+    recent: recent.slice(0, 10),
+  };
+}
+
 async function loadSystemDesignRoadmap() {
   return JSON.parse(await readFile(SYSTEM_DESIGN_PATH, "utf8"));
 }
@@ -1510,6 +1774,7 @@ async function progressOverview(params) {
     cuda = null;
   }
   const learning = await learningProgress();
+  const proof = await mathProofProgress();
 
   let cudaGroups = [];
   if (cuda) {
@@ -1539,7 +1804,7 @@ async function progressOverview(params) {
     learningCategories = [];
   }
 
-  const daily = dayKeys.map((day) => ({ day, algo: 0, learning: 0 }));
+  const daily = dayKeys.map((day) => ({ day, algo: 0, learning: 0, proof: 0 }));
   const byDay = new Map(daily.map((entry) => [entry.day, entry]));
   for (const row of algo.dayRows) {
     const slot = byDay.get(row.day);
@@ -1549,9 +1814,14 @@ async function progressOverview(params) {
     const slot = byDay.get(day);
     if (slot) slot.learning += count;
   }
+  for (const [day, count] of Object.entries(proof.daily)) {
+    const slot = byDay.get(day);
+    if (slot) slot.proof += count;
+  }
 
   const activeDays = new Set(algo.allDays);
   for (const day of Object.keys(learning.daily)) activeDays.add(day);
+  for (const day of Object.keys(proof.daily)) activeDays.add(day);
   let streakDays = 0;
   let cursor = Date.now();
   if (!activeDays.has(beijingDayAt(cursor))) cursor -= 86_400_000;
@@ -1593,13 +1863,25 @@ async function progressOverview(params) {
         stages: learning.stages,
         categories: learningCategories,
       },
+      mathProof: {
+        title: proof.title,
+        lessonsTotal: proof.lessonsTotal,
+        lessonsDone: proof.lessonsDone,
+        pointsTotal: proof.pointsTotal,
+        pointsLearned: proof.pointsLearned,
+        percent: proof.percent,
+        stages: proof.stages,
+      },
       activeDays: activeDays.size,
-      activeInRange: daily.filter((entry) => entry.algo + entry.learning > 0).length,
+      activeInRange: daily.filter(
+        (entry) => entry.algo + entry.learning + entry.proof > 0,
+      ).length,
       streakDays,
     },
     recent: {
       algo: algo.recent,
       learning: learning.recent,
+      proof: proof.recent,
     },
   };
 }
@@ -1676,6 +1958,23 @@ async function coachAdvice(input) {
   const systemTracks = (learning.categories || [])
     .map((category) => `${category.name}${category.active ? "（进行中）" : "（待开）"}`)
     .join("、");
+  const mathProof = summary.mathProof || null;
+  const proofLessons = (mathProof?.stages || []).flatMap(
+    (stage) =>
+      (stage.lessons || []).map((lesson) => ({
+        ...lesson,
+        stageTitle: stage.title || "",
+      })),
+  );
+  const currentProofLesson =
+    proofLessons.find((lesson) => lesson.status !== "done") || null;
+  const proofLine = mathProof
+    ? `数学证明：学习点 ${mathProof.pointsLearned}/${mathProof.pointsTotal}（${mathProof.percent}%），小节 ${mathProof.lessonsDone}/${mathProof.lessonsTotal}；当前：${
+        currentProofLesson
+          ? `${currentProofLesson.title} ${currentProofLesson.pointsLearned}/${currentProofLesson.pointsTotal}`
+          : "已完成"
+      }`
+    : "数学证明：暂无";
   const lines = [
     `日期：${day}`,
     `算法：已做 ${summary.algo.done}/${summary.algo.total}；今日三题：${todayLine}`,
@@ -1685,11 +1984,12 @@ async function coachAdvice(input) {
     `系统设计路线：${systemTracks || "暂无"}`,
     `系统设计 · AI Infra 推理系统：学习点 ${learning.pointsLearned}/${learning.pointsTotal}（${learning.percent}%），课程 ${learning.lessonsDone}/${learning.lessonsTotal}`,
     `推理系统章节：${lessonLine || "暂无"}`,
+    proofLine,
     `近 7 天活跃 ${summary.activeInRange} 天，连续打卡 ${summary.streakDays} 天`,
   ];
 
   const prompt = [
-    "你是我的学习教练，帮助我规划算法刷题、CUDA 算子练习和系统设计（含 AI Infra 推理系统）学习。",
+    "你是我的学习教练，帮助我规划算法刷题、CUDA 算子练习、数学证明和系统设计（含 AI Infra 推理系统）学习。",
     "请根据下面今天的进度，用中文 Markdown 给出简洁、具体、可执行的学习建议：",
     "1. 今天最该优先做的 2–3 件事（算法优先沿着既定路线推进，具体到题单、题目、章节或算子主题）；",
     "2. 建议的时间分配（总计 30–60 分钟）；",
@@ -1851,6 +2151,8 @@ function createRouteHandlers(connection) {
     cudaTest: withPost(cudaTest),
     cudaToggle: withPost(cudaToggle),
     aiInfra: withRequest(async () => aiInfraOverview()),
+    mathProof: withRequest(async () => mathProofOverview()),
+    mathProofToggle: withPost(mathProofToggle),
     systemDesign: withRequest(async () => systemDesignOverview()),
     progress: withRequest(async (params) => progressOverview(params)),
     coach: withPost(coachAdvice),
@@ -1907,6 +2209,8 @@ export function apply(ctx) {
       ["/cuda/test", handlers.cudaTest],
       ["/cuda/toggle", handlers.cudaToggle],
       ["/ai-infra", handlers.aiInfra],
+      ["/math-proof", handlers.mathProof],
+      ["/math-proof/toggle", handlers.mathProofToggle],
       ["/system-design", handlers.systemDesign],
       ["/progress", handlers.progress],
       ["/coach", handlers.coach],
@@ -1954,6 +2258,9 @@ export const __internal = {
   cudaTest,
   cudaToggle,
   aiInfraOverview,
+  mathProofOverview,
+  mathProofToggle,
+  mathProofProgress,
   systemDesignOverview,
   progressOverview,
   coachAdvice,
