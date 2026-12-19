@@ -93,10 +93,6 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-grid.has-editor > .dph-listPane{display:none}
 .dph-grid.has-editor.drawer-open > .dph-listPane{box-sizing:border-box;display:flex;position:absolute;left:0;top:0;bottom:0;width:min(420px,92%);z-index:32;overflow:auto;border-radius:12px;box-shadow:0 12px 32px #00000030;animation:dphDrawerIn .16s ease-out}
 .dph-drawerBackdrop{position:absolute;inset:0;z-index:30;border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-bg-base,#fff) 55%,#000000 10%);backdrop-filter:blur(1px)}
-.dph-drawerHead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-14px -14px 0;padding:10px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
-.dph-drawerHeadTitle{font-size:12.5px;font-weight:700;color:var(--dsw-alias-label-primary)}
-.dph-drawerClose{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-radius:8px;padding:4px 10px;font:inherit;font-size:11.5px;line-height:18px;cursor:pointer}
-.dph-drawerClose:hover{background:var(--dsw-alias-interactive-bg-hover);border-color:var(--dsw-alias-label-secondary)}
 @keyframes dphDrawerIn{from{transform:translateX(-10px);opacity:.65}to{transform:translateX(0);opacity:1}}
 .dph-pane{min-height:0;overflow:auto;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dph-shadow)}
 .dph-listPane{padding:14px;display:flex;flex-direction:column;gap:12px}
@@ -2511,6 +2507,18 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       const [actionError, setActionError] = useState("");
       const [actionResult, setActionResult] = useState(null);
 
+      useEffect(() => {
+        if (!planDrawerOpen) return undefined;
+        const handleKey = (event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            setPlanDrawerOpen(false);
+          }
+        };
+        window.addEventListener("keydown", handleKey);
+        return () => window.removeEventListener("keydown", handleKey);
+      }, [planDrawerOpen]);
+
       const loadOverview = () => {
         setOverviewError("");
         apiGet("/algo/overview")
@@ -2724,22 +2732,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         h(
           "div",
           { className: "dph-pane dph-listPane" },
-          editorOpen && planDrawerOpen
-            ? h(
-                "div",
-                { className: "dph-drawerHead" },
-                h("span", { className: "dph-drawerHeadTitle" }, "计划与题目"),
-                h(
-                  "button",
-                  {
-                    type: "button",
-                    className: "dph-drawerClose",
-                    onClick: () => setPlanDrawerOpen(false),
-                  },
-                  "关闭",
-                ),
-              )
-            : null,
           overviewError ? h("div", { className: "dph-error" }, overviewError) : null,
           h(
             "div",
@@ -3394,6 +3386,18 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       const [coachPlanLoading, setCoachPlanLoading] = useState(false);
       const [coachPlanError, setCoachPlanError] = useState("");
 
+      useEffect(() => {
+        if (!planDrawerOpen) return undefined;
+        const handleKey = (event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            setPlanDrawerOpen(false);
+          }
+        };
+        window.addEventListener("keydown", handleKey);
+        return () => window.removeEventListener("keydown", handleKey);
+      }, [planDrawerOpen]);
+
       const loadOverview = () => {
         setOverviewError("");
         setOverviewLoading(true);
@@ -3494,22 +3498,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         h(
           "div",
           { className: "dph-pane dph-listPane" },
-          editorOpen && planDrawerOpen
-            ? h(
-                "div",
-                { className: "dph-drawerHead" },
-                h("span", { className: "dph-drawerHeadTitle" }, "计划与题目"),
-                h(
-                  "button",
-                  {
-                    type: "button",
-                    className: "dph-drawerClose",
-                    onClick: () => setPlanDrawerOpen(false),
-                  },
-                  "关闭",
-                ),
-              )
-            : null,
           overviewError ? h("div", { className: "dph-error" }, overviewError) : null,
           h(
             "div",
