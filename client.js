@@ -84,8 +84,17 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-tab.is-active{color:var(--dsw-alias-label-primary);font-weight:600;border-bottom-color:currentColor}
 .dph-tabCount{font-size:10.5px;font-weight:500;color:var(--dsw-alias-label-tertiary);background:var(--dsw-alias-interactive-bg-hover);border-radius:999px;padding:1px 7px}
 .dph-body{flex:1;min-height:0;overflow:hidden;padding:16px 24px 22px}
-.dph-grid{display:grid;grid-template-columns:minmax(320px,480px) minmax(0,1fr);gap:12px;height:100%;min-height:0}
-.dph-grid.has-editor{grid-template-columns:minmax(150px,200px) minmax(0,1fr) minmax(320px,1fr)}
+.dph-grid{position:relative;display:grid;grid-template-columns:minmax(320px,480px) minmax(0,1fr);gap:12px;height:100%;min-height:0}
+.dph-grid.has-editor{grid-template-columns:40px minmax(0,1fr) minmax(360px,1fr)}
+.dph-rail{display:flex;align-items:flex-start;justify-content:center;padding:14px 0;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dph-shadow);min-height:0}
+.dph-railBtn{writing-mode:vertical-rl;letter-spacing:.18em;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:8px 4px;border-radius:8px}
+.dph-railBtn:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dph-grid.has-editor > .dph-listPane{display:none}
+.dph-grid.has-editor.drawer-open > .dph-listPane{box-sizing:border-box;display:flex;position:absolute;left:0;top:0;bottom:0;width:min(420px,92%);z-index:32;overflow:auto;border-radius:12px;box-shadow:0 12px 32px #00000030;animation:dphDrawerIn .16s ease-out}
+.dph-drawerBackdrop{position:absolute;inset:0;z-index:30;border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-bg-base,#fff) 55%,#000000 10%);backdrop-filter:blur(1px)}
+.dph-drawerClose{position:absolute;left:calc(min(420px,92%) - 54px);top:16px;z-index:33;appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border-radius:8px;padding:4px 9px;font:inherit;font-size:11.5px;cursor:pointer}
+.dph-drawerClose:hover{background:var(--dsw-alias-interactive-bg-hover)}
+@keyframes dphDrawerIn{from{transform:translateX(-10px);opacity:.65}to{transform:translateX(0);opacity:1}}
 .dph-pane{min-height:0;overflow:auto;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dph-shadow)}
 .dph-listPane{padding:14px;display:flex;flex-direction:column;gap:12px}
 .dph-detailPane{padding:18px 20px}
@@ -204,7 +213,7 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-studyStats{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--dsw-alias-label-secondary)}
 .dph-studyStat{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:999px;padding:2px 8px}
 .dph-studyRow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px}
-.dph-studyTextarea{width:100%;min-height:60px;margin-top:6px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;padding:8px 9px;font:inherit;font-size:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);resize:vertical}
+.dph-studyTextarea{box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;min-height:56px;max-height:220px;margin-top:6px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;padding:8px 9px;font:inherit;font-size:12px;line-height:1.55;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);resize:vertical}
 .dph-studyNote{padding:6px 0;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:12px;white-space:pre-wrap;word-break:break-word}
 .dph-studyNote:last-child{border-bottom:0}
 .dph-study .dph-select{padding:4px 7px;font-size:11.5px;max-width:170px}
@@ -304,8 +313,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 }
 @media (max-width:1200px){
   .dph-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .dph-grid.has-editor{grid-template-columns:minmax(0,1fr) minmax(340px,.9fr)}
-  .dph-grid.has-editor .dph-listPane{display:none}
+  .dph-grid.has-editor{grid-template-columns:40px minmax(0,1fr) minmax(340px,.9fr)}
 }
 `;
 
@@ -1232,6 +1240,26 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       );
     }
 
+    function AutoGrowTextarea({ value, onChange, placeholder, maxHeight = 220 }) {
+      const ref = React.useRef(null);
+      React.useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        el.style.height = "auto";
+        const nextHeight = Math.min(el.scrollHeight + 2, maxHeight);
+        el.style.height = `${nextHeight}px`;
+        el.style.overflowY = el.scrollHeight + 2 > maxHeight ? "auto" : "hidden";
+      }, [value, maxHeight]);
+      return h("textarea", {
+        ref,
+        className: "dph-studyTextarea",
+        rows: 2,
+        value,
+        placeholder,
+        onChange,
+      });
+    }
+
     function StudyCoachPanel({ subject, itemId, studyKey, title, context, refreshTick, onChanged }) {
       const key = studyKey || `${subject}:${itemId}`;
       const [record, setRecord] = useState(null);
@@ -1504,8 +1532,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             ),
           ),
         ),
-        h("textarea", {
-          className: "dph-studyTextarea",
+        h(AutoGrowTextarea, {
           value: question,
           placeholder: "描述你的思路或卡点…（例如：我知道要二分，但不知道怎么处理精度）",
           onChange: (event) => setQuestion(event.target.value),
@@ -1567,8 +1594,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             `我的笔记（${notes.length}）`,
           ),
         ),
-        h("textarea", {
-          className: "dph-studyTextarea",
+        h(AutoGrowTextarea, {
           value: noteText,
           placeholder: "写下关键思路、坑点或模板…",
           onChange: (event) => setNoteText(event.target.value),
@@ -2477,6 +2503,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       const [detailError, setDetailError] = useState("");
       const [detailLoading, setDetailLoading] = useState(false);
       const [editorOpen, setEditorOpen] = useState(false);
+      const [planDrawerOpen, setPlanDrawerOpen] = useState(false);
       const [actionBusy, setActionBusy] = useState("");
       const [actionError, setActionError] = useState("");
       const [actionResult, setActionResult] = useState(null);
@@ -2582,6 +2609,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 
       const openProblem = (item) => {
         setEditorOpen(true);
+        setPlanDrawerOpen(false);
         setDetailError("");
         setDetailLoading(true);
         setActionError("");
@@ -2685,7 +2713,11 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 
       return h(
         "div",
-        { className: `dph-grid${editorOpen && selected ? " has-editor" : ""}` },
+        {
+          className: `dph-grid${editorOpen && selected ? " has-editor" : ""}${
+            editorOpen && selected && planDrawerOpen ? " drawer-open" : ""
+          }`,
+        },
         h(
           "div",
           { className: "dph-pane dph-listPane" },
@@ -3052,6 +3084,39 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           ),
           ),
         ),
+        editorOpen && selected
+          ? h(
+              "div",
+              { className: "dph-rail" },
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "dph-railBtn",
+                  title: "展开计划与题目",
+                  onClick: () => setPlanDrawerOpen(true),
+                },
+                "计划",
+              ),
+            )
+          : null,
+        planDrawerOpen && editorOpen && selected
+          ? h("div", {
+              className: "dph-drawerBackdrop",
+              onClick: () => setPlanDrawerOpen(false),
+            })
+          : null,
+        planDrawerOpen && editorOpen && selected
+          ? h(
+              "button",
+              {
+                type: "button",
+                className: "dph-drawerClose",
+                onClick: () => setPlanDrawerOpen(false),
+              },
+              "关闭",
+            )
+          : null,
         h(
           "div",
           { className: "dph-pane dph-detailPane" },
@@ -3288,7 +3353,10 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           ? h(ProblemEditor, {
               problem: selected,
               kind: "algo",
-              onClose: () => setEditorOpen(false),
+              onClose: () => {
+                setEditorOpen(false);
+                setPlanDrawerOpen(false);
+              },
               onProgress: () => loadOverview(),
             })
           : null,
@@ -3311,6 +3379,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       const [detailError, setDetailError] = useState("");
       const [detailLoading, setDetailLoading] = useState(false);
       const [editorOpen, setEditorOpen] = useState(false);
+      const [planDrawerOpen, setPlanDrawerOpen] = useState(false);
       const [plan, setPlan] = useState(null);
       const [planError, setPlanError] = useState("");
       const [coachPlan, setCoachPlan] = useState(null);
@@ -3387,6 +3456,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 
       const openProblem = (item) => {
         setEditorOpen(true);
+        setPlanDrawerOpen(false);
         setDetailError("");
         setDetailLoading(true);
         setSelected({ ...item, text: null });
@@ -3408,7 +3478,11 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 
       return h(
         "div",
-        { className: `dph-grid${editorOpen && selected ? " has-editor" : ""}` },
+        {
+          className: `dph-grid${editorOpen && selected ? " has-editor" : ""}${
+            editorOpen && selected && planDrawerOpen ? " drawer-open" : ""
+          }`,
+        },
         h(
           "div",
           { className: "dph-pane dph-listPane" },
@@ -3599,6 +3673,39 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             ),
           ),
         ),
+        editorOpen && selected
+          ? h(
+              "div",
+              { className: "dph-rail" },
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "dph-railBtn",
+                  title: "展开计划与题目",
+                  onClick: () => setPlanDrawerOpen(true),
+                },
+                "计划",
+              ),
+            )
+          : null,
+        planDrawerOpen && editorOpen && selected
+          ? h("div", {
+              className: "dph-drawerBackdrop",
+              onClick: () => setPlanDrawerOpen(false),
+            })
+          : null,
+        planDrawerOpen && editorOpen && selected
+          ? h(
+              "button",
+              {
+                type: "button",
+                className: "dph-drawerClose",
+                onClick: () => setPlanDrawerOpen(false),
+              },
+              "关闭",
+            )
+          : null,
         h(
           "div",
           { className: "dph-pane dph-detailPane" },
@@ -3684,7 +3791,10 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           ? h(ProblemEditor, {
               problem: selected,
               kind: "cuda",
-              onClose: () => setEditorOpen(false),
+              onClose: () => {
+                setEditorOpen(false);
+                setPlanDrawerOpen(false);
+              },
               onProgress: () => {
                 loadOverview();
               },
