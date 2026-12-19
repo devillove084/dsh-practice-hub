@@ -536,73 +536,6 @@ async function fetchWithRetry(url, init, attempts = 4) {
   throw lastError || new Error("completion request failed");
 }
 
-function cleanCompletionText(raw) {
-  let text = String(raw ?? "");
-  const trimmedStart = text.trimStart();
-  if (trimmedStart.startsWith("```")) {
-    let body = trimmedStart.slice(3);
-    const firstNewline = body.indexOf("\n");
-    if (firstNewline >= 0) body = body.slice(firstNewline + 1);
-    const closing = body.lastIndexOf("```");
-    if (closing >= 0) body = body.slice(0, closing);
-    text = body;
-  }
-  text = text.replace(/<CURSOR>/g, "");
-  if (text.trim() === "") return "";
-  return text.slice(0, 500);
-}
-
-async function algoComplete(input) {
-  const prefix = typeof input?.prefix === "string" ? input.prefix : "";
-  const suffix = typeof input?.suffix === "string" ? input.suffix : "";
-  if (prefix.trim() === "") return { text: "" };
-  const apiKey = String(
-    process.env.DPH_COMPLETION_API_KEY || process.env.OPENAI_API_KEY || "",
-  ).trim();
-  if (apiKey === "") return { text: "" };
-  const base = COMPLETION_BASE_URL.replace(/\/+$/, "");
-  const prompt = [
-    "请在下面 C++ 代码的 <CURSOR> 位置补全代码。",
-    "只输出需要插入在光标处的代码片段，不要解释，不要使用 Markdown 代码块。",
-    "",
-    "```cpp",
-    `${prefix.slice(-4000)}<CURSOR>${suffix.slice(0, 1200)}`,
-    "```",
-  ].join("\n");
-  const response = await fetchWithRetry(`${base}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: COMPLETION_MODEL,
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a precise C++ code completion assistant. Output only the code to insert at the cursor. No markdown fences, no explanation.",
-        },
-        { role: "user", content: prompt },
-      ],
-      max_tokens: 160,
-      temperature: 0.2,
-      stream: false,
-      enable_thinking: false,
-    }),
-  });
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw new Error(
-      `补全请求失败（HTTP ${response.status}）${detail ? `：${detail.slice(0, 160)}` : ""}`,
-    );
-  }
-  const payload = await response.json();
-  const raw =
-    payload?.choices?.[0]?.message?.content ?? payload?.choices?.[0]?.text ?? "";
-  return { text: cleanCompletionText(raw) };
-}
-
 async function algoTest(input) {
   const { platform, pid } = algoIdentity(input);
   const args = ["test", platform, pid];
@@ -649,49 +582,8 @@ async function algoSubmit(input) {
 
 function algoOverview() {
   return withAlgoDb((db) => {
-    let day = beijingDay();
-    let daily = db
-      .prepare(
-        `SELECT d.day, d.topic, d.position, d.platform, d.pid,
-                p.title, p.difficulty, p.done, p.url,
-                CASE WHEN p.statement IS NOT NULL AND length(p.statement) > 0 THEN 1 ELSE 0 END AS has_statement
-           FROM daily_questions d
-           LEFT JOIN problems p
-             ON p.platform = d.platform AND p.pid = d.pid
-          WHERE d.day = ?
-          ORDER BY d.position ASC`,
-      )
-      .all(day);
-
-    if (daily.length === 0) {
-      const latest = db
-        .prepare("SELECT day FROM daily_questions ORDER BY day DESC LIMIT 1")
-        .get();
-      if (latest?.day) {
-        day = String(latest.day);
-        daily = db
-          .prepare(
-            `SELECT d.day, d.topic, d.position, d.platform, d.pid,
-                    p.title, p.difficulty, p.done, p.url,
-                    CASE WHEN p.statement IS NOT NULL AND length(p.statement) > 0 THEN 1 ELSE 0 END AS has_statement
-               FROM daily_questions d
-               LEFT JOIN problems p
-                 ON p.platform = d.platform AND p.pid = d.pid
-              WHERE d.day = ?
-              ORDER BY d.position ASC`,
-          )
-          .all(day);
-      }
-    }
-
-    const topicId = daily[0]?.topic ? String(daily[0].topic) : "";
-    let topic = null;
-    if (topicId) {
-      const row = db
-        .prepare("SELECT id, platform, category, title, url FROM groups WHERE id = ?")
-        .get(topicId);
-      if (row) topic = row;
-    }
+    const day = beijingDay();
+    const topic = null;
 
     const stats = db
       .prepare(
@@ -714,17 +606,6 @@ function algoOverview() {
       day,
       topic,
       focus: focus ? { id: focus.id, topic: focus.topic } : null,
-      today: daily.map((row) => ({
-        platform: String(row.platform || ""),
-        pid: String(row.pid || ""),
-        title: String(row.title || ""),
-        difficulty: Number(row.difficulty ?? 0),
-        difficultyLabel: DIFFICULTY[Number(row.difficulty ?? 0)] || "未评级",
-        done: Boolean(row.done),
-        hasStatement: Boolean(row.has_statement),
-        url: String(row.url || ""),
-        position: Number(row.position ?? 0),
-      })),
       stats: stats.map((row) => ({
         platform: String(row.platform),
         total: Number(row.total || 0),
@@ -894,22 +775,7 @@ function buildAlgoRoute(db) {
     stage.groups.map((group) => ({ stage, group })),
   );
   let focusGroupId = "";
-  try {
-    const daily = db
-      .prepare(
-        "SELECT topic FROM daily_questions ORDER BY day DESC, position ASC LIMIT 1",
-      )
-      .get();
-    if (
-      daily?.topic &&
-      flatGroups.some((item) => item.group.id === String(daily.topic))
-    ) {
-      focusGroupId = String(daily.topic);
-    }
-  } catch {
-    focusGroupId = "";
-  }
-  if (!focusGroupId && flatGroups.length) {
+  if (flatGroups.length) {
     const groupPlaceholders = flatGroups.map(() => "?").join(",");
     try {
       const recent = db
@@ -3934,22 +3800,6 @@ async function algoProgress(dayKeys) {
         kind: String(row.kind || ""),
         detail: String(row.detail || ""),
       }));
-    const today = beijingDay();
-    const daily = db
-      .prepare(
-        `SELECT d.pid, p.title, d.position, p.done
-           FROM daily_questions d
-           LEFT JOIN problems p ON p.platform = d.platform AND p.pid = d.pid
-          WHERE d.day = ?
-          ORDER BY d.position ASC`,
-      )
-      .all(today)
-      .map((row) => ({
-        pid: String(row.pid || ""),
-        title: String(row.title || ""),
-        position: Number(row.position || 0),
-        done: Boolean(row.done),
-      }));
     const topicCounts = new Map();
     const unclassifiedName = "未分类";
     let classified = 0;
@@ -3999,8 +3849,6 @@ async function algoProgress(dayKeys) {
       dayRows,
       allDays,
       recent,
-      today,
-      daily,
       topics,
       topicCoverage,
       route,
@@ -4173,8 +4021,6 @@ async function progressOverview(params) {
         topics: algo.topics,
         topicCoverage: algo.topicCoverage,
         route: algo.route,
-        today: algo.daily,
-        todayDay: algo.today,
       },
       cuda: cuda
         ? {
@@ -4256,10 +4102,6 @@ async function coachAdvice(input) {
     .slice(0, 12)
     .map((topic) => `${topic.name} ${topic.done}/${topic.total}`)
     .join("，");
-  const todayLine =
-    (summary.algo.today || [])
-      .map((item) => `${item.pid}${item.done ? "（已完成）" : "（待做）"}`)
-      .join("、") || "无";
   const cudaLine = summary.cuda
     ? `已做 ${summary.cuda.done}/${summary.cuda.total}；分类：${(
         summary.cuda.groups || []
@@ -4309,7 +4151,7 @@ async function coachAdvice(input) {
     : "数学证明：暂无";
   const lines = [
     `日期：${day}`,
-    `算法：已做 ${summary.algo.done}/${summary.algo.total}；今日三题：${todayLine}`,
+    `算法：已做 ${summary.algo.done}/${summary.algo.total}`,
     routeLine,
     `洛谷官方分主题进度：${topicLine || "暂无"}`,
     `CUDA 算子：${cudaLine}`,
@@ -4471,7 +4313,6 @@ function createRouteHandlers(connection) {
     algoSource: withPost(algoSource),
     algoEditor: withRequest(async (params) => algoEditor(params)),
     algoSave: withPost(algoSave, EDITOR_MAX_BYTES + 65_536),
-    algoComplete: withPost(algoComplete),
     algoToggle: withPost(algoToggle),
     algoTest: withPost(algoTest),
     algoSubmit: withPost(algoSubmit),
@@ -4481,7 +4322,6 @@ function createRouteHandlers(connection) {
     cudaProblem: withRequest(async (params) => cudaProblem(params)),
     cudaEditor: withRequest(async (params) => cudaEditor(params)),
     cudaSave: withPost(cudaSave, 512 * 1024 + 65_536),
-    cudaComplete: withPost(algoComplete),
     cudaTest: withPost(cudaTest),
     cudaToggle: withPost(cudaToggle),
     aiInfra: withRequest(async () => aiInfraOverview()),
@@ -4541,7 +4381,6 @@ export function apply(ctx) {
       ["/algo/source", handlers.algoSource],
       ["/algo/editor", handlers.algoEditor],
       ["/algo/save", handlers.algoSave],
-      ["/algo/complete", handlers.algoComplete],
       ["/algo/toggle", handlers.algoToggle],
       ["/algo/test", handlers.algoTest],
       ["/algo/submit", handlers.algoSubmit],
@@ -4551,7 +4390,6 @@ export function apply(ctx) {
       ["/cuda/problem", handlers.cudaProblem],
       ["/cuda/editor", handlers.cudaEditor],
       ["/cuda/save", handlers.cudaSave],
-      ["/cuda/complete", handlers.cudaComplete],
       ["/cuda/test", handlers.cudaTest],
       ["/cuda/toggle", handlers.cudaToggle],
       ["/ai-infra", handlers.aiInfra],
@@ -4605,7 +4443,6 @@ export const __internal = {
   algoProblem,
   algoEditor,
   algoSave,
-  algoComplete,
   algoToggle,
   cudaOverview,
   cudaPlan,

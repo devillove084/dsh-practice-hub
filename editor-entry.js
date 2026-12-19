@@ -9,6 +9,11 @@ import {
 } from "@codemirror/language";
 import { indentMore, indentLess } from "@codemirror/commands";
 import { tags } from "@lezer/highlight";
+import {
+  completeAnyWord,
+  completeFromList,
+  startCompletion,
+} from "@codemirror/autocomplete";
 
 window.__DPH_CODEMIRROR__ = {
   basicSetup,
@@ -27,4 +32,7 @@ window.__DPH_CODEMIRROR__ = {
   HighlightStyle,
   syntaxHighlighting,
   tags,
+  completeAnyWord,
+  completeFromList,
+  startCompletion,
 };

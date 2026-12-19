@@ -89,6 +89,13 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-pane{min-height:0;overflow:auto;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dph-shadow)}
 .dph-listPane{padding:14px;display:flex;flex-direction:column;gap:12px}
 .dph-detailPane{padding:18px 20px}
+.dph-detailSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:16px;align-items:start}
+.dph-detailMain{min-width:0}
+.dph-detailStudy{min-width:0;position:sticky;top:0}
+.dph-detailStudy .dph-study{margin-top:0;max-height:calc(100vh - 190px);overflow:auto}
+.dph-grid.has-editor .dph-detailSplit{grid-template-columns:1fr}
+.dph-grid.has-editor .dph-detailStudy{position:static}
+.dph-grid.has-editor .dph-detailStudy .dph-study{max-height:none}
 .dph-editorPane{padding:0;display:flex;flex-direction:column;overflow:hidden}
 .dph-editorTop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 13px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
 .dph-editorTitle{font-size:12.5px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -106,7 +113,6 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-editorHost .cm-cursor{border-left-color:var(--dsw-alias-label-primary)}
 .dph-editorHost .cm-tooltip{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2)}
 .dph-editorHost .cm-tooltip-autocomplete>ul>li[aria-selected]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
-.dph-ghost{opacity:.42;font-style:italic;white-space:pre;pointer-events:none}
 .dph-editorStatus{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);font-size:11px;color:var(--dsw-alias-label-secondary)}
 .dph-editorOutput{flex:none;max-height:210px;overflow:auto;padding:10px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:7px}
 .dph-progress{padding:18px 20px 24px;overflow:auto;height:100%;display:flex;flex-direction:column;gap:12px}
@@ -288,6 +294,9 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
   .dph-grid.has-editor{grid-template-columns:1fr;height:auto}
   .dph-pane{overflow:visible}
   .dph-editorPane{min-height:460px}
+  .dph-detailSplit{grid-template-columns:1fr}
+  .dph-detailStudy{position:static}
+  .dph-detailStudy .dph-study{max-height:none}
   .dph-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dph-progressCols{grid-template-columns:1fr}
   .dph-subjectGrid{grid-template-columns:1fr}
@@ -503,10 +512,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         EditorView,
         EditorState,
         keymap,
-        Decoration,
-        WidgetType,
-        StateField,
-        StateEffect,
         Prec,
         indentUnit,
         indentMore,
@@ -514,48 +519,89 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         HighlightStyle,
         syntaxHighlighting,
         tags,
+        completeAnyWord,
+        completeFromList,
+        startCompletion,
       } = lib;
 
-      const setGhost = StateEffect.define();
-      class GhostWidget extends WidgetType {
-        constructor(text) {
-          super();
-          this.text = text;
-        }
-        eq(other) {
-          return Boolean(other) && other.text === this.text;
-        }
-        toDOM() {
-          const span = document.createElement("span");
-          span.className = "dph-ghost";
-          span.textContent = this.text;
-          return span;
-        }
-        ignoreEvent() {
-          return true;
-        }
-      }
-
-      const ghostField = StateField.define({
-        create: () => null,
-        update(value, tr) {
-          if (tr.docChanged || tr.selection) value = null;
-          for (const effect of tr.effects) {
-            if (effect.is(setGhost)) value = effect.value;
-          }
-          return value;
-        },
-        provide: (field) =>
-          EditorView.decorations.from(field, (value) => {
-            if (!value) return Decoration.none;
-            return Decoration.set([
-              Decoration.widget({
-                widget: new GhostWidget(value.text),
-                side: 1,
-              }).range(value.from),
-            ]);
-          }),
-      });
+      const basicCompletionWords = [
+        "#include <bits/stdc++.h>",
+        "using namespace std;",
+        "int main()",
+        "return 0;",
+        "for (int i = 0; i < n; i++)",
+        "while",
+        "if",
+        "else",
+        "const",
+        "static",
+        "inline",
+        "long long",
+        "unsigned",
+        "signed",
+        "bool",
+        "char",
+        "double",
+        "float",
+        "int",
+        "void",
+        "auto",
+        "struct",
+        "class",
+        "vector",
+        "string",
+        "pair",
+        "map",
+        "set",
+        "unordered_map",
+        "unordered_set",
+        "queue",
+        "stack",
+        "deque",
+        "priority_queue",
+        "array",
+        "sort",
+        "reverse",
+        "lower_bound",
+        "upper_bound",
+        "unique",
+        "push_back",
+        "pop_back",
+        "emplace_back",
+        "size",
+        "empty",
+        "clear",
+        "resize",
+        "begin",
+        "end",
+        "min",
+        "max",
+        "abs",
+        "swap",
+        "printf",
+        "scanf",
+        "malloc",
+        "free",
+        "memset",
+        "memcpy",
+        "sqrt",
+        "pow",
+        "log",
+        "__global__",
+        "__device__",
+        "__host__",
+        "blockIdx",
+        "threadIdx",
+        "blockDim",
+        "gridDim",
+        "__syncthreads",
+      ];
+      const cppCompletions = completeFromList(
+        basicCompletionWords.map((label) => ({
+          label,
+          type: label.startsWith("#") || label.includes(" ") ? "text" : "keyword",
+        })),
+      );
 
       const highlight = HighlightStyle.define([
         { tag: tags.keyword, color: "var(--dph-code-keyword)" },
@@ -592,16 +638,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           {
             key: "Tab",
             run: (view) => {
-              const ghost = view.state.field(ghostField, false);
-              if (ghost && ghost.from === view.state.selection.main.head) {
-                view.dispatch({
-                  changes: { from: ghost.from, insert: ghost.text },
-                  selection: { anchor: ghost.from + ghost.text.length },
-                  effects: setGhost.of(null),
-                });
-                return true;
-              }
-              return indentMore(view);
+                return indentMore(view);
             },
           },
           {
@@ -619,10 +656,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           {
             key: "Ctrl-Space",
             preventDefault: true,
-            run: () => {
-              if (typeof callbacks.onComplete === "function") callbacks.onComplete();
-              return true;
-            },
+            run: (view) => startCompletion(view),
           },
         ]),
       );
@@ -635,7 +669,10 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           indentUnit.of("    "),
           EditorState.tabSize.of(4),
           syntaxHighlighting(highlight),
-          ghostField,
+          EditorState.languageData.of(() => [
+            { autocomplete: completeAnyWord },
+            { autocomplete: cppCompletions },
+          ]),
           editorKeymap,
           EditorView.updateListener.of((update) => {
             if (update.docChanged && typeof callbacks.onDocChange === "function") {
@@ -653,15 +690,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       return {
         view,
         getDoc: () => view.state.doc.toString(),
-        getCursor: () => view.state.selection.main.head,
-        setGhost: (from, text) => {
-          if (from === view.state.selection.main.head) {
-            view.dispatch({ effects: setGhost.of({ from, text }) });
-          }
-        },
-        clearGhost: () => {
-          view.dispatch({ effects: setGhost.of(null) });
-        },
         focus: () => view.focus(),
         destroy: () => view.destroy(),
       };
@@ -681,13 +709,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             sourceBody: () => ({ bank: problem.bank, id: problem.id }),
             savePath: "/cuda/save",
             saveBody: (code) => ({ bank: problem.bank, id: problem.id, code }),
-            completePath: "/cuda/complete",
-            completeBody: (prefix, suffix) => ({
-              path: `${problem.bank}/${problem.id}/solution.cu`,
-              prefix,
-              suffix,
-              language: "cuda",
-            }),
             testPath: "/cuda/test",
             testBody: () => ({ bank: problem.bank, id: problem.id }),
             submitPath: null,
@@ -702,13 +723,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             sourceBody: () => ({ platform: problem.platform, pid: problem.pid }),
             savePath: "/algo/save",
             saveBody: (code) => ({ platform: problem.platform, pid: problem.pid, code }),
-            completePath: "/algo/complete",
-            completeBody: (prefix, suffix) => ({
-              path: `${problem.platform}/${problem.pid}/main.cpp`,
-              prefix,
-              suffix,
-              language: "cpp",
-            }),
             testPath: "/algo/test",
             testBody: () => ({ platform: problem.platform, pid: problem.pid }),
             submitPath: "/algo/submit",
@@ -722,15 +736,12 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       const dirtyRef = React.useRef(false);
       const savingRef = React.useRef(false);
       const actionRef = React.useRef("");
-      const completionSeqRef = React.useRef(0);
-      const completionTimerRef = React.useRef(null);
 
       const [loading, setLoading] = useState(true);
       const [loadError, setLoadError] = useState("");
       const [dirty, setDirty] = useState(false);
       const [saving, setSaving] = useState(false);
       const [busy, setBusy] = useState("");
-      const [completionState, setCompletionState] = useState("idle");
       const [output, setOutput] = useState(null);
       const [fileInfo, setFileInfo] = useState(null);
 
@@ -758,49 +769,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           savingRef.current = false;
           setSaving(false);
         }
-      };
-
-      const requestCompletion = async () => {
-        const engine = engineRef.current;
-        if (!engine) return;
-        const doc = engine.getDoc();
-        const cursor = engine.getCursor();
-        if (cursor <= 0) return;
-        const prefix = doc.slice(Math.max(0, cursor - 4000), cursor);
-        if (!prefix.trim()) return;
-        const suffix = doc.slice(cursor, cursor + 1200);
-        const seq = ++completionSeqRef.current;
-        setCompletionState("loading");
-        try {
-          const data = await apiPost(
-            editorApi.completePath,
-            editorApi.completeBody(prefix, suffix),
-          );
-          if (seq !== completionSeqRef.current) return;
-          if (!data || typeof data.text !== "string" || data.text === "") {
-            setCompletionState("idle");
-            return;
-          }
-          const fresh = engineRef.current;
-          if (!fresh || fresh.getCursor() !== cursor) {
-            setCompletionState("idle");
-            return;
-          }
-          fresh.setGhost(cursor, data.text);
-          setCompletionState("ready");
-        } catch {
-          if (seq === completionSeqRef.current) setCompletionState("error");
-        }
-      };
-
-      const scheduleCompletion = (delay = 700) => {
-        if (completionTimerRef.current) {
-          window.clearTimeout(completionTimerRef.current);
-        }
-        completionTimerRef.current = window.setTimeout(() => {
-          completionTimerRef.current = null;
-          void requestCompletion();
-        }, delay);
       };
 
       const runTest = async () => {
@@ -900,7 +868,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         setLoadError("");
         setDirty(false);
         setOutput(null);
-        setCompletionState("idle");
         setFileInfo(null);
         dirtyRef.current = false;
         savedTextRef.current = "";
@@ -931,9 +898,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
               onSave: () => {
                 void saveCode();
               },
-              onComplete: () => {
-                scheduleCompletion(0);
-              },
             });
             engineRef.current = engine;
             setLoading(false);
@@ -947,10 +911,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 
         return () => {
           cancelled = true;
-          if (completionTimerRef.current) {
-            window.clearTimeout(completionTimerRef.current);
-            completionTimerRef.current = null;
-          }
           if (engineRef.current) {
             engineRef.current.destroy();
             engineRef.current = null;
@@ -1160,16 +1120,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
               {
                 type: "button",
                 className: "dph-btn ghost",
-                disabled: loading || Boolean(busy),
-                onClick: () => scheduleCompletion(0),
-              },
-              "AI 补全",
-            ),
-            h(
-              "button",
-              {
-                type: "button",
-                className: "dph-btn ghost",
                 onClick: onClose,
               },
               "关闭",
@@ -1190,17 +1140,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           "div",
           { className: "dph-editorStatus" },
           h("span", null, loading ? "加载中" : dirty ? "未保存" : "已保存"),
-          h(
-            "span",
-            null,
-            completionState === "loading"
-              ? "AI 补全请求中…"
-              : completionState === "ready"
-                ? "AI 补全已生成 · Tab 接受"
-                : completionState === "error"
-                  ? "AI 补全暂不可用（可稍后重试）"
-                  : "AI 补全待命 · Ctrl+Space 或点按钮触发 · Tab 接受",
-          ),
+          h("span", null, "Tab 缩进 · Ctrl-Space 基础代码补全"),
         ),
         renderOutput(),
       );
@@ -2615,7 +2555,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 
       const statsMap = new Map((overview?.stats || []).map((s) => [s.platform, s]));
       const luogu = statsMap.get("luogu");
-      const today = overview?.today || [];
       const total = page?.total ?? 0;
       const pageStart = total === 0 ? 0 : offset + 1;
       const pageEnd = Math.min(total, offset + (page?.items?.length || 0));
@@ -2673,7 +2612,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
               "p",
               null,
               overview
-                ? `${overview.day} · 今日三题 · 洛谷已做 ${formatNumber(luogu?.done || 0)} / ${formatNumber(luogu?.total || 0)}`
+                ? `${overview.day} · 洛谷已做 ${formatNumber(luogu?.done || 0)} / ${formatNumber(luogu?.total || 0)}`
                 : "读取数据中…",
             ),
             h(
@@ -2712,27 +2651,6 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
               },
               "全部题目",
             ),
-          ),
-          h(
-            "div",
-            null,
-            h(
-              "div",
-              { className: "dph-sectionTitle" },
-              h("span", null, "今日三题"),
-              h(
-                "button",
-                { type: "button", className: "dph-btn ghost", onClick: loadOverview },
-                "刷新",
-              ),
-            ),
-            today.length
-              ? h(
-                  "div",
-                  { className: "dph-today" },
-                  ...today.map((item) => renderProblemItem(item)),
-                )
-              : h("div", { className: "dph-empty" }, "今日还没有生成题目"),
           ),
           viewMode === "route"
             ? h(
@@ -3054,8 +2972,11 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           detailError ? h("div", { className: "dph-error" }, detailError) : null,
           selected
             ? h(
-                React.Fragment,
-                null,
+                "div",
+                { className: "dph-detailSplit" },
+                h(
+                  "div",
+                  { className: "dph-detailMain" },
                 h(
                   "div",
                   { className: "dph-detailHead" },
@@ -3174,7 +3095,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                             h(
                               "p",
                               { className: "dph-actionText" },
-                              "点上方「写代码」直接在页面内编辑这个文件：内置编辑器带语法高亮、AI Tab 补全和 AI 代码评审，保存后可直接运行测试、准备提交。",
+                              "点上方「写代码」直接在页面内编辑这个文件：内置编辑器带语法高亮、基础代码补全和 AI 代码评审，保存后可直接运行测试、准备提交。",
                             ),
                             h(CopyButton, {
                               text: actionResult.path || actionResult.workRelativePath || "",
@@ -3242,6 +3163,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                   : selected.statement
                     ? h(RichText, { text: selected.statement })
                     : h("div", { className: "dph-detailHint" }, "本地没有缓存这道题的题面"),
+                ),
+                h("div", { className: "dph-detailStudy" },
                 h(StudyCoachPanel, {
                   key: `algo:${selected.platform}:${selected.pid}`,
                   subject: "algo",
@@ -3267,11 +3190,12 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                     if (viewMode === "route") loadCoachPlan(false);
                   },
                 }),
+                ),
               )
             : h(
                 "div",
                 { className: "dph-detailHint" },
-                "点左侧题目查看题面；点「写代码」在编辑器里写代码（支持 AI 补全与 AI 代码评审），保存后直接运行测试、准备提交。",
+                "点左侧题目查看题面；点「写代码」在编辑器里写题（语法高亮、基础代码补全、AI 代码评审），保存后直接运行测试、准备提交。",
               ),
         ),
         editorOpen && selected
@@ -3595,8 +3519,11 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           detailError ? h("div", { className: "dph-error" }, detailError) : null,
           selected
             ? h(
-                React.Fragment,
-                null,
+                "div",
+                { className: "dph-detailSplit" },
+                h(
+                  "div",
+                  { className: "dph-detailMain" },
                 h(
                   "div",
                   { className: "dph-detailHead" },
@@ -3638,6 +3565,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                   : selected.text
                     ? h(RichText, { text: selected.text })
                     : h("div", { className: "dph-detailHint" }, "没有返回题面"),
+                ),
+                h("div", { className: "dph-detailStudy" },
                 h(StudyCoachPanel, {
                   key: `cuda:${selected.bank}:${selected.id}`,
                   subject: "cuda",
@@ -3657,6 +3586,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                     loadCoachPlan(false);
                   },
                 }),
+                ),
               )
             : h(
                 "div",
@@ -3993,8 +3923,11 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           { className: "dph-pane dph-detailPane" },
           selectedTrack && !selectedTrack.active
             ? h(
-                React.Fragment,
-                null,
+                "div",
+                { className: "dph-detailSplit" },
+                h(
+                  "div",
+                  { className: "dph-detailMain" },
                 h(
                   "div",
                   { className: "dph-detailHead" },
@@ -4074,6 +4007,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                   { className: "dph-detailHint" },
                   "这个方向已列入系统设计路线，讲义与验收题暂未生成；先按上面的学习点自学，或继续 AI Infra · 推理系统。",
                 ),
+                ),
+                h("div", { className: "dph-detailStudy" },
                 h(StudyCoachPanel, {
                   key: `system:track:${selectedTrack.id}`,
                   subject: "system",
@@ -4093,11 +4028,15 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                     loadCoachPlan(false);
                   },
                 }),
+                ),
               )
             : selectedLesson
               ? h(
-                React.Fragment,
-                null,
+                "div",
+                { className: "dph-detailSplit" },
+                h(
+                  "div",
+                  { className: "dph-detailMain" },
                 h(
                   "div",
                   { className: "dph-detailHead" },
@@ -4262,6 +4201,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                         : null,
                     )
                   : null,
+                ),
+                h("div", { className: "dph-detailStudy" },
                 h(StudyCoachPanel, {
                   key: `system:${selectedLesson.id}`,
                   subject: "system",
@@ -4284,6 +4225,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                     loadCoachPlan(false);
                   },
                 }),
+                ),
               )
             : h("div", { className: "dph-detailHint" }, "选择左侧方向或章节查看内容"),
         ),
@@ -4400,14 +4342,12 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       );
       const chartHeight = 120;
       const labelEvery = data.days === 7 ? 1 : data.days === 30 ? 6 : 18;
-      const todayTasks = algo?.today || [];
-      const todayDone = todayTasks.filter((item) => item.done).length;
       const kpis = [
         {
           label: "算法已做",
           value: algo ? formatNumber(algo.done) : "—",
           sub: algo
-            ? `路线 ${algo.route?.done ?? 0}/${algo.route?.total ?? 0} · 今日 ${todayDone}/${todayTasks.length}`
+            ? `路线 ${algo.route?.done ?? 0}/${algo.route?.total ?? 0}`
             : "",
         },
         {
@@ -5143,61 +5083,22 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             h(
               "div",
               { className: "dph-cardHead" },
-              h("span", { className: "dph-cardTitle" }, "今日三题"),
-              h(
-                "button",
-                {
-                  type: "button",
-                  className: "dph-btn ghost",
-                  onClick: () => onOpenTab("algo"),
-                },
-                "去刷题",
-              ),
+              h("span", { className: "dph-cardTitle" }, "最近动态"),
             ),
-            todayTasks.length
-              ? h(
-                  "div",
-                  { className: "dph-todayGrid" },
-                  ...todayTasks.map((item) =>
-                    h(
-                      "div",
-                      {
-                        key: item.pid,
-                        className: `dph-todayCard${item.done ? " is-done" : ""}`,
-                      },
-                      h("b", null, item.pid),
-                      h(
-                        "span",
-                        null,
-                        `${item.done ? "已完成" : "待做"} · ${item.title || ""}`,
-                      ),
-                    ),
-                  ),
-                )
-              : h("div", { className: "dph-detailHint" }, "今天还没有题目"),
             recent.length
               ? h(
-                  React.Fragment,
-                  null,
-                  h(
-                    "div",
-                    { className: "dph-cardHead", style: { marginTop: 16 } },
-                    h("span", { className: "dph-cardTitle" }, "最近动态"),
-                  ),
-                  h(
-                    "div",
-                    { className: "dph-recentRows" },
-                    ...recent.map((item, index) =>
-                      h(
-                        "div",
-                        { key: `${item.day}-${index}`, className: "dph-recentRow" },
-                        h("span", { className: "dph-recentText" }, item.text),
-                        h("span", { className: "dph-recentDay" }, item.day),
-                      ),
+                  "div",
+                  { className: "dph-recentRows" },
+                  ...recent.map((item, index) =>
+                    h(
+                      "div",
+                      { key: `${item.day}-${index}`, className: "dph-recentRow" },
+                      h("span", { className: "dph-recentText" }, item.text),
+                      h("span", { className: "dph-recentDay" }, item.day),
                     ),
                   ),
                 )
-              : null,
+              : h("div", { className: "dph-detailHint" }, "暂无最近动态"),
           ),
         ),
       );
@@ -5444,8 +5345,11 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             : null,
           selectedLesson
             ? h(
-                React.Fragment,
-                null,
+                "div",
+                { className: "dph-detailSplit" },
+                h(
+                  "div",
+                  { className: "dph-detailMain" },
                 h(
                   "div",
                   { className: "dph-detailHead" },
@@ -5628,6 +5532,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                         : null,
                     )
                   : null,
+                ),
+                h("div", { className: "dph-detailStudy" },
                 h(StudyCoachPanel, {
                   key: `proof:${selectedLesson.id}`,
                   subject: "proof",
@@ -5647,6 +5553,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                   refreshTick,
                   onChanged: () => setTick((value) => value + 1),
                 }),
+                ),
               )
             : h("div", { className: "dph-detailHint" }, "选择左侧阶段或小节查看内容"),
         ),

@@ -10,8 +10,8 @@ DSH 的学习中心面板。侧栏的「学习中心」入口统一展示 5 个�
   - **未来 7 天计划**：滚动生成每天 topic 与题数，自动避开已做/已安排题目
   - **12 个月主题进度**：2026-12 到 2027-11 每月主题及完成度
   - **动态调整**：计划每次读取都根据最新做题进度、学习档案（提问次数/掌握度/代码质量/用时/复习）重新计算；每日题量参考 AI 教练建议；在主题提问多且掌握度低时会减少新题、加入复盘；AI 教练计划在数据指纹变化后自动重新评估（2 分钟节流），并给出每日/每周/每月调整
-  - 下方保留核心题单路线（8 阶段）与「全部题目」搜索/分页视图、今日三题
-  - 点「写代码」直接在面板内嵌的 CodeMirror 编辑器里写题（C++ 语法高亮、AI 行内补全、AI 代码评审、保存、运行测试、准备提交）
+  - 下方保留核心题单路线（8 阶段）与「全部题目」搜索/分页视图
+  - 点「写代码」直接在面板内嵌的 CodeMirror 编辑器里写题（C++ 语法高亮、CodeMirror 基础代码补全、AI 代码评审、保存、运行测试、准备提交）
 - CUDA 算子：阶段路线、题库列表、题面详情（通过 `pro5000` 远程读取）
   - 点「写代码」直接在面板内写 CUDA 源码，保存后远程编译测试，并可切换完成状态
 - 数学证明：按 Book of Proof（第 3 版）目录组织的 4 部分 14 节 80 个学习点、50 道练习（集合/逻辑/计数 → 直接/逆否/反证 → 非条件命题/集合证明/反驳/归纳 → 关系/函数/微积分证明/基数）
@@ -33,7 +33,7 @@ DSH 的学习中心面板。侧栏的「学习中心」入口统一展示 5 个�
   - 数学证明：`/math-proof/plan`（按 Book of Proof 章节线性先修，完成后解锁下一章），缓存 `coach-plan-proof.json`
   - 系统设计：`/system-design/plan`（7 个方向先修路线 + AI Infra 推理系统章节），缓存 `coach-plan-system.json`
   - 每个页签的每道题/每小节都共享同一份学习档案与 AI 教练面板（提问、笔记、掌握度、代码质量、时长、复习安排）
-- 进度：Context Insights 风格的进度看板（KPI、AI 学习教练、待复习与学习记录、学习趋势柱状图、科目与分类进度、章节进度、今日三题与最近动态）
+- 进度：Context Insights 风格的进度看板（KPI、AI 学习教练、待复习与学习记录、学习趋势柱状图、科目与分类进度、章节进度、最近动态）
   - 分类进度：洛谷全部算法标签统计（含未分类与覆盖率）、算子方向（按题库归组）、系统设计方向进度、数学证明阶段进度；另有算法路线各阶段进度与下一题推荐
   - 数学证明纳入科目进度、学习趋势与活跃天数/连续打卡统计
   - AI 学习教练：每日按当前进度（算法路线下一题、CUDA、系统设计方向与推理系统章节、数学证明当前小节）调用百炼模型生成 Markdown 建议，按天缓存到 `/root/.dsh/practice-hub/coach-<日期>.json`
@@ -76,8 +76,7 @@ DSH 的学习中心面板。侧栏的「学习中心」入口统一展示 5 个�
 - `/dsh-practice-hub/api/coach/ask`
 - `/dsh-practice-hub/api/coach/code`
 - `/dsh-practice-hub/api/coach/plan`
-- `/dsh-practice-hub/api/algo/complete`（与 `/cuda/complete` 共用百炼 DeepSeek 补全，429/5xx 自动重试）
 
-编辑器静态资源 `/dsh-practice-hub/editor.js` 由 `editor-entry.js` 打包生成（CodeMirror 6 + C++ 语法，esbuild IIFE）；补全按需由 `Ctrl+Space` 或「AI 补全」按钮触发，建议以行内幽灵文本显示，`Tab` 接受。补全默认走 `OPENAI_API_KEY` + 百炼兼容入口，可用 `DPH_COMPLETION_BASE_URL` / `DPH_COMPLETION_MODEL` / `DPH_COMPLETION_API_KEY` 覆盖。
+编辑器静态资源 `/dsh-practice-hub/editor.js` 由 `editor-entry.js` 打包生成（CodeMirror 6 + C++ 语法 + `@codemirror/autocomplete`，esbuild IIFE）；基础补全使用社区 CodeMirror autocomplete（当前文档单词 + C++ 关键字/STL 名称列表），`Ctrl-Space` 触发，不调用模型。
 
 所有接口同源，并使用 DSH 的 `connection.admit` / `connection.requestRejection` 信任栅栏。
