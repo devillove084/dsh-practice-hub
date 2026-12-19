@@ -85,9 +85,10 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-tabCount{font-size:10.5px;font-weight:500;color:var(--dsw-alias-label-tertiary);background:var(--dsw-alias-interactive-bg-hover);border-radius:999px;padding:1px 7px}
 .dph-body{flex:1;min-height:0;overflow:hidden;padding:16px 24px 22px}
 .dph-grid{position:relative;display:grid;grid-template-columns:minmax(320px,480px) minmax(0,1fr);gap:12px;height:100%;min-height:0}
-.dph-grid.has-editor{grid-template-columns:40px minmax(0,1fr) minmax(360px,1fr)}
-.dph-rail{display:flex;align-items:flex-start;justify-content:center;padding:14px 0;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dph-shadow);min-height:0}
-.dph-railBtn{writing-mode:vertical-rl;letter-spacing:.18em;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:8px 4px;border-radius:8px}
+.dph-grid.has-editor{grid-template-columns:minmax(0,1fr) minmax(360px,1fr)}
+.dph-grid.has-editor > .dph-detailPane{padding-left:34px}
+.dph-rail{position:absolute;left:0;top:18px;z-index:29;display:flex;align-items:flex-start;justify-content:center;border:1px solid var(--dsw-alias-border-l2);border-left:0;border-radius:0 10px 10px 0;background:var(--dsw-alias-bg-layer-1);box-shadow:0 4px 12px #0000001c}
+.dph-railBtn{writing-mode:vertical-rl;letter-spacing:.16em;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:11px 4px;border-radius:0 9px 9px 0}
 .dph-railBtn:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
 .dph-grid.has-editor > .dph-listPane{display:none}
 .dph-grid.has-editor.drawer-open > .dph-listPane{box-sizing:border-box;display:flex;position:absolute;left:0;top:0;bottom:0;width:min(420px,92%);z-index:32;overflow:auto;border-radius:12px;box-shadow:0 12px 32px #00000030;animation:dphDrawerIn .16s ease-out}
@@ -313,7 +314,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 }
 @media (max-width:1200px){
   .dph-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .dph-grid.has-editor{grid-template-columns:40px minmax(0,1fr) minmax(340px,.9fr)}
+  .dph-grid.has-editor{grid-template-columns:minmax(0,1fr) minmax(340px,.9fr)}
 }
 `;
 
