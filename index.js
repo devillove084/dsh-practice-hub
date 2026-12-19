@@ -8,7 +8,8 @@
  */
 
 import { execFile } from "node:child_process";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -22,6 +23,10 @@ const ALGO_DB_PATH = "/root/algorithm-practice-lab/data/catalog.db";
 const AI_INFRA_DIR = "/root/study/learning/ai-infra";
 const MATH_PROOF_DIR = "/root/study/learning/math-proof";
 const SYSTEM_DESIGN_DIR = "/root/study/learning/system-design";
+const MATERIALS_DIR = "/root/study/learning/materials";
+const MATERIAL_SUBJECTS = new Set(["math", "system"]);
+const MATERIAL_ID_RE = /^[A-Za-z0-9._-]{1,80}$/;
+let materialTranslateQueue = Promise.resolve();
 let mathProofQueue = Promise.resolve();
 let systemDesignQueue = Promise.resolve();
 const CUDA_HOST = "pro5000";
@@ -4612,6 +4617,286 @@ async function readJsonBody(req, maxBytes = 32_768) {
   }
 }
 
+function normalizeMaterialSubject(subject) {
+  const value = String(subject || "").trim();
+  if (!MATERIAL_SUBJECTS.has(value)) throw new Error("未知资料科目");
+  return value;
+}
+
+function normalizeMaterialId(id) {
+  const value = String(id || "").trim();
+  if (!MATERIAL_ID_RE.test(value)) throw new Error("资料编号无效");
+  return value;
+}
+
+function materialDir(subject, id) {
+  return path.join(MATERIALS_DIR, normalizeMaterialSubject(subject), normalizeMaterialId(id));
+}
+
+async function fileExists(file) {
+  try {
+    await stat(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function readMaterialIndex(subject) {
+  const raw = await readFile(
+    path.join(MATERIALS_DIR, normalizeMaterialSubject(subject), "index.json"),
+    "utf8",
+  );
+  return JSON.parse(raw);
+}
+
+async function materialList(params) {
+  const subject = normalizeMaterialSubject(params?.subject);
+  const index = await readMaterialIndex(subject);
+  const docs = await Promise.all(
+    (index.docs || []).map(async (doc) => {
+      const zh = await fileExists(path.join(materialDir(subject, doc.id), "zh.md"));
+      return { ...doc, hasZh: zh };
+    }),
+  );
+  return {
+    subject,
+    title: index.title || (subject === "math" ? "数学资料库" : "系统设计资料库"),
+    docs,
+  };
+}
+
+function rewriteMaterialAssets(text, subject, id) {
+  const base = `${ROUTE_PREFIX}/materials/asset?subject=${encodeURIComponent(
+    subject,
+  )}&id=${encodeURIComponent(id)}&path=`;
+  const fix = (value) =>
+    /^(https?:|data:|\/)/i.test(value) ? value : `${base}${encodeURIComponent(value)}`;
+  return String(text || "")
+    .replace(/(!\[[^\]]*\]\()([^)\s]+)(\))/g, (_, a, url, b) => `${a}${fix(url)}${b}`)
+    .replace(/(<img\b[^>]*\bsrc=["'])([^"']+)(["'])/gi, (_, a, url, b) => `${a}${fix(url)}${b}`);
+}
+
+async function materialDoc(params) {
+  const subject = normalizeMaterialSubject(params?.subject);
+  const id = normalizeMaterialId(params?.id);
+  const index = await readMaterialIndex(subject);
+  const doc = (index.docs || []).find((item) => item.id === id);
+  if (!doc) throw new Error(`未找到资料：${id}`);
+  const dir = materialDir(subject, id);
+  let source = "";
+  let zh = "";
+  if (doc.kind === "markdown") {
+    source = await readFile(path.join(dir, "source.md"), "utf8");
+    source = rewriteMaterialAssets(source, subject, id);
+  }
+  try {
+    zh = await readFile(path.join(dir, "zh.md"), "utf8");
+    zh = rewriteMaterialAssets(zh, subject, id);
+  } catch {
+    zh = "";
+  }
+  const fileUrl =
+    doc.kind === "pdf"
+      ? `${ROUTE_PREFIX}/materials/file?subject=${encodeURIComponent(subject)}&id=${encodeURIComponent(id)}`
+      : "";
+  const extraPath = doc.kind === "markdown" && (await fileExists(path.join(dir, "exercises.md")))
+    ? `${ROUTE_PREFIX}/materials/asset?subject=${encodeURIComponent(subject)}&id=${encodeURIComponent(id)}&path=exercises.md`
+    : "";
+  return {
+    subject,
+    doc: { ...doc, hasZh: zh !== "" },
+    source,
+    zh,
+    fileUrl,
+    extraPath,
+  };
+}
+
+function splitMarkdownForTranslation(text, maxChars = 4500) {
+  const paragraphs = String(text || "").split(/\n{2,}/);
+  const chunks = [];
+  let current = "";
+  for (const para of paragraphs) {
+    if (current !== "" && current.length + para.length + 2 > maxChars) {
+      chunks.push(current);
+      current = para;
+    } else {
+      current = current === "" ? para : `${current}\n\n${para}`;
+    }
+  }
+  if (current !== "") chunks.push(current);
+  return chunks;
+}
+
+async function translateMarkdownText(text, title) {
+  const chunks = splitMarkdownForTranslation(text);
+  const results = new Array(chunks.length);
+  let nextIndex = 0;
+  const workerCount = Math.min(3, chunks.length);
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (nextIndex < chunks.length) {
+      const index = nextIndex++;
+      const chunk = chunks[index];
+      const translated = await callCoachModel(
+        [
+          {
+            role: "system",
+            content:
+              "你是专业技术翻译。把用户给出的英文 Markdown 准确、通顺地翻译成简体中文；保留 Markdown 标题、列表、代码块、链接和图片语法不变，不要添加解释，不要遗漏内容。",
+          },
+          {
+            role: "user",
+            content: `书名/文档：${title || ""}\n\n${chunk}`,
+          },
+        ],
+        { maxTokens: 2200, temperature: 0.2 },
+      );
+      results[index] = translated;
+    }
+  });
+  await Promise.all(workers);
+  return results.join("\n\n");
+}
+
+async function translatePdfGuide(doc) {
+  return callCoachModel(
+    [
+      {
+        role: "system",
+        content:
+          "你是严谨的中文学习教练。根据书名与简介写一份中文导读，帮助读者决定怎么读、重点读什么、如何配合练习题。",
+      },
+      {
+        role: "user",
+        content: [
+          `书名：${doc.title}`,
+          `作者：${doc.author || "未知"}`,
+          `简介：${doc.description || ""}`,
+          `来源：${doc.sourceUrl || ""}`,
+          "",
+          "请用中文 Markdown 输出，包含：",
+          "1. 这本书解决什么问题、适合什么阶段；",
+          "2. 阅读顺序与重点章节（给出对应主题/关键词，不要编造不存在的章节号）；",
+          "3. 3–5 个关键问题，读完应该能回答；",
+          "4. 如何配合本学习中心的例题与学习点（每天读多少、如何做笔记）。",
+          "控制在 800–1200 字。",
+        ].join("\n"),
+      },
+    ],
+    { maxTokens: 1800, temperature: 0.4 },
+  );
+}
+
+async function translateMaterial(input) {
+  const subject = normalizeMaterialSubject(input?.subject);
+  const id = normalizeMaterialId(input?.id);
+  const force = Boolean(input?.force);
+  const index = await readMaterialIndex(subject);
+  const doc = (index.docs || []).find((item) => item.id === id);
+  if (!doc) throw new Error(`未找到资料：${id}`);
+  const dir = materialDir(subject, id);
+  const zhPath = path.join(dir, "zh.md");
+  const task = materialTranslateQueue.then(async () => {
+    if (force || !(await fileExists(zhPath))) {
+      let zh = "";
+      if (doc.kind === "markdown") {
+        const source = await readFile(path.join(dir, "source.md"), "utf8");
+        zh = await translateMarkdownText(source, doc.title);
+      } else {
+        zh = await translatePdfGuide(doc);
+      }
+      await writeFile(zhPath, `${zh.trim()}\n`, "utf8");
+    }
+    return materialDoc({ subject, id });
+  });
+  materialTranslateQueue = task.catch(() => {});
+  return task;
+}
+
+async function serveMaterialFile(req, res, { asset = false } = {}) {
+  const url = new URL(req.url || "/", "http://localhost");
+  const subject = normalizeMaterialSubject(url.searchParams.get("subject"));
+  const id = normalizeMaterialId(url.searchParams.get("id"));
+  const dir = materialDir(subject, id);
+  let file;
+  if (asset) {
+    const rel = String(url.searchParams.get("path") || "");
+    if (rel === "" || rel.includes("\0")) throw new Error("资源路径无效");
+    file = path.resolve(dir, rel);
+    const rootWithSep = `${path.resolve(dir)}${path.sep}`;
+    if (!file.startsWith(rootWithSep)) throw new Error("资源路径越界");
+  } else {
+    const index = await readMaterialIndex(subject);
+    const doc = (index.docs || []).find((item) => item.id === id);
+    if (!doc) throw new Error(`未找到资料：${id}`);
+    file = path.resolve(dir, doc.file || "source.pdf");
+    const rootWithSep = `${path.resolve(dir)}${path.sep}`;
+    if (!file.startsWith(rootWithSep)) throw new Error("资料路径越界");
+  }
+  const info = await stat(file);
+  if (!info.isFile()) throw new Error("资料不存在");
+  const ext = path.extname(file).toLowerCase();
+  const type =
+    ext === ".pdf"
+      ? "application/pdf"
+      : ext === ".png"
+        ? "image/png"
+        : ext === ".jpg" || ext === ".jpeg"
+          ? "image/jpeg"
+          : ext === ".gif"
+            ? "image/gif"
+            : ext === ".svg"
+              ? "image/svg+xml"
+              : ext === ".webp"
+                ? "image/webp"
+                : ext === ".md"
+                  ? "text/markdown; charset=utf-8"
+                  : "application/octet-stream";
+  const actual = String(req?.method || "GET").toUpperCase();
+  const range = actual === "HEAD" ? "" : String(req.headers?.range || "");
+  if (range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    if (!match) {
+      res.writeHead(416, { "content-range": `bytes */${info.size}` });
+      res.end();
+      return;
+    }
+    let start = match[1] === "" ? info.size - Number(match[2]) : Number(match[1]);
+    let end = match[1] === "" || match[2] === "" ? info.size - 1 : Number(match[2]);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start > end || start >= info.size) {
+      res.writeHead(416, { "content-range": `bytes */${info.size}` });
+      res.end();
+      return;
+    }
+    end = Math.min(end, info.size - 1);
+    res.writeHead(206, {
+      "content-type": type,
+      "content-length": end - start + 1,
+      "accept-ranges": "bytes",
+      "content-range": `bytes ${start}-${end}/${info.size}`,
+      "cache-control": "private, max-age=300",
+    });
+    if (actual === "HEAD") {
+      res.end();
+      return;
+    }
+    createReadStream(file, { start, end }).pipe(res);
+    return;
+  }
+  res.writeHead(200, {
+    "content-type": type,
+    "content-length": info.size,
+    "accept-ranges": "bytes",
+    "cache-control": "private, max-age=300",
+  });
+  if (actual === "HEAD") {
+    res.end();
+    return;
+  }
+  createReadStream(file).pipe(res);
+}
+
 function createRouteHandlers(connection) {
   const getCache = new Map();
   const inflightGet = new Map();
@@ -4744,6 +5029,31 @@ function createRouteHandlers(connection) {
     };
   }
 
+  function withRawMaterial(asset) {
+    return async (req, res) => {
+      const rejection = trustRejection(connection, req);
+      if (rejection !== undefined) {
+        sendError(
+          res,
+          rejection,
+          rejection === 401 ? "unauthenticated" : rejection === 403 ? "forbidden" : "connection service unavailable",
+        );
+        return;
+      }
+      const actual = String(req?.method || "GET").toUpperCase();
+      if (actual !== "GET" && actual !== "HEAD") {
+        if (typeof res.setHeader === "function") res.setHeader("allow", "GET");
+        sendError(res, 405, "GET required");
+        return;
+      }
+      try {
+        await serveMaterialFile(req, res, { asset });
+      } catch (error) {
+        sendError(res, 400, error instanceof Error ? error.message : String(error));
+      }
+    };
+  }
+
   return {
     algoOverview: withRequest(async () => algoOverview()),
     algoRoute: withRequest(async () => algoRoute()),
@@ -4793,6 +5103,11 @@ function createRouteHandlers(connection) {
     coachAsk: withPost(coachAsk, 65_536),
     coachCode: withPost(coachReviewCode, 262_144),
     coachPlan: withPost(coachPlan, 32_768, false),
+    materialsList: withRequest(async (params) => materialList(params)),
+    materialsDoc: withRequest(async (params) => materialDoc(params)),
+    materialsTranslate: withPost(translateMaterial, 32_768),
+    materialFile: withRawMaterial(false),
+    materialAsset: withRawMaterial(true),
     editorAsset: async (req, res) => {
       const rejection = trustRejection(connection, req);
       if (rejection !== undefined) {
@@ -4862,6 +5177,11 @@ export function apply(ctx) {
       ["/coach/ask", handlers.coachAsk],
       ["/coach/code", handlers.coachCode],
       ["/coach/plan", handlers.coachPlan],
+      ["/materials", handlers.materialsList],
+      ["/materials/doc", handlers.materialsDoc],
+      ["/materials/translate", handlers.materialsTranslate],
+      ["/materials/file", handlers.materialFile],
+      ["/materials/asset", handlers.materialAsset],
     ];
     for (const [suffix, handler] of routes) {
       webCtx.effect(
@@ -4923,5 +5243,8 @@ export const __internal = {
   coachAsk,
   coachReviewCode,
   coachPlan,
+  materialList,
+  materialDoc,
+  translateMaterial,
   createRouteHandlers,
 };

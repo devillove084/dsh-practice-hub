@@ -290,6 +290,31 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 .dph-courseStageTitle{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary,#67707c);margin-bottom:8px}
 .dph-courseStage .dph-lessons{gap:7px}
 .dph-refLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:11.5px}
+.dph-materialBackdrop{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.46)}
+.dph-materialModal{width:min(1420px,96vw);height:min(920px,92vh);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:0 24px 64px rgba(0,0,0,.38)}
+.dph-materialHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.dph-materialHead h3{margin:0;font-size:14px}
+.dph-materialBody{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:0;flex:1}
+.dph-materialSide{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2)}
+.dph-materialSearch{margin:10px 10px 6px;padding:6px 9px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px}
+.dph-materialList{overflow:auto;padding:4px 8px 12px}
+.dph-materialGroup{margin:10px 4px 4px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dsw-alias-label-secondary)}
+.dph-materialItem{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;appearance:none;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;line-height:1.35;padding:7px 8px;cursor:pointer}
+.dph-materialItem:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dph-materialItem.is-active{border-color:var(--dph-accent-learn);background:color-mix(in srgb,var(--dph-accent-learn) 10%,transparent)}
+.dph-materialItemMeta{font-size:10.5px;color:var(--dsw-alias-label-secondary)}
+.dph-materialReader{display:flex;flex-direction:column;min-width:0;min-height:0}
+.dph-materialReaderHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap}
+.dph-materialReaderTitle{font-size:13px;font-weight:700}
+.dph-materialReaderMeta{font-size:11px;color:var(--dsw-alias-label-secondary);margin-top:2px}
+.dph-materialTabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dph-materialTab{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);border-radius:7px;padding:4px 9px;font:inherit;font-size:11.5px;cursor:pointer}
+.dph-materialTab.is-active{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-secondary)}
+.dph-materialContent{flex:1;min-height:0;overflow:auto;padding:18px 22px 28px}
+.dph-materialContent .dph-markdown{font-size:13px;line-height:1.65}
+.dph-materialPdf{width:100%;height:100%;min-height:620px;border:0;background:#fff;border-radius:8px}
+.dph-materialEmpty{padding:28px;color:var(--dsw-alias-label-secondary);font-size:12.5px}
+@media (max-width:900px){.dph-materialBody{grid-template-columns:1fr}.dph-materialSide{max-height:220px;border-right:0;border-bottom:1px solid var(--dsw-alias-border-l1)}}
 .dph-link{color:var(--dph-accent);text-decoration:none}
 .dph-link:hover{text-decoration:underline}
 .dph-lessons{display:flex;flex-direction:column;gap:12px}
@@ -4086,25 +4111,11 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                 style: { width: `${progress.percent ?? 0}%` },
               }),
             ),
-            system.references?.length
-              ? h(
-                  "div",
-                  { className: "dph-refLinks" },
-                  ...system.references.map((reference, index) =>
-                    h(
-                      "a",
-                      {
-                        key: index,
-                        className: "dph-link",
-                        href: reference.url,
-                        target: "_blank",
-                        rel: "noreferrer",
-                      },
-                      reference.title || reference.url,
-                    ),
-                  ),
-                )
-              : null,
+            h(
+              "div",
+              { className: "dph-refLinks" },
+              h(MaterialManager, { subject: "system", label: "本地资料库 · 在线阅读" }),
+            ),
           ),
           h(SubjectPlanView, {
             plan: studyPlan,
@@ -4307,20 +4318,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                       h("h4", null, "参考资料"),
                       h(
                         "div",
-                        { className: "dph-refLinks" },
-                        ...selectedTrack.references.map((reference, index) =>
-                          h(
-                            "a",
-                            {
-                              key: index,
-                              className: "dph-link",
-                              href: reference.url,
-                              target: "_blank",
-                              rel: "noreferrer",
-                            },
-                            reference.title || reference.url,
-                          ),
-                        ),
+                        { className: "dph-detailHint" },
+                        `本模块的 ${selectedTrack.references.length} 份资料已整理进「本地资料库」，点击上方按钮直接在线阅读。`,
                       ),
                     )
                   : null,
@@ -5427,6 +5426,307 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       );
     }
 
+    function MaterialLibrary({ subject, onClose }) {
+      const [list, setList] = useState(null);
+      const [listError, setListError] = useState("");
+      const [selectedId, setSelectedId] = useState("");
+      const [doc, setDoc] = useState(null);
+      const [docError, setDocError] = useState("");
+      const [tab, setTab] = useState("");
+      const [query, setQuery] = useState("");
+      const [translating, setTranslating] = useState(false);
+      const [translateError, setTranslateError] = useState("");
+
+      useEffect(() => {
+        let cancelled = false;
+        setListError("");
+        apiGet(`/materials?subject=${encodeURIComponent(subject)}`)
+          .then((payload) => {
+            if (cancelled) return;
+            setList(payload);
+            const first = (payload.docs || [])[0];
+            setSelectedId((value) => value || first?.id || "");
+          })
+          .catch((err) => {
+            if (!cancelled) setListError(err.message || String(err));
+          });
+        return () => {
+          cancelled = true;
+        };
+      }, [subject]);
+
+      useEffect(() => {
+        if (!selectedId) return;
+        let cancelled = false;
+        setDoc(null);
+        setDocError("");
+        setTranslateError("");
+        apiGet(`/materials/doc?subject=${encodeURIComponent(subject)}&id=${encodeURIComponent(selectedId)}`)
+          .then((payload) => {
+            if (cancelled) return;
+            setDoc(payload);
+            if (payload.zh) setTab("zh");
+            else setTab(payload.doc?.kind === "pdf" ? "pdf" : "source");
+          })
+          .catch((err) => {
+            if (!cancelled) setDocError(err.message || String(err));
+          });
+        return () => {
+          cancelled = true;
+        };
+      }, [subject, selectedId]);
+
+      useEffect(() => {
+        const onKey = (event) => {
+          if (event.key === "Escape") onClose();
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+      }, [onClose]);
+
+      const docs = list?.docs || [];
+      const keyword = query.trim().toLowerCase();
+      const filtered = keyword
+        ? docs.filter((item) =>
+            `${item.title} ${item.category} ${item.author} ${(item.tags || []).join(" ")}`
+              .toLowerCase()
+              .includes(keyword),
+          )
+        : docs;
+      const grouped = [];
+      const groupMap = new Map();
+      for (const item of filtered) {
+        const key = item.category || "其他";
+        if (!groupMap.has(key)) {
+          const group = { category: key, docs: [] };
+          groupMap.set(key, group);
+          grouped.push(group);
+        }
+        groupMap.get(key).docs.push(item);
+      }
+      const active = doc?.doc || null;
+      const translate = () => {
+        if (!selectedId || translating) return;
+        setTranslating(true);
+        setTranslateError("");
+        apiPost("/materials/translate", { subject, id: selectedId })
+          .then((payload) => {
+            setDoc(payload);
+            setTab("zh");
+          })
+          .catch((err) => setTranslateError(err.message || String(err)))
+          .finally(() => setTranslating(false));
+      };
+      const isPdf = active?.kind === "pdf";
+      const contentView = tab || (doc?.zh ? "zh" : isPdf ? "pdf" : "source");
+      const canTranslate = active && !doc?.zh;
+      const hasZh = Boolean(doc?.zh);
+
+      return h(
+        "div",
+        {
+          className: "dph-materialBackdrop",
+          onClick: (event) => {
+            if (event.target === event.currentTarget) onClose();
+          },
+        },
+        h(
+          "div",
+          { className: "dph-materialModal", role: "dialog", "aria-label": list?.title || "资料库" },
+          h(
+            "div",
+            { className: "dph-materialHead" },
+            h(
+              "div",
+              null,
+              h("h3", null, list?.title || (subject === "math" ? "数学资料库" : "系统设计资料库")),
+              list
+                ? h(
+                    "div",
+                    { className: "dph-materialReaderMeta" },
+                    `已收录 ${docs.length} 份本地资料 · 点击右侧直接阅读`,
+                  )
+                : null,
+            ),
+            h("button", { type: "button", className: "dph-btn", onClick: onClose }, "关闭"),
+          ),
+          h(
+            "div",
+            { className: "dph-materialBody" },
+            h(
+              "div",
+              { className: "dph-materialSide" },
+              h("input", {
+                className: "dph-materialSearch",
+                placeholder: "搜索书名 / 主题…",
+                value: query,
+                onChange: (event) => setQuery(event.target.value),
+              }),
+              h(
+                "div",
+                { className: "dph-materialList" },
+                listError ? h("div", { className: "dph-error" }, listError) : null,
+                !list && !listError
+                  ? h("div", { className: "dph-materialEmpty" }, "读取资料库…")
+                  : null,
+                grouped.map((group) =>
+                  h(
+                    React.Fragment,
+                    { key: group.category },
+                    h("div", { className: "dph-materialGroup" }, group.category),
+                    ...group.docs.map((item) =>
+                      h(
+                        "button",
+                        {
+                          key: item.id,
+                          type: "button",
+                          className: `dph-materialItem${selectedId === item.id ? " is-active" : ""}`,
+                          onClick: () => setSelectedId(item.id),
+                        },
+                        h("span", null, item.title),
+                        h(
+                          "span",
+                          { className: "dph-materialItemMeta" },
+                          `${item.kind === "pdf" ? "PDF" : "Markdown"}${item.hasZh ? " · 中文" : ""}${
+                            item.language === "zh" ? " · 中文原文" : ""
+                          }`,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            h(
+              "div",
+              { className: "dph-materialReader" },
+              docError ? h("div", { className: "dph-error" }, docError) : null,
+              !active && !docError
+                ? h("div", { className: "dph-materialEmpty" }, "选择左侧资料开始阅读")
+                : null,
+              active
+                ? h(
+                    React.Fragment,
+                    null,
+                    h(
+                      "div",
+                      { className: "dph-materialReaderHead" },
+                      h(
+                        "div",
+                        null,
+                        h("div", { className: "dph-materialReaderTitle" }, active.title),
+                        h(
+                          "div",
+                          { className: "dph-materialReaderMeta" },
+                          [active.author, active.category, active.license].filter(Boolean).join(" · "),
+                        ),
+                      ),
+                      h(
+                        "div",
+                        { className: "dph-materialTabs" },
+                        isPdf
+                          ? hasZh
+                            ? [
+                                h(
+                                  "button",
+                                  {
+                                    key: "zh",
+                                    type: "button",
+                                    className: `dph-materialTab${contentView === "zh" ? " is-active" : ""}`,
+                                    onClick: () => setTab("zh"),
+                                  },
+                                  "中文导读",
+                                ),
+                                h(
+                                  "button",
+                                  {
+                                    key: "pdf",
+                                    type: "button",
+                                    className: `dph-materialTab${contentView === "pdf" ? " is-active" : ""}`,
+                                    onClick: () => setTab("pdf"),
+                                  },
+                                  "原书 PDF",
+                                ),
+                              ]
+                            : null
+                          : hasZh
+                            ? [
+                                h(
+                                  "button",
+                                  {
+                                    key: "zh",
+                                    type: "button",
+                                    className: `dph-materialTab${contentView === "zh" ? " is-active" : ""}`,
+                                    onClick: () => setTab("zh"),
+                                  },
+                                  "中文翻译",
+                                ),
+                                h(
+                                  "button",
+                                  {
+                                    key: "source",
+                                    type: "button",
+                                    className: `dph-materialTab${contentView === "source" ? " is-active" : ""}`,
+                                    onClick: () => setTab("source"),
+                                  },
+                                  "原文",
+                                ),
+                              ]
+                            : null,
+                        canTranslate
+                          ? h(
+                              "button",
+                              {
+                                type: "button",
+                                className: "dph-btn primary",
+                                disabled: translating,
+                                onClick: translate,
+                              },
+                              translating ? "翻译中…" : isPdf ? "生成中文导读" : "生成中文翻译",
+                            )
+                          : null,
+                      ),
+                    ),
+                    translateError ? h("div", { className: "dph-error" }, translateError) : null,
+                    h(
+                      "div",
+                      { className: "dph-materialContent" },
+                      translating
+                        ? h("div", { className: "dph-materialEmpty" }, "正在调用模型翻译 / 生成导读，请稍候…")
+                        : isPdf && contentView === "pdf"
+                          ? h("iframe", {
+                              className: "dph-materialPdf",
+                              title: active.title,
+                              src: `${doc.fileUrl}${doc.fileUrl.includes("?") ? "&" : "?"}v=${encodeURIComponent(selectedId)}`,
+                            })
+                          : isPdf && contentView === "zh"
+                            ? h(RichText, { text: doc.zh })
+                            : contentView === "zh"
+                              ? h(RichText, { text: doc.zh || doc.source || "" })
+                              : h(RichText, { text: doc.source || doc.zh || "" }),
+                    ),
+                  )
+                : null,
+            ),
+          ),
+        ),
+      );
+    }
+
+    function MaterialManager({ subject, label = "本地资料库" }) {
+      const [open, setOpen] = useState(false);
+      return h(
+        React.Fragment,
+        null,
+        h(
+          "button",
+          { type: "button", className: "dph-btn primary", onClick: () => setOpen(true) },
+          label,
+        ),
+        open ? h(MaterialLibrary, { subject, onClose: () => setOpen(false) }) : null,
+      );
+    }
+
     function ProofView({ refreshTick }) {
       const [data, setData] = useState(null);
       const [error, setError] = useState("");
@@ -5602,25 +5902,11 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                   ),
                 )
               : null,
-            data.references?.length
-              ? h(
-                  "div",
-                  { className: "dph-refLinks" },
-                  ...data.references.map((reference, index) =>
-                    h(
-                      "a",
-                      {
-                        key: index,
-                        className: "dph-link",
-                        href: reference.url,
-                        target: "_blank",
-                        rel: "noreferrer",
-                      },
-                      reference.title || reference.url,
-                    ),
-                  ),
-                )
-              : null,
+            h(
+              "div",
+              { className: "dph-refLinks" },
+              h(MaterialManager, { subject: "math", label: "本地资料库 · 在线阅读" }),
+            ),
           ),
           h(SubjectPlanView, {
             plan,

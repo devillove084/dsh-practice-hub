@@ -47,6 +47,16 @@ DSH 的学习中心面板。侧栏的「学习中心」入口统一展示 5 个�
   - 数学与系统设计纳入科目进度、学习趋势与活跃天数/连续打卡统计
   - AI 学习教练：每日按当前进度（算法路线下一题、CUDA、系统设计模块与章节、数学当前小节）调用百炼模型生成 Markdown 建议，按天缓存到 `/root/.dsh/practice-hub/coach-<日期>.json`
 
+## 本地资料库
+
+数学 / 系统设计内置「本地资料库」：资料已 clone / 下载 / 整理到 `/root/study/learning/materials/`，页面内直接打开阅读，不需要跳转外链。
+
+- 数学：Book of Proof、Linear Algebra Done Right、Mathematics for Machine Learning（PDF 原书 + 中文导读）
+- 系统设计：System Design Primer 中文版与 8 篇中文案例、SDFC 资源、Computer Networks: A Systems Approach 全书章节、OSTEP 68 章 PDF、AI Infra 手册与习题（共 89 份）
+- 支持按分类/书名搜索、Markdown 渲染、PDF 内嵌阅读（Range 流式）、相对图片资源代理
+- 未翻译资料可在阅读器内点击「生成中文翻译 / 生成中文导读」，翻译结果写回 `zh.md` 并缓存复用（接口 `/materials/translate`）
+- 资料接口：`/dsh-practice-hub/api/materials?subject=math|system`、`/materials/doc`、`/materials/translate`、`/materials/file`、`/materials/asset`
+
 数据接口：
 
 - `/dsh-practice-hub/api/algo/overview`
