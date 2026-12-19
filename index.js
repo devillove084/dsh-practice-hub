@@ -1001,12 +1001,33 @@ function planFingerprint(parts) {
   return hash.toString(16);
 }
 
-async function readCoachPlanCache() {
+function normalizeCoachSubject(value) {
+  const subject = String(value || "algo");
+  return ["algo", "cuda", "proof", "system"].includes(subject) ? subject : "algo";
+}
+
+function coachPlanFile(subject) {
+  const normalized = normalizeCoachSubject(subject);
+  return path.join(
+    COACH_DIR,
+    normalized === "algo" ? "coach-plan.json" : `coach-plan-${normalized}.json`,
+  );
+}
+
+async function readCoachPlanCache(subject = "algo") {
   try {
-    return JSON.parse(await readFile(COACH_PLAN_FILE, "utf8"));
+    return JSON.parse(await readFile(coachPlanFile(subject), "utf8"));
   } catch {
     return null;
   }
+}
+
+async function getSubjectPlan(subject) {
+  const normalized = normalizeCoachSubject(subject);
+  if (normalized === "cuda") return cudaPlan();
+  if (normalized === "proof") return mathProofPlan();
+  if (normalized === "system") return systemDesignPlan();
+  return algoPlan();
 }
 
 async function algoPlan() {
@@ -1417,6 +1438,872 @@ function buildAlgoPlan(db, topicMap, studyStore, coachCache) {
     dailyCount,
     dailyMinutes,
     todayPlan,
+    week,
+    adjustments,
+    fingerprint,
+  };
+}
+
+function collectStudyByTopic(records, subject, namesById) {
+  const map = new Map();
+  for (const record of records) {
+    if (record.subject !== subject) continue;
+    const names = namesById.get(String(record.id || ""));
+    if (!names) continue;
+    const active =
+      record.status !== "todo" ||
+      Number(record.askCount) > 0 ||
+      Number(record.mastery) > 0 ||
+      Number(record.timeSec) > 0;
+    if (!active) continue;
+    for (const name of names) {
+      const entry = map.get(name) || {
+        studied: 0,
+        mastered: 0,
+        asks: 0,
+        timeSec: 0,
+        masterySum: 0,
+        masteryCount: 0,
+      };
+      entry.studied += 1;
+      if (Number(record.mastery) >= 4) entry.mastered += 1;
+      entry.asks += Number(record.askCount) || 0;
+      entry.timeSec += Number(record.timeSec) || 0;
+      if (Number(record.mastery) > 0) {
+        entry.masterySum += Number(record.mastery);
+        entry.masteryCount += 1;
+      }
+      map.set(name, entry);
+    }
+  }
+  return map;
+}
+
+function buildWeekPlanForSubject({
+  subject,
+  focusNames,
+  otherNames,
+  pools,
+  dailyCount,
+  today,
+  studyRecords,
+}) {
+  const used = new Set();
+  const take = (names, count) => {
+    let remaining = count;
+    const groups = [];
+    for (const name of names) {
+      if (remaining <= 0) break;
+      const pool = pools.get(name) || [];
+      const picked = [];
+      for (const item of pool) {
+        if (picked.length >= remaining) break;
+        if (used.has(item.uid)) continue;
+        used.add(item.uid);
+        picked.push(item);
+      }
+      if (picked.length > 0) {
+        groups.push({ topic: name, count: picked.length, problems: picked });
+        remaining -= picked.length;
+      }
+    }
+    return { groups, remaining };
+  };
+  const weekdayLabels = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  const week = [];
+  for (let offset = 0; offset < 7; offset += 1) {
+    const day = addDaysToDay(today, offset);
+    const weekday = weekdayLabels[new Date(`${day}T12:00:00+08:00`).getDay()];
+    let groups = [];
+    let need = dailyCount;
+    if (focusNames.length >= 2) {
+      const wants = [
+        [focusNames[0], Math.ceil(dailyCount / 2)],
+        [focusNames[1], Math.floor(dailyCount / 2)],
+      ];
+      for (const [name, want] of wants) {
+        if (want <= 0) continue;
+        const taken = take([name], want);
+        groups.push(...taken.groups);
+        need -= taken.groups.reduce((sum, item) => sum + item.count, 0);
+      }
+    } else if (focusNames.length === 1) {
+      const taken = take([focusNames[0]], need);
+      groups.push(...taken.groups);
+      need -= taken.groups.reduce((sum, item) => sum + item.count, 0);
+    }
+    if (need > 0) {
+      const taken = take([...focusNames, ...otherNames], need);
+      groups.push(...taken.groups);
+    }
+    groups = groups.filter((group) => group.count > 0);
+    const reviewDue = studyRecords
+      .filter(
+        (record) =>
+          record.subject === subject &&
+          record.review?.nextAt &&
+          record.review.nextAt <= day &&
+          record.status !== "mastered",
+      )
+      .map((record) => ({
+        key: record.key,
+        subject: record.subject,
+        title: record.title || record.id,
+        nextAt: record.review.nextAt,
+        mastery: record.mastery || 0,
+      }));
+    week.push({
+      day,
+      weekday,
+      isToday: offset === 0,
+      topics: groups,
+      total: groups.reduce((sum, group) => sum + group.count, 0),
+      reviews: reviewDue.slice(0, 6),
+      reviewCount: reviewDue.length,
+    });
+  }
+  return week;
+}
+
+function makeTopicStats(stat, learned) {
+  const total = Number(stat?.total || 0);
+  const done = Number(stat?.done || 0);
+  return {
+    total,
+    done,
+    percent: percentOf(done, total),
+    studies: {
+      studied: Number(learned?.studied || 0),
+      mastered: Number(learned?.mastered || 0),
+      asks: Number(learned?.asks || 0),
+      timeSec: Number(learned?.timeSec || 0),
+      avgMastery:
+        learned && learned.masteryCount > 0
+          ? Number((learned.masterySum / learned.masteryCount).toFixed(1))
+          : 0,
+    },
+  };
+}
+
+function computeFocusAndWeak(unlockedTopics, studyMap) {
+  const weakTopics = unlockedTopics.filter(
+    (topic) =>
+      Number(studyMap.get(topic.name)?.asks || 0) >= 2 &&
+      (Number(
+        (() => {
+          const s = studyMap.get(topic.name);
+          return s && s.masteryCount > 0 ? s.masterySum / s.masteryCount : 0;
+        })(),
+      ) <= 2 ||
+        (Number(studyMap.get(topic.name)?.studied || 0) > 0 &&
+          Number(studyMap.get(topic.name)?.mastered || 0) === 0)),
+  );
+  return weakTopics;
+}
+
+const CUDA_ROADMAP_PHASES = [
+  {
+    id: "c1",
+    title: "阶段 1 · 基础算子",
+    topics: [{ name: "基础算子", requires: [] }],
+  },
+  {
+    id: "c2",
+    title: "阶段 2 · GEMM / 矩阵",
+    topics: [{ name: "GEMM / 矩阵", requires: ["基础算子"] }],
+  },
+  {
+    id: "c3",
+    title: "阶段 3 · Attention / 推理",
+    topics: [{ name: "Attention / 推理", requires: ["基础算子", "GEMM / 矩阵"] }],
+  },
+  {
+    id: "c4",
+    title: "阶段 4 · 状态递推 / 训练",
+    topics: [{ name: "状态递推 / 训练", requires: ["基础算子"] }],
+  },
+];
+
+async function cudaPlan() {
+  const [items, studyStore, coachCache] = await Promise.all([
+    cudaList(),
+    readStudyStore(),
+    readCoachPlanCache("cuda"),
+  ]);
+  const today = beijingDay();
+  const groupOfBank = (bank) => CUDA_BANK_GROUPS[bank] || "其他";
+  const topicNames = CUDA_ROADMAP_PHASES.flatMap((phase) =>
+    phase.topics.map((topic) => topic.name),
+  );
+  if (items.some((item) => groupOfBank(item.bank) === "其他")) topicNames.push("其他");
+  const topicCounts = new Map(topicNames.map((name) => [name, { name, total: 0, done: 0 }]));
+  const topicByItem = new Map();
+  const bankOrder = [...new Set(items.map((item) => item.bank))];
+  const pools = new Map();
+  for (const item of items) {
+    const group = groupOfBank(item.bank);
+    const stat = topicCounts.get(group) || { name: group, total: 0, done: 0 };
+    stat.total += 1;
+    if (item.done) stat.done += 1;
+    topicCounts.set(group, stat);
+    topicByItem.set(`${item.bank}:${item.id}`, group);
+    if (!item.done) {
+      if (!pools.has(group)) pools.set(group, []);
+      pools.get(group).push({
+        uid: `cuda:${item.bank}:${item.id}`,
+        kind: "cuda",
+        bank: item.bank,
+        id: item.id,
+        title: item.title,
+        label: `${item.bank} #${item.id} ${item.title}`.trim(),
+      });
+    }
+  }
+  for (const pool of pools.values()) {
+    pool.sort((left, right) => {
+      const bankDiff =
+        bankOrder.indexOf(left.bank) - bankOrder.indexOf(right.bank);
+      if (bankDiff !== 0) return bankDiff;
+      return left.id.localeCompare(right.id, "en", { numeric: true });
+    });
+  }
+  const records = Object.values(studyStore?.items || {});
+  const studyByTopic = collectStudyByTopic(records, "cuda", new Map(
+    [...topicByItem.entries()].map(([key, group]) => [key, [group]]),
+  ));
+  const roadmapDefs = [
+    ...CUDA_ROADMAP_PHASES,
+    ...(topicNames.includes("其他")
+      ? [{ id: "c5", title: "阶段 5 · 其他算子", topics: [{ name: "其他", requires: ["基础算子"] }] }]
+      : []),
+  ];
+  const roadmap = roadmapDefs.map((phase) => ({
+    id: phase.id,
+    title: phase.title,
+    topics: phase.topics.map((definition) => {
+      const stat = topicCounts.get(definition.name) || {
+        name: definition.name,
+        total: 0,
+        done: 0,
+      };
+      const learned = studyByTopic.get(definition.name);
+      const base = makeTopicStats(stat, learned);
+      const prereqStatus = (definition.requires || []).map((name) => {
+        const prerequisite = topicCounts.get(name);
+        const prerequisiteStudy = studyByTopic.get(name);
+        return {
+          name,
+          done: Number(prerequisite?.done || 0),
+          studied: Number(prerequisiteStudy?.studied || 0),
+          satisfied:
+            Number(prerequisite?.done || 0) > 0 ||
+            Number(prerequisiteStudy?.studied || 0) > 0,
+        };
+      });
+      const unlocked = prereqStatus.every((item) => item.satisfied);
+      const target = Math.min(stat.total, Math.max(2, Math.round(stat.total * 0.05)));
+      return {
+        name: definition.name,
+        requires: definition.requires || [],
+        prereqStatus,
+        unlocked,
+        ...base,
+        target,
+      };
+    }),
+  }));
+  const unlockedTopics = roadmap.flatMap((phase) =>
+    phase.topics.filter((topic) => topic.unlocked && topic.total > 0),
+  );
+  const weakTopics = computeFocusAndWeak(unlockedTopics, studyByTopic);
+  const preferred = unlockedTopics.filter((topic) => topic.done < topic.target);
+  const fallback = unlockedTopics.filter((topic) => topic.done < topic.total);
+  let focusTopics = (preferred.length ? preferred : fallback).slice(0, 2);
+  if (weakTopics.length && !focusTopics.some((topic) => topic.name === weakTopics[0].name)) {
+    if (focusTopics.length >= 2) focusTopics[1] = weakTopics[0];
+    else focusTopics.push(weakTopics[0]);
+  }
+  if (!focusTopics.length && unlockedTopics.length) focusTopics = unlockedTopics.slice(0, 1);
+  const coachDailyPlan = Array.isArray(coachCache?.plan?.dailyPlan)
+    ? coachCache.plan.dailyPlan
+    : [];
+  const coachMinutes = coachDailyPlan.reduce(
+    (sum, item) => sum + (Number(item?.minutes) || 0),
+    0,
+  );
+  let dailyMinutes = coachMinutes > 0 ? Math.min(240, coachMinutes) : 90;
+  let dailyCount = clampInt(Math.round(dailyMinutes / 45), 1, 4, 2);
+  if (weakTopics.length) {
+    dailyCount = Math.max(1, dailyCount - 1);
+    dailyMinutes = Math.max(45, dailyMinutes - 30);
+  }
+  const focusNames = focusTopics.map((topic) => topic.name);
+  const otherNames = unlockedTopics
+    .map((topic) => topic.name)
+    .filter((name) => !focusNames.includes(name));
+  const week = buildWeekPlanForSubject({
+    subject: "cuda",
+    focusNames,
+    otherNames,
+    pools,
+    dailyCount,
+    today,
+    studyRecords: records,
+  });
+  const adjustments = [
+    `每日目标 ${dailyCount} 道 CUDA 题 · 约 ${dailyMinutes} 分钟${coachMinutes > 0 ? "（参考 AI 教练每日计划）" : "（默认节奏）"}`,
+  ];
+  if (focusTopics.length) {
+    adjustments.push(
+      `当前路线重点：${focusTopics
+        .map((topic) => `${topic.name}（${topic.done}/${topic.total}）`)
+        .join(" → ")}`,
+    );
+  }
+  if (weakTopics.length) {
+    adjustments.push(
+      `最近在 ${weakTopics.map((topic) => topic.name).join("、")} 提问较多且掌握度偏低：今天减少新题，先复盘 kernel 思路与笔记`,
+    );
+  }
+  if (week[0]?.reviewCount) adjustments.push(`今天有 ${week[0].reviewCount} 道到期复习`);
+  const fingerprint = planFingerprint({
+    day: today,
+    subject: "cuda",
+    done: items.filter((item) => item.done).length,
+    study: records
+      .filter((record) => record.subject === "cuda")
+      .map((record) => [record.key, record.status, record.mastery, record.askCount, record.updatedAt || ""])
+      .sort(),
+  });
+  const total = items.length;
+  const done = items.filter((item) => item.done).length;
+  return {
+    subject: "cuda",
+    title: "CUDA 算子训练计划",
+    total,
+    done,
+    percent: percentOf(done, total),
+    roadmap,
+    topics: [...topicCounts.values()].map((stat) => ({
+      name: stat.name,
+      total: stat.total,
+      done: stat.done,
+    })),
+    focusTopics: focusTopics.map((topic) => ({
+      name: topic.name,
+      done: topic.done,
+      total: topic.total,
+      target: topic.target,
+      percent: topic.percent,
+      asks: topic.studies.asks,
+      avgMastery: topic.studies.avgMastery,
+    })),
+    weakTopics: weakTopics.map((topic) => topic.name),
+    dailyCount,
+    dailyMinutes,
+    todayPlan: week[0],
+    week,
+    adjustments,
+    fingerprint,
+  };
+}
+
+async function mathProofPlan() {
+  const [bankRaw, planRaw, studyStore, coachCache] = await Promise.all([
+    readFile(path.join(MATH_PROOF_DIR, "question-bank.json"), "utf8"),
+    readFile(path.join(MATH_PROOF_DIR, "plan.json"), "utf8"),
+    readStudyStore(),
+    readCoachPlanCache("proof"),
+  ]);
+  const bank = JSON.parse(bankRaw);
+  const plan = JSON.parse(planRaw);
+  const today = beijingDay();
+  const questionsByLesson = new Map();
+  for (const item of bank.items || []) {
+    const lessonId = String(item.lessonId || "");
+    if (!questionsByLesson.has(lessonId)) questionsByLesson.set(lessonId, []);
+    questionsByLesson.get(lessonId).push(item);
+  }
+  const records = Object.values(studyStore?.items || {});
+  const recordByLesson = new Map();
+  for (const record of records) {
+    if (record.subject === "proof") recordByLesson.set(String(record.id || ""), record);
+  }
+  const topicCounts = new Map();
+  const idToName = new Map();
+  const pools = new Map();
+  const lessonsOrdered = [];
+  let previousTitle = null;
+  for (const stage of plan.stages || []) {
+    for (const lesson of stage.lessons || []) {
+      const lessonId = String(lesson.id || "");
+      const title = String(lesson.title || lessonId);
+      const points = Array.isArray(lesson.points) ? lesson.points : [];
+      const learned = normalizeLearnedPoints(lesson.progress?.learnedPoints).filter(
+        (value) => value >= 1 && value <= points.length,
+      );
+      const record = recordByLesson.get(lessonId);
+      const recordSolved =
+        record && (record.status === "solved" || record.status === "mastered");
+      const done = lesson.status === "done" || recordSolved ? points.length : learned.length;
+      topicCounts.set(title, { name: title, total: points.length, done });
+      idToName.set(lessonId, [title]);
+      const pool = [];
+      points.forEach((point, index) => {
+        const pointIndex = index + 1;
+        if (!learned.includes(pointIndex)) {
+          pool.push({
+            uid: `proof:${lessonId}:p${pointIndex}`,
+            kind: "proof",
+            lessonId,
+            pointIndex,
+            title: `学习点 ${pointIndex}`,
+            label: `${title} · 学习点 ${pointIndex}：${String(point).slice(0, 70)}`,
+          });
+        }
+      });
+      for (const question of questionsByLesson.get(lessonId) || []) {
+        pool.push({
+          uid: `proof:${lessonId}:q${question.id}`,
+          kind: "proof",
+          lessonId,
+          questionId: String(question.id || ""),
+          title: String(question.title || ""),
+          label: `${title} · 练习 ${question.id} ${question.title || ""}`,
+        });
+      }
+      pools.set(title, pool);
+      lessonsOrdered.push({
+        id: lessonId,
+        title,
+        stageTitle: String(stage.title || ""),
+        requires: previousTitle ? [previousTitle] : [],
+        total: points.length,
+        done,
+        learnedCount: learned.length,
+        record,
+      });
+      previousTitle = title;
+    }
+  }
+  const studyByTopic = collectStudyByTopic(records, "proof", idToName);
+  const stages = [];
+  const stageMap = new Map();
+  for (const lesson of lessonsOrdered) {
+    if (!stageMap.has(lesson.stageTitle)) {
+      const entry = { id: `proof-stage-${stages.length + 1}`, title: lesson.stageTitle, topics: [] };
+      stageMap.set(lesson.stageTitle, entry);
+      stages.push(entry);
+    }
+    const stat = topicCounts.get(lesson.title);
+    const learned = studyByTopic.get(lesson.title);
+    const base = makeTopicStats(stat, learned);
+    const prereqStatus = lesson.requires.map((name) => {
+      const prerequisite = topicCounts.get(name);
+      const prerequisiteStudy = studyByTopic.get(name);
+      const total = Number(prerequisite?.total || 0);
+      const done = Number(prerequisite?.done || 0);
+      return {
+        name,
+        done,
+        studied: Number(prerequisiteStudy?.studied || 0),
+        satisfied: total > 0 && done >= total,
+      };
+    });
+    stageMap.get(lesson.stageTitle).topics.push({
+      name: lesson.title,
+      requires: lesson.requires,
+      prereqStatus,
+      unlocked: prereqStatus.every((item) => item.satisfied),
+      ...base,
+      target: Math.max(1, base.total),
+      lessonId: lesson.id,
+    });
+  }
+  const unlockedTopics = stages.flatMap((phase) =>
+    phase.topics.filter((topic) => topic.unlocked && topic.total > 0),
+  );
+  const weakTopics = computeFocusAndWeak(unlockedTopics, studyByTopic);
+  const preferred = unlockedTopics.filter((topic) => topic.done < topic.total);
+  let focusTopics = (preferred.length ? preferred : unlockedTopics).slice(0, 2);
+  if (weakTopics.length && !focusTopics.some((topic) => topic.name === weakTopics[0].name)) {
+    if (focusTopics.length >= 2) focusTopics[1] = weakTopics[0];
+    else focusTopics.push(weakTopics[0]);
+  }
+  const coachDailyPlan = Array.isArray(coachCache?.plan?.dailyPlan)
+    ? coachCache.plan.dailyPlan
+    : [];
+  const coachMinutes = coachDailyPlan.reduce(
+    (sum, item) => sum + (Number(item?.minutes) || 0),
+    0,
+  );
+  let dailyMinutes = coachMinutes > 0 ? Math.min(240, coachMinutes) : 45;
+  let dailyCount = clampInt(Math.round(dailyMinutes / 20), 1, 5, 2);
+  if (weakTopics.length) dailyCount = Math.max(1, dailyCount - 1);
+  const focusNames = focusTopics.map((topic) => topic.name);
+  const otherNames = unlockedTopics
+    .map((topic) => topic.name)
+    .filter((name) => !focusNames.includes(name));
+  const week = buildWeekPlanForSubject({
+    subject: "proof",
+    focusNames,
+    otherNames,
+    pools,
+    dailyCount,
+    today,
+    studyRecords: records,
+  });
+  const totalLessons = lessonsOrdered.length;
+  const doneLessons = lessonsOrdered.filter((lesson) => lesson.done >= lesson.total && lesson.total > 0).length;
+  const pointsTotal = lessonsOrdered.reduce((sum, lesson) => sum + lesson.total, 0);
+  const pointsDone = lessonsOrdered.reduce((sum, lesson) => sum + Math.min(lesson.done, lesson.total), 0);
+  const adjustments = [
+    `每日目标 ${dailyCount} 个学习点/练习 · 约 ${dailyMinutes} 分钟${coachMinutes > 0 ? "（参考 AI 教练每日计划）" : "（默认节奏）"}`,
+  ];
+  if (focusTopics.length) {
+    adjustments.push(
+      `当前章节重点：${focusTopics
+        .map((topic) => `${topic.name}（学习点 ${topic.done}/${topic.total}）`)
+        .join(" → ")}`,
+    );
+  }
+  if (weakTopics.length) {
+    adjustments.push(
+      `最近在 ${weakTopics.map((topic) => topic.name).join("、")} 提问较多且掌握度偏低：今天减少新内容，先复盘定义与证明步骤`,
+    );
+  }
+  if (week[0]?.reviewCount) adjustments.push(`今天有 ${week[0].reviewCount} 个到期复习`);
+  const fingerprint = planFingerprint({
+    day: today,
+    subject: "proof",
+    done: pointsDone,
+    study: records
+      .filter((record) => record.subject === "proof")
+      .map((record) => [record.key, record.status, record.mastery, record.askCount, record.updatedAt || ""])
+      .sort(),
+  });
+  return {
+    subject: "proof",
+    title: "数学证明学习计划",
+    total: pointsTotal,
+    done: pointsDone,
+    percent: percentOf(pointsDone, pointsTotal),
+    lessonsTotal: totalLessons,
+    lessonsDone: doneLessons,
+    roadmap: stages,
+    topics: [...topicCounts.values()].map((stat) => ({
+      name: stat.name,
+      total: stat.total,
+      done: stat.done,
+    })),
+    focusTopics: focusTopics.map((topic) => ({
+      name: topic.name,
+      done: topic.done,
+      total: topic.total,
+      target: topic.target,
+      percent: topic.percent,
+      asks: topic.studies.asks,
+      avgMastery: topic.studies.avgMastery,
+    })),
+    weakTopics: weakTopics.map((topic) => topic.name),
+    dailyCount,
+    dailyMinutes,
+    todayPlan: week[0],
+    week,
+    adjustments,
+    fingerprint,
+  };
+}
+
+const SYSTEM_TRACK_REQUIRES = {
+  fundamentals: [],
+  network: ["fundamentals"],
+  database: ["fundamentals"],
+  mq: ["database"],
+  os: ["fundamentals"],
+  distributed: ["database", "mq", "os"],
+  inference: [],
+};
+
+const SYSTEM_PHASES = [
+  { id: "s1", title: "阶段 1 · 基础与网络", trackIds: ["fundamentals", "network"] },
+  { id: "s2", title: "阶段 2 · 数据与异步", trackIds: ["database", "mq"] },
+  { id: "s3", title: "阶段 3 · 操作系统与分布式", trackIds: ["os", "distributed"] },
+  { id: "s4", title: "阶段 4 · AI Infra 推理系统", trackIds: ["inference"] },
+];
+
+async function systemDesignPlan() {
+  const [roadmap, planRaw, bankRaw, studyStore, coachCache] = await Promise.all([
+    loadSystemDesignRoadmap(),
+    readFile(path.join(AI_INFRA_DIR, "plan.json"), "utf8"),
+    readFile(path.join(AI_INFRA_DIR, "question-bank.json"), "utf8"),
+    readStudyStore(),
+    readCoachPlanCache("system"),
+  ]);
+  const learningPlan = JSON.parse(planRaw);
+  const bank = JSON.parse(bankRaw);
+  const today = beijingDay();
+  const tracks = roadmap.tracks || [];
+  const trackById = new Map(tracks.map((track) => [track.id, track]));
+  const trackName = (id) => String(trackById.get(id)?.shortTitle || trackById.get(id)?.title || id);
+  const records = Object.values(studyStore?.items || {});
+  const recordByLesson = new Map();
+  const recordByTrack = new Map();
+  for (const record of records) {
+    if (record.subject !== "system") continue;
+    const id = String(record.id || "");
+    if (id.startsWith("track:")) recordByTrack.set(id.slice(6), record);
+    else recordByLesson.set(id, record);
+  }
+  const questionsByLesson = new Map();
+  for (const item of bank.items || []) {
+    const lessonId = String(item.lessonId || "");
+    if (!questionsByLesson.has(lessonId)) questionsByLesson.set(lessonId, []);
+    questionsByLesson.get(lessonId).push(item);
+  }
+  const topicCounts = new Map();
+  const idToName = new Map();
+  const pools = new Map();
+  const lessonsOrdered = [];
+  let previousTitle = null;
+  for (const stage of learningPlan.stages || []) {
+    for (const lesson of stage.lessons || []) {
+      const lessonId = String(lesson.id || "");
+      const title = String(lesson.title || lessonId);
+      const points = Array.isArray(lesson.points) ? lesson.points : [];
+      const learned = normalizeLearnedPoints(lesson.progress?.learnedPoints).filter(
+        (value) => value >= 1 && value <= points.length,
+      );
+      const record = recordByLesson.get(lessonId);
+      const recordSolved =
+        record && (record.status === "solved" || record.status === "mastered");
+      const done = lesson.status === "done" || recordSolved ? points.length : learned.length;
+      topicCounts.set(title, { name: title, total: points.length, done });
+      idToName.set(lessonId, [title]);
+      const pool = [];
+      points.forEach((point, index) => {
+        const pointIndex = index + 1;
+        if (!learned.includes(pointIndex)) {
+          pool.push({
+            uid: `system:${lessonId}:p${pointIndex}`,
+            kind: "system",
+            lessonId,
+            pointIndex,
+            title: `学习点 ${pointIndex}`,
+            label: `${title} · 学习点 ${pointIndex}：${String(point).slice(0, 70)}`,
+          });
+        }
+      });
+      for (const question of questionsByLesson.get(lessonId) || []) {
+        pool.push({
+          uid: `system:${lessonId}:q${question.id}`,
+          kind: "system",
+          lessonId,
+          questionId: String(question.id || ""),
+          title: String(question.title || ""),
+          label: `${title} · 练习 ${question.id} ${question.title || ""}`,
+        });
+      }
+      pools.set(title, pool);
+      lessonsOrdered.push({
+        id: lessonId,
+        title,
+        stageTitle: String(stage.title || ""),
+        requires: previousTitle ? [previousTitle] : [],
+        total: points.length,
+        done,
+      });
+      previousTitle = title;
+    }
+  }
+  const studyByLesson = collectStudyByTopic(records, "system", idToName);
+  const studyByTrack = new Map();
+  for (const [trackId, record] of recordByTrack.entries()) {
+    const active =
+      record.status !== "todo" ||
+      Number(record.askCount) > 0 ||
+      Number(record.mastery) > 0 ||
+      Number(record.timeSec) > 0;
+    if (!active) continue;
+    studyByTrack.set(trackName(trackId), {
+      studied: 1,
+      mastered: Number(record.mastery) >= 4 ? 1 : 0,
+      asks: Number(record.askCount) || 0,
+      timeSec: Number(record.timeSec) || 0,
+      masterySum: Number(record.mastery) || 0,
+      masteryCount: Number(record.mastery) > 0 ? 1 : 0,
+    });
+  }
+  const inferenceTrack = trackById.get("inference");
+  const inferenceTotal = lessonsOrdered.reduce((sum, lesson) => sum + lesson.total, 0);
+  const inferenceDone = lessonsOrdered.reduce(
+    (sum, lesson) => sum + Math.min(lesson.done, lesson.total),
+    0,
+  );
+  const trackStats = new Map();
+  for (const track of tracks) {
+    const name = trackName(track.id);
+    if (track.id === "inference") {
+      trackStats.set(name, {
+        name,
+        total: inferenceTotal,
+        done: inferenceDone,
+        studies: collectStudyByTopic(records, "system", idToName).get(`${name}`) || null,
+      });
+    } else {
+      const learned = studyByTrack.get(name);
+      const solved =
+        learned && (learned.mastered > 0 || (learned.studied > 0 && learned.masterySum / Math.max(1, learned.masteryCount) >= 4));
+      trackStats.set(name, {
+        name,
+        total: (track.topics || []).length,
+        done: solved ? (track.topics || []).length : 0,
+        studies: learned || null,
+      });
+    }
+  }
+  const roadmapPhases = SYSTEM_PHASES.map((phase) => ({
+    id: phase.id,
+    title: phase.title,
+    topics: phase.trackIds
+      .filter((id) => trackById.has(id))
+      .map((trackId) => {
+        const track = trackById.get(trackId);
+        const name = trackName(trackId);
+        const stat = trackStats.get(name) || { name, total: 0, done: 0 };
+        const learned = stat.studies;
+        const base = makeTopicStats(stat, learned);
+        const requirements = SYSTEM_TRACK_REQUIRES[trackId] || [];
+        const prereqStatus = requirements.map((id) => {
+          const prerequisiteName = trackName(id);
+          const prerequisite = trackStats.get(prerequisiteName);
+          const prerequisiteStudy = studyByTrack.get(prerequisiteName);
+          return {
+            name: prerequisiteName,
+            done: Number(prerequisite?.done || 0),
+            studied: Number(prerequisiteStudy?.studied || 0),
+            satisfied:
+              Number(prerequisite?.done || 0) > 0 ||
+              Number(prerequisiteStudy?.studied || 0) > 0,
+          };
+        });
+        return {
+          name,
+          trackId,
+          requires: requirements.map((id) => trackName(id)),
+          prereqStatus,
+          unlocked: prereqStatus.every((item) => item.satisfied),
+          ...base,
+          target: Math.max(1, base.total),
+        };
+      }),
+  }));
+  const unlockedLessons = [];
+  for (const lesson of lessonsOrdered) {
+    const prerequisites = lesson.requires.map((name) => topicCounts.get(name));
+    const unlocked = prerequisites.every((item) => {
+      const total = Number(item?.total || 0);
+      return total > 0 && Number(item?.done || 0) >= total;
+    });
+    if (unlocked) {
+      const stat = topicCounts.get(lesson.title);
+      const learned = studyByLesson.get(lesson.title);
+      const base = makeTopicStats(stat, learned);
+      unlockedLessons.push({
+        name: lesson.title,
+        requires: lesson.requires,
+        unlocked,
+        ...base,
+        target: Math.max(1, base.total),
+        lessonId: lesson.id,
+      });
+    }
+  }
+  const weakTopics = computeFocusAndWeak(unlockedLessons, studyByLesson);
+  const preferred = unlockedLessons.filter((topic) => topic.done < topic.total);
+  let focusTopics = (preferred.length ? preferred : unlockedLessons).slice(0, 2);
+  if (weakTopics.length && !focusTopics.some((topic) => topic.name === weakTopics[0].name)) {
+    if (focusTopics.length >= 2) focusTopics[1] = weakTopics[0];
+    else focusTopics.push(weakTopics[0]);
+  }
+  const coachDailyPlan = Array.isArray(coachCache?.plan?.dailyPlan)
+    ? coachCache.plan.dailyPlan
+    : [];
+  const coachMinutes = coachDailyPlan.reduce(
+    (sum, item) => sum + (Number(item?.minutes) || 0),
+    0,
+  );
+  let dailyMinutes = coachMinutes > 0 ? Math.min(240, coachMinutes) : 60;
+  let dailyCount = clampInt(Math.round(dailyMinutes / 20), 1, 5, 2);
+  if (weakTopics.length) dailyCount = Math.max(1, dailyCount - 1);
+  const focusNames = focusTopics.map((topic) => topic.name);
+  const otherNames = unlockedLessons
+    .map((topic) => topic.name)
+    .filter((name) => !focusNames.includes(name));
+  const week = buildWeekPlanForSubject({
+    subject: "system",
+    focusNames,
+    otherNames,
+    pools,
+    dailyCount,
+    today,
+    studyRecords: records,
+  });
+  const adjustments = [
+    `每日目标 ${dailyCount} 个学习点/练习 · 约 ${dailyMinutes} 分钟${coachMinutes > 0 ? "（参考 AI 教练每日计划）" : "（默认节奏）"}`,
+  ];
+  if (focusTopics.length) {
+    adjustments.push(
+      `当前章节重点：${focusTopics
+        .map((topic) => `${topic.name}（学习点 ${topic.done}/${topic.total}）`)
+        .join(" → ")}`,
+    );
+  }
+  if (weakTopics.length) {
+    adjustments.push(
+      `最近在 ${weakTopics.map((topic) => topic.name).join("、")} 提问较多且掌握度偏低：今天减少新内容，先复盘笔记与例题`,
+    );
+  }
+  if (week[0]?.reviewCount) adjustments.push(`今天有 ${week[0].reviewCount} 个到期复习`);
+  const pointsTotal = lessonsOrdered.reduce((sum, lesson) => sum + lesson.total, 0);
+  const pointsDone = lessonsOrdered.reduce(
+    (sum, lesson) => sum + Math.min(lesson.done, lesson.total),
+    0,
+  );
+  const fingerprint = planFingerprint({
+    day: today,
+    subject: "system",
+    done: pointsDone,
+    study: records
+      .filter((record) => record.subject === "system")
+      .map((record) => [record.key, record.status, record.mastery, record.askCount, record.updatedAt || ""])
+      .sort(),
+  });
+  return {
+    subject: "system",
+    title: "系统设计学习计划",
+    total: pointsTotal,
+    done: pointsDone,
+    percent: percentOf(pointsDone, pointsTotal),
+    roadmap: roadmapPhases,
+    topics: [...trackStats.values()].map((stat) => ({
+      name: stat.name,
+      total: stat.total,
+      done: stat.done,
+    })),
+    focusTopics: focusTopics.map((topic) => ({
+      name: topic.name,
+      done: topic.done,
+      total: topic.total,
+      target: topic.target,
+      percent: topic.percent,
+      asks: topic.studies.asks,
+      avgMastery: topic.studies.avgMastery,
+    })),
+    weakTopics: weakTopics.map((topic) => topic.name),
+    dailyCount,
+    dailyMinutes,
+    todayPlan: week[0],
     week,
     adjustments,
     fingerprint,
@@ -2476,15 +3363,20 @@ async function coachReviewCode(input) {
 
 async function coachPlan(input) {
   const force = Boolean(input?.force);
+  const subject = normalizeCoachSubject(input?.subject);
+  const subjectLabel =
+    { algo: "算法训练", cuda: "CUDA 算子", proof: "数学证明", system: "系统设计" }[subject] ||
+    subject;
   const day = beijingDay();
-  const cached = await readCoachPlanCache();
-  const currentPlan = await algoPlan().catch(() => null);
+  const cached = await readCoachPlanCache(subject);
+  const currentPlan = await getSubjectPlan(subject).catch(() => null);
   const fingerprint = currentPlan?.fingerprint || "";
   if (!force && cached && cached.date === day && cached.plan) {
     const same = cached.fingerprint === fingerprint;
     const age = Date.now() - Date.parse(cached.generatedAt || 0);
     if (same || age < 120000) {
       return {
+        subject,
         date: day,
         generatedAt: cached.generatedAt || null,
         cached: true,
@@ -2496,12 +3388,18 @@ async function coachPlan(input) {
   }
   const [progress, study, plan] = await Promise.all([
     progressOverview({ days: 30 }),
-    studyOverview({}),
+    studyOverview({ subject }),
     Promise.resolve(currentPlan),
   ]);
   const summary = progress.summary;
   const weakRecords = study.items
-    .filter((record) => record.askCount > 0 || (record.mastery > 0 && record.mastery <= 2) || (record.codeQuality > 0 && record.codeQuality <= 2))
+    .filter(
+      (record) =>
+        record.askCount > 0 ||
+        (record.mastery > 0 && record.mastery <= 2) ||
+        (record.codeQuality > 0 && record.codeQuality <= 2) ||
+        record.status === "review",
+    )
     .slice(0, 25)
     .map((record) => ({
       subject: record.subject,
@@ -2515,9 +3413,78 @@ async function coachPlan(input) {
       due: record.review?.nextAt || null,
       notes: (record.notes || []).slice(0, 2).map((note) => String(note.text || "").slice(0, 160)),
     }));
+  const subjectStats = {};
+  for (const record of study.items) {
+    const entry = subjectStats[record.subject] || { items: 0, timeSec: 0, asks: 0, mastered: 0 };
+    entry.items += 1;
+    entry.timeSec += Number(record.timeSec) || 0;
+    entry.asks += Number(record.askCount) || 0;
+    if (record.status === "mastered") entry.mastered += 1;
+    subjectStats[record.subject] = entry;
+  }
+  const planSummary = plan && {
+    title: plan.title,
+    total: plan.total,
+    done: plan.done,
+    percent: plan.percent,
+    dailyCount: plan.dailyCount,
+    dailyMinutes: plan.dailyMinutes,
+    focusTopics: plan.focusTopics,
+    weakTopics: plan.weakTopics,
+    adjustments: plan.adjustments,
+    activeMonth: plan.activeMonth,
+    activeTheme: plan.months?.[plan.activeMonthIndex]?.theme,
+    todayPlan: plan.todayPlan && {
+      day: plan.todayPlan.day,
+      weekday: plan.todayPlan.weekday,
+      topics: (plan.todayPlan.topics || []).map((group) => ({
+        topic: group.topic,
+        count: group.count,
+        problems: (group.problems || []).map((item) => item.pid || item.label || item.id),
+      })),
+      reviewCount: plan.todayPlan.reviewCount,
+    },
+    week: (plan.week || []).map((item) => ({
+      day: item.day,
+      weekday: item.weekday,
+      topics: (item.topics || []).map((group) => ({
+        topic: group.topic,
+        count: group.count,
+      })),
+      reviewCount: item.reviewCount,
+    })),
+    roadmap: (plan.roadmap || []).map((phase) => ({
+      title: phase.title,
+      topics: phase.topics.map((topic) => ({
+        name: topic.name,
+        unlocked: topic.unlocked,
+        requires: topic.requires,
+        done: topic.done,
+        total: topic.total,
+        target: topic.target,
+        studied: topic.studies?.studied || 0,
+        asks: topic.studies?.asks || 0,
+        avgMastery: topic.studies?.avgMastery || 0,
+      })),
+    })),
+    months: plan.months?.map((month) => ({
+      month: month.month,
+      theme: month.theme,
+      done: month.done,
+      total: month.total,
+    })),
+  };
   const payload = {
     date: day,
-    algo: {
+    subject,
+    subjectLabel,
+    plan: planSummary,
+    studyStats: subjectStats,
+    dueCount: study.due.length,
+    records: weakRecords,
+  };
+  if (subject === "algo") {
+    payload.algoProgress = {
       done: summary.algo.done,
       total: summary.algo.total,
       route: summary.algo.route && {
@@ -2526,75 +3493,16 @@ async function coachPlan(input) {
         next: summary.algo.route.next,
       },
       topics: (summary.algo.topics || []).slice(0, 15),
-      plan: plan && {
-        activeMonth: plan.activeMonth,
-        activeTheme: plan.months?.[plan.activeMonthIndex]?.theme,
-        focusTopics: plan.focusTopics,
-        weakTopics: plan.weakTopics,
-        dailyCount: plan.dailyCount,
-        dailyMinutes: plan.dailyMinutes,
-        todayPlan: plan.todayPlan && {
-          day: plan.todayPlan.day,
-          topics: (plan.todayPlan.topics || []).map((group) => ({
-            topic: group.topic,
-            count: group.count,
-            problems: (group.problems || []).map((item) => item.pid),
-          })),
-          reviewCount: plan.todayPlan.reviewCount,
-        },
-        week: (plan.week || []).map((item) => ({
-          day: item.day,
-          weekday: item.weekday,
-          topics: (item.topics || []).map((group) => ({
-            topic: group.topic,
-            count: group.count,
-          })),
-          reviewCount: item.reviewCount,
-        })),
-        adjustments: plan.adjustments,
-        roadmap: (plan.roadmap || []).map((phase) => ({
-          title: phase.title,
-          topics: phase.topics.map((topic) => ({
-            name: topic.name,
-            unlocked: topic.unlocked,
-            requires: topic.requires,
-            done: topic.done,
-            total: topic.total,
-            target: topic.target,
-            studied: topic.studies.studied,
-            asks: topic.studies.asks,
-            avgMastery: topic.studies.avgMastery,
-          })),
-        })),
-        months: plan.months?.map((month) => ({
-          month: month.month,
-          theme: month.theme,
-          done: month.done,
-          total: month.total,
-        })),
-      },
-    },
-    cuda: summary.cuda && { done: summary.cuda.done, total: summary.cuda.total, groups: summary.cuda.groups },
-    system: {
-      learning: summary.learning && {
-        pointsLearned: summary.learning.pointsLearned,
-        pointsTotal: summary.learning.pointsTotal,
-        categories: summary.learning.categories,
-      },
-    },
-    mathProof: summary.mathProof,
-    studyStats: study.stats.bySubject,
-    dueCount: study.due.length,
-    records: weakRecords,
-  };
+    };
+  }
   const raw = await callCoachModel(
     [
       {
         role: "system",
         content: [
-          "你是学习规划教练，负责根据学生的真实学习行为（提问频率与深度、掌握度、代码质量、用时、复习到期）评估基础，并持续调整学习计划：每日做什么 topic、几道题、每周重点、每月主题节奏。",
+          `你是${subjectLabel}的学习规划教练，负责根据学生的真实学习行为（提问频率与深度、掌握度、代码质量、用时、复习到期）评估基础，并持续调整学习计划：每日做什么 topic、几道题、每周重点、阶段/月份节奏。`,
           "不要只看完成数量：提问很多且掌握度低说明基础薄弱，需要减少新题、补前置和安排复习；提问少且掌握度高可以加速或跳过已掌握主题。",
-          "参考输入中的 current todayPlan/week 与 topic roadmap，给出具体的每日/每周调整建议，并保持 topic 之间的先修顺序。",
+          "参考输入中的 plan.todayPlan / plan.week / plan.roadmap，给出具体的每日/每周调整建议，并保持 topic 之间的先修顺序。",
           "只输出一个 JSON 对象，不要输出其他文字：",
           '{"foundation":{"level":"入门|基础|进阶|熟练","score":0,"evidence":["..."]},"weakTopics":["..."],"strengths":["..."],"monthAdjustments":[{"month":"YYYY-MM","suggestion":"..."}],"weeklyAdjustments":[{"day":"YYYY-MM-DD","suggestion":"..."}],"dailyPlan":[{"task":"...","minutes":20}],"reviewAdvice":["..."],"summary":"中文 Markdown 总结与总体建议"}',
           "控制篇幅：evidence 最多 4 条，weakTopics 最多 6 个，strengths 最多 3 个，monthAdjustments 最多 5 条，weeklyAdjustments 最多 7 条（对应未来 7 天），dailyPlan 最多 3 条，reviewAdvice 最多 3 条，summary 300 字以内。",
@@ -2678,13 +3586,13 @@ async function coachPlan(input) {
   try {
     await mkdir(COACH_DIR, { recursive: true });
     await writeTextAtomic(
-      COACH_PLAN_FILE,
+      coachPlanFile(subject),
       `${JSON.stringify({ date: day, generatedAt, fingerprint, plan: planResult }, null, 2)}\n`,
     );
   } catch {
     /* cache is best-effort */
   }
-  return { date: day, generatedAt, cached: false, stale: false, fingerprint, plan: planResult };
+  return { subject, date: day, generatedAt, cached: false, stale: false, fingerprint, plan: planResult };
 }
 
 function normalizeLearnedPoints(values) {
@@ -3568,6 +4476,7 @@ function createRouteHandlers(connection) {
     algoTest: withPost(algoTest),
     algoSubmit: withPost(algoSubmit),
     cudaOverview: withRequest(async () => cudaOverview()),
+    cudaPlan: withRequest(async () => cudaPlan()),
     cudaProblems: withRequest(async (params) => cudaProblems(params)),
     cudaProblem: withRequest(async (params) => cudaProblem(params)),
     cudaEditor: withRequest(async (params) => cudaEditor(params)),
@@ -3577,8 +4486,10 @@ function createRouteHandlers(connection) {
     cudaToggle: withPost(cudaToggle),
     aiInfra: withRequest(async () => aiInfraOverview()),
     mathProof: withRequest(async () => mathProofOverview()),
+    mathProofPlan: withRequest(async () => mathProofPlan()),
     mathProofToggle: withPost(mathProofToggle),
     systemDesign: withRequest(async () => systemDesignOverview()),
+    systemDesignPlan: withRequest(async () => systemDesignPlan()),
     progress: withRequest(async (params) => progressOverview(params)),
     coach: withPost(coachAdvice),
     studyOverview: withRequest(async (params) => studyOverview(params)),
@@ -3635,6 +4546,7 @@ export function apply(ctx) {
       ["/algo/test", handlers.algoTest],
       ["/algo/submit", handlers.algoSubmit],
       ["/cuda/overview", handlers.cudaOverview],
+      ["/cuda/plan", handlers.cudaPlan],
       ["/cuda/problems", handlers.cudaProblems],
       ["/cuda/problem", handlers.cudaProblem],
       ["/cuda/editor", handlers.cudaEditor],
@@ -3644,8 +4556,10 @@ export function apply(ctx) {
       ["/cuda/toggle", handlers.cudaToggle],
       ["/ai-infra", handlers.aiInfra],
       ["/math-proof", handlers.mathProof],
+      ["/math-proof/plan", handlers.mathProofPlan],
       ["/math-proof/toggle", handlers.mathProofToggle],
       ["/system-design", handlers.systemDesign],
+      ["/system-design/plan", handlers.systemDesignPlan],
       ["/progress", handlers.progress],
       ["/coach", handlers.coach],
       ["/study/overview", handlers.studyOverview],
@@ -3694,6 +4608,7 @@ export const __internal = {
   algoComplete,
   algoToggle,
   cudaOverview,
+  cudaPlan,
   cudaProblems,
   cudaProblem,
   cudaEditor,
@@ -3702,9 +4617,11 @@ export const __internal = {
   cudaToggle,
   aiInfraOverview,
   mathProofOverview,
+  mathProofPlan,
   mathProofToggle,
   mathProofProgress,
   systemDesignOverview,
+  systemDesignPlan,
   progressOverview,
   coachAdvice,
   studyOverview,

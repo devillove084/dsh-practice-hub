@@ -1,8 +1,8 @@
 # dsh-practice-hub
 
-DSH 的学习中心面板。侧栏的「学习中心」入口统一展示：
+DSH 的学习中心面板。侧栏的「学习中心」入口统一展示 5 个并行页签：**算法训练 / CUDA 算子 / 数学证明 / 系统设计 / 进度**。
 
-- 学习计划（合并原学习路线与 12 个月计划）：
+- 算法训练（合并原学习路线与 12 个月计划）：
   - 仅保留洛谷题库（18,352 题）；已剔除 AcWing / POJ
   - 全部洛谷题目完成分类：22 个算法主题 + 未分类（仅来源标签的题目），页面展示分类覆盖情况
   - **主题先修路线**：7 个阶段、22 个算法主题 + 未分类，每个主题声明前置主题（如 语言入门 → 基础算法 → 线性数据结构 → 搜索 → 图论/树/DP/数学 → 进阶专题）；未满足前置的主题显示锁定与「先学」列表
@@ -27,7 +27,12 @@ DSH 的学习中心面板。侧栏的「学习中心」入口统一展示：
   - 编辑器支持「AI 评代码」：从正确性、边界、复杂度、可读性点评代码并记录质量分
   - 复习评级（重来/困难/一般/熟练）按间隔重复安排下次复习；笔记同步导出到 `/root/study/learning/practice-notes/<科目>/`
   - 原始记录保存在 `/root/.dsh/practice-hub/study-records.json`
-- 学习计划页含「AI 教练评估与计划调整」：结合各科进度、提问频率、掌握度、代码质量、用时与到期复习，评估基础水平（入门/基础/进阶/熟练 + 证据）并给出薄弱主题、每日计划、**本周每日调整**、月份调整与复习建议（缓存 `/root/.dsh/practice-hub/coach-plan.json`，带数据指纹用于自动重算）
+- 四个训练页签（算法训练 / CUDA 算子 / 数学证明 / 系统设计）都内置同款的 **动态训练计划**：今日计划、未来 7 天、先修路线、调整说明，以及「AI 教练评估与计划调整」卡片；计划按做题/学习档案自动重算，AI 评估在数据指纹变化后自动重算（2 分钟节流）
+  - 算法训练：`/algo/plan`，缓存 `coach-plan.json`
+  - CUDA 算子：`/cuda/plan`（阶段：基础算子 → GEMM/矩阵 → Attention/推理 / 状态递推），缓存 `coach-plan-cuda.json`
+  - 数学证明：`/math-proof/plan`（按 Book of Proof 章节线性先修，完成后解锁下一章），缓存 `coach-plan-proof.json`
+  - 系统设计：`/system-design/plan`（7 个方向先修路线 + AI Infra 推理系统章节），缓存 `coach-plan-system.json`
+  - 每个页签的每道题/每小节都共享同一份学习档案与 AI 教练面板（提问、笔记、掌握度、代码质量、时长、复习安排）
 - 进度：Context Insights 风格的进度看板（KPI、AI 学习教练、待复习与学习记录、学习趋势柱状图、科目与分类进度、章节进度、今日三题与最近动态）
   - 分类进度：洛谷全部算法标签统计（含未分类与覆盖率）、算子方向（按题库归组）、系统设计方向进度、数学证明阶段进度；另有算法路线各阶段进度与下一题推荐
   - 数学证明纳入科目进度、学习趋势与活跃天数/连续打卡统计
@@ -48,6 +53,9 @@ DSH 的学习中心面板。侧栏的「学习中心」入口统一展示：
 - `/dsh-practice-hub/api/algo/submit`
 - `/dsh-practice-hub/api/algo/toggle`
 - `/dsh-practice-hub/api/cuda/overview`
+- `/dsh-practice-hub/api/cuda/plan`
+- `/dsh-practice-hub/api/math-proof/plan`
+- `/dsh-practice-hub/api/system-design/plan`
 - `/dsh-practice-hub/api/cuda/problems`
 - `/dsh-practice-hub/api/cuda/problem`
 - `/dsh-practice-hub/api/cuda/editor`
