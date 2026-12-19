@@ -246,6 +246,72 @@ const TRAINING_PLAN_12M = {
   ],
 };
 
+const ALGO_TOPIC_ROADMAP = [
+  {
+    id: "p1",
+    title: "阶段 1 · 语言与基础算法",
+    topics: [
+      { name: "语言入门", requires: [] },
+      { name: "基础算法", requires: ["语言入门"] },
+    ],
+  },
+  {
+    id: "p2",
+    title: "阶段 2 · 线性数据结构与搜索",
+    topics: [
+      { name: "线性数据结构", requires: ["基础算法"] },
+      { name: "搜索", requires: ["线性数据结构"] },
+    ],
+  },
+  {
+    id: "p3",
+    title: "阶段 3 · 图论与树",
+    topics: [
+      { name: "图论", requires: ["搜索"] },
+      { name: "树论", requires: ["图论"] },
+      { name: "树形数据结构", requires: ["树论", "基础算法"] },
+    ],
+  },
+  {
+    id: "p4",
+    title: "阶段 4 · 动态规划",
+    topics: [
+      { name: "动态规划 DP", requires: ["搜索", "基础算法"] },
+      { name: "动态规划优化", requires: ["动态规划 DP"] },
+      { name: "组合优化", requires: ["动态规划 DP"] },
+    ],
+  },
+  {
+    id: "p5",
+    title: "阶段 5 · 数学基础",
+    topics: [
+      { name: "数学", requires: ["语言入门"] },
+      { name: "数论", requires: ["数学"] },
+      { name: "组合数学", requires: ["数学", "动态规划 DP"] },
+      { name: "概率论", requires: ["数学"] },
+      { name: "博弈论", requires: ["组合数学", "动态规划 DP"] },
+    ],
+  },
+  {
+    id: "p6",
+    title: "阶段 6 · 进阶专题",
+    topics: [
+      { name: "字符串", requires: ["基础算法", "线性数据结构"] },
+      { name: "计算几何", requires: ["数学", "基础算法"] },
+      { name: "线性代数", requires: ["数学"] },
+      { name: "多项式", requires: ["数学", "数论"] },
+      { name: "微积分", requires: ["数学"] },
+      { name: "群论", requires: ["数学", "线性代数"] },
+      { name: "其它技巧", requires: ["基础算法", "搜索", "动态规划 DP"] },
+    ],
+  },
+  {
+    id: "p7",
+    title: "阶段 7 · 综合与查漏补缺",
+    topics: [{ name: "未分类", requires: ["基础算法"] }],
+  },
+];
+
 function addMonthsToYm(ym, delta) {
   const [year, month] = String(ym).split("-").map(Number);
   const total = year * 12 + (month - 1) + delta;
@@ -922,15 +988,41 @@ function algoRoute() {
   return withAlgoDb((db) => buildAlgoRoute(db));
 }
 
-async function algoPlan() {
-  const topicMap = await luoguTopicMap();
-  return withAlgoDb((db) => buildAlgoPlan(db, topicMap));
+function topicsSize(set) {
+  return set && typeof set.size === "number" ? set.size : 0;
 }
 
-function buildAlgoPlan(db, topicMap) {
+function planFingerprint(parts) {
+  const text = JSON.stringify(parts);
+  let hash = 5381;
+  for (let index = 0; index < text.length; index += 1) {
+    hash = ((hash * 33) ^ text.charCodeAt(index)) >>> 0;
+  }
+  return hash.toString(16);
+}
+
+async function readCoachPlanCache() {
+  try {
+    return JSON.parse(await readFile(COACH_PLAN_FILE, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+async function algoPlan() {
+  const topicMap = await luoguTopicMap();
+  const studyStore = await readStudyStore();
+  const coachCache = await readCoachPlanCache();
+  return withAlgoDb((db) => buildAlgoPlan(db, topicMap, studyStore, coachCache));
+}
+
+function buildAlgoPlan(db, topicMap, studyStore, coachCache) {
   const rows = db
-    .prepare("SELECT tags, done FROM problems WHERE platform = 'luogu'")
+    .prepare(
+      "SELECT pid, title, difficulty, tags, done FROM problems WHERE platform = 'luogu'",
+    )
     .all();
+  const today = beijingDay();
   const months = TRAINING_PLAN_12M.months.map((definition, index) => ({
     index: index + 1,
     month: addMonthsToYm(TRAINING_PLAN_12M.startMonth, index),
@@ -950,6 +1042,8 @@ function buildAlgoPlan(db, topicMap) {
   let classified = 0;
   let unclassified = 0;
   const topicCounts = new Map();
+  const problems = [];
+  const problemByPid = new Map();
   for (const row of rows) {
     let tags = [];
     try {
@@ -976,7 +1070,8 @@ function buildAlgoPlan(db, topicMap) {
     } else {
       classified += 1;
     }
-    for (const top of tops) {
+    const topicList = [...tops];
+    for (const top of topicList) {
       const entry = topicCounts.get(top) || { name: top, total: 0, done: 0 };
       entry.total += 1;
       if (row.done) entry.done += 1;
@@ -985,11 +1080,21 @@ function buildAlgoPlan(db, topicMap) {
     if (monthIndex === null) monthIndex = months.length - 1;
     months[monthIndex].total += 1;
     if (row.done) months[monthIndex].done += 1;
+    const item = {
+      pid: String(row.pid),
+      title: String(row.title || ""),
+      difficulty: Number(row.difficulty ?? 0),
+      done: Boolean(row.done),
+      tops: topicList,
+    };
+    problems.push(item);
+    problemByPid.set(item.pid, item);
   }
   const topics = [...topicCounts.values()].sort(
     (left, right) => right.total - left.total || left.name.localeCompare(right.name),
   );
-  const todayMonth = beijingDay().slice(0, 7);
+  const topicInfo = new Map(topics.map((item) => [item.name, item]));
+  const todayMonth = today.slice(0, 7);
   let activeMonthIndex = months.findIndex((month) => month.month === todayMonth);
   if (activeMonthIndex < 0) {
     activeMonthIndex =
@@ -1009,6 +1114,282 @@ function buildAlgoPlan(db, topicMap) {
   }
   const total = months.reduce((sum, month) => sum + month.total, 0);
   const done = months.reduce((sum, month) => sum + month.done, 0);
+
+  const studyByTopic = new Map();
+  const studyRecords = Object.values(studyStore?.items || {});
+  for (const record of studyRecords) {
+    if (record.subject !== "algo") continue;
+    const pid = String(record.id || "").replace(/^luogu:/, "");
+    const problem = problemByPid.get(pid);
+    if (!problem) continue;
+    const active =
+      record.status !== "todo" ||
+      Number(record.askCount) > 0 ||
+      Number(record.mastery) > 0 ||
+      Number(record.timeSec) > 0;
+    if (!active) continue;
+    for (const top of problem.tops) {
+      const entry = studyByTopic.get(top) || {
+        studied: 0,
+        mastered: 0,
+        asks: 0,
+        timeSec: 0,
+        masterySum: 0,
+        masteryCount: 0,
+      };
+      entry.studied += 1;
+      if (Number(record.mastery) >= 4) entry.mastered += 1;
+      entry.asks += Number(record.askCount) || 0;
+      entry.timeSec += Number(record.timeSec) || 0;
+      if (Number(record.mastery) > 0) {
+        entry.masterySum += Number(record.mastery);
+        entry.masteryCount += 1;
+      }
+      studyByTopic.set(top, entry);
+    }
+  }
+
+  const roadmap = ALGO_TOPIC_ROADMAP.map((phase) => ({
+    id: phase.id,
+    title: phase.title,
+    topics: phase.topics.map((definition) => {
+      const stat = topicInfo.get(definition.name) || {
+        name: definition.name,
+        total: 0,
+        done: 0,
+      };
+      const learned = studyByTopic.get(definition.name) || {
+        studied: 0,
+        mastered: 0,
+        asks: 0,
+        timeSec: 0,
+        masterySum: 0,
+        masteryCount: 0,
+      };
+      const prereqStatus = (definition.requires || []).map((name) => {
+        const prerequisite = topicInfo.get(name);
+        const prerequisiteStudy = studyByTopic.get(name);
+        return {
+          name,
+          done: Number(prerequisite?.done || 0),
+          studied: Number(prerequisiteStudy?.studied || 0),
+          satisfied:
+            Number(prerequisite?.done || 0) > 0 ||
+            Number(prerequisiteStudy?.studied || 0) > 0,
+        };
+      });
+      const unlocked = prereqStatus.every((item) => item.satisfied);
+      const target = Math.min(
+        stat.total,
+        Math.max(6, Math.round(stat.total * 0.02)),
+      );
+      return {
+        name: definition.name,
+        requires: definition.requires || [],
+        prereqStatus,
+        unlocked,
+        total: stat.total,
+        done: stat.done,
+        percent: percentOf(stat.done, stat.total),
+        target,
+        studies: {
+          studied: learned.studied,
+          mastered: learned.mastered,
+          asks: learned.asks,
+          timeSec: learned.timeSec,
+          avgMastery:
+            learned.masteryCount > 0
+              ? Number((learned.masterySum / learned.masteryCount).toFixed(1))
+              : 0,
+        },
+      };
+    }),
+  }));
+  const unlockedTopics = roadmap.flatMap((phase) =>
+    phase.topics.filter((topic) => topic.unlocked && topic.total > 0),
+  );
+  const weakTopics = unlockedTopics.filter(
+    (topic) =>
+      topic.studies.asks >= 2 &&
+      (topic.studies.avgMastery <= 2 ||
+        (topic.studies.studied > 0 && topic.studies.mastered === 0)),
+  );
+  const preferred = unlockedTopics.filter((topic) => topic.done < topic.target);
+  const fallback = unlockedTopics.filter((topic) => topic.done < topic.total);
+  let focusTopics = (preferred.length ? preferred : fallback).slice(0, 2);
+  if (weakTopics.length && !focusTopics.some((topic) => topic.name === weakTopics[0].name)) {
+    if (focusTopics.length >= 2) focusTopics[1] = weakTopics[0];
+    else focusTopics.push(weakTopics[0]);
+  }
+  if (!focusTopics.length && unlockedTopics.length) {
+    focusTopics = unlockedTopics.slice(0, 1);
+  }
+
+  const coachDailyPlan = Array.isArray(coachCache?.plan?.dailyPlan)
+    ? coachCache.plan.dailyPlan
+    : [];
+  const coachMinutes = coachDailyPlan.reduce(
+    (sum, item) => sum + (Number(item?.minutes) || 0),
+    0,
+  );
+  let dailyMinutes = coachMinutes > 0 ? Math.min(240, coachMinutes) : 60;
+  let dailyCount = clampInt(Math.round(dailyMinutes / 15), 2, 8, 4);
+  if (weakTopics.length > 0) {
+    dailyCount = Math.max(2, dailyCount - 1);
+    dailyMinutes = Math.max(30, dailyMinutes - 15);
+  }
+
+  const problemsByTopic = new Map();
+  for (const problem of problems) {
+    if (problem.done) continue;
+    for (const top of problem.tops) {
+      if (!problemsByTopic.has(top)) problemsByTopic.set(top, []);
+      problemsByTopic.get(top).push(problem);
+    }
+  }
+  const sortProblem = (left, right) => {
+    const leftDifficulty = left.difficulty || 99;
+    const rightDifficulty = right.difficulty || 99;
+    if (leftDifficulty !== rightDifficulty) return leftDifficulty - rightDifficulty;
+    const leftP = left.pid.startsWith("P");
+    const rightP = right.pid.startsWith("P");
+    if (leftP !== rightP) return leftP ? -1 : 1;
+    return left.pid.localeCompare(right.pid, "en", { numeric: true });
+  };
+  for (const list of problemsByTopic.values()) list.sort(sortProblem);
+
+  const used = new Set();
+  const takeFromTopics = (names, count) => {
+    let remaining = count;
+    const groups = [];
+    for (const name of names) {
+      if (remaining <= 0) break;
+      const pool = problemsByTopic.get(name) || [];
+      const picked = [];
+      for (const problem of pool) {
+        if (picked.length >= remaining) break;
+        if (used.has(problem.pid)) continue;
+        used.add(problem.pid);
+        picked.push({
+          platform: "luogu",
+          pid: problem.pid,
+          title: problem.title,
+          difficulty: problem.difficulty,
+          difficultyLabel: DIFFICULTY[problem.difficulty] || "未评级",
+          tags: problem.tops,
+        });
+      }
+      if (picked.length > 0) {
+        groups.push({ topic: name, count: picked.length, problems: picked });
+        remaining -= picked.length;
+      }
+    }
+    return { groups, remaining };
+  };
+  const focusNames = focusTopics.map((topic) => topic.name);
+  const otherNames = unlockedTopics
+    .map((topic) => topic.name)
+    .filter((name) => !focusNames.includes(name));
+  const weekdayLabels = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  const week = [];
+  for (let offset = 0; offset < 7; offset += 1) {
+    const day = addDaysToDay(today, offset);
+    const weekday = weekdayLabels[new Date(`${day}T12:00:00+08:00`).getDay()];
+    let groups = [];
+    let wantTotal = dailyCount;
+    if (focusNames.length >= 2) {
+      const wants = [
+        [focusNames[0], Math.ceil(dailyCount / 2)],
+        [focusNames[1], Math.floor(dailyCount / 2)],
+      ];
+      for (const [name, want] of wants) {
+        if (want <= 0) continue;
+        const taken = takeFromTopics([name], want);
+        groups.push(...taken.groups);
+        wantTotal -= taken.groups.reduce((sum, item) => sum + item.count, 0);
+      }
+    } else if (focusNames.length === 1) {
+      const taken = takeFromTopics([focusNames[0]], wantTotal);
+      groups.push(...taken.groups);
+      wantTotal -= taken.groups.reduce((sum, item) => sum + item.count, 0);
+    }
+    if (wantTotal > 0) {
+      const taken = takeFromTopics([...focusNames, ...otherNames], wantTotal);
+      groups.push(...taken.groups);
+    }
+    groups = groups.filter((group) => group.count > 0);
+    const reviewDue = studyRecords
+      .filter(
+        (record) =>
+          record.review?.nextAt &&
+          record.review.nextAt <= day &&
+          record.status !== "mastered",
+      )
+      .map((record) => ({
+        key: record.key,
+        subject: record.subject,
+        title: record.title || record.id,
+        nextAt: record.review.nextAt,
+        mastery: record.mastery || 0,
+      }));
+    week.push({
+      day,
+      weekday,
+      isToday: offset === 0,
+      topics: groups,
+      total: groups.reduce((sum, group) => sum + group.count, 0),
+      reviews: reviewDue.slice(0, 6),
+      reviewCount: reviewDue.length,
+    });
+  }
+  const todayPlan = week[0] || null;
+  const adjustments = [];
+  adjustments.push(
+    `每日目标 ${dailyCount} 题 · 约 ${dailyMinutes} 分钟${coachMinutes > 0 ? "（参考 AI 教练每日计划）" : "（默认节奏，AI 教练评估后自动调整）"}`,
+  );
+  if (focusTopics.length) {
+    adjustments.push(
+      `当前路线重点：${focusTopics
+        .map(
+          (topic) =>
+            `${topic.name}（路线目标 ${topic.done}/${topic.target}，共 ${formatNumber(topic.total)} 题）`,
+        )
+        .join(" → ")}`,
+    );
+  }
+  if (weakTopics.length) {
+    adjustments.push(
+      `最近在 ${weakTopics.map((topic) => topic.name).join("、")} 提问较多且掌握度偏低：今天减少新题量，优先复盘笔记与例题`,
+    );
+  }
+  const dueToday = todayPlan?.reviewCount || 0;
+  if (dueToday > 0) {
+    adjustments.push(`今天有 ${dueToday} 道到期复习，先复习再开新题`);
+  } else if (todayPlan?.topics?.length) {
+    adjustments.push("今天没有到期复习，按路线推进新题");
+  }
+  const activeMonth = months[activeMonthIndex];
+  if (activeMonth) {
+    adjustments.push(
+      `本月主题「${activeMonth.theme}」：已完成 ${activeMonth.done}/${formatNumber(activeMonth.total)}`,
+    );
+  }
+
+  const fingerprint = planFingerprint({
+    day: today,
+    monthDone: months.map((month) => month.done),
+    study: studyRecords
+      .map((record) => [
+        record.key,
+        record.status,
+        record.mastery,
+        record.askCount,
+        record.codeQuality,
+        record.review?.nextAt || "",
+        record.updatedAt || "",
+      ])
+      .sort(),
+  });
   return {
     title: TRAINING_PLAN_12M.title,
     startMonth: TRAINING_PLAN_12M.startMonth,
@@ -1022,11 +1403,29 @@ function buildAlgoPlan(db, topicMap) {
     topics,
     topicCoverage: { total: rows.length, classified, unclassified },
     months,
+    roadmap,
+    focusTopics: focusTopics.map((topic) => ({
+      name: topic.name,
+      done: topic.done,
+      total: topic.total,
+      target: topic.target,
+      percent: topic.percent,
+      asks: topic.studies.asks,
+      avgMastery: topic.studies.avgMastery,
+    })),
+    weakTopics: weakTopics.map((topic) => topic.name),
+    dailyCount,
+    dailyMinutes,
+    todayPlan,
+    week,
+    adjustments,
+    fingerprint,
   };
 }
 
-function topicsSize(set) {
-  return set && typeof set.size === "number" ? set.size : 0;
+function formatNumber(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n.toLocaleString("en-US") : "0";
 }
 
 function algoGroup(params) {
@@ -2078,16 +2477,27 @@ async function coachReviewCode(input) {
 async function coachPlan(input) {
   const force = Boolean(input?.force);
   const day = beijingDay();
-  const cached = await readFile(COACH_PLAN_FILE, "utf8")
-    .then((raw) => JSON.parse(raw))
-    .catch(() => null);
+  const cached = await readCoachPlanCache();
+  const currentPlan = await algoPlan().catch(() => null);
+  const fingerprint = currentPlan?.fingerprint || "";
   if (!force && cached && cached.date === day && cached.plan) {
-    return { date: day, generatedAt: cached.generatedAt || null, cached: true, plan: cached.plan };
+    const same = cached.fingerprint === fingerprint;
+    const age = Date.now() - Date.parse(cached.generatedAt || 0);
+    if (same || age < 120000) {
+      return {
+        date: day,
+        generatedAt: cached.generatedAt || null,
+        cached: true,
+        stale: !same,
+        fingerprint,
+        plan: cached.plan,
+      };
+    }
   }
   const [progress, study, plan] = await Promise.all([
     progressOverview({ days: 30 }),
     studyOverview({}),
-    algoPlan().catch(() => null),
+    Promise.resolve(currentPlan),
   ]);
   const summary = progress.summary;
   const weakRecords = study.items
@@ -2119,6 +2529,43 @@ async function coachPlan(input) {
       plan: plan && {
         activeMonth: plan.activeMonth,
         activeTheme: plan.months?.[plan.activeMonthIndex]?.theme,
+        focusTopics: plan.focusTopics,
+        weakTopics: plan.weakTopics,
+        dailyCount: plan.dailyCount,
+        dailyMinutes: plan.dailyMinutes,
+        todayPlan: plan.todayPlan && {
+          day: plan.todayPlan.day,
+          topics: (plan.todayPlan.topics || []).map((group) => ({
+            topic: group.topic,
+            count: group.count,
+            problems: (group.problems || []).map((item) => item.pid),
+          })),
+          reviewCount: plan.todayPlan.reviewCount,
+        },
+        week: (plan.week || []).map((item) => ({
+          day: item.day,
+          weekday: item.weekday,
+          topics: (item.topics || []).map((group) => ({
+            topic: group.topic,
+            count: group.count,
+          })),
+          reviewCount: item.reviewCount,
+        })),
+        adjustments: plan.adjustments,
+        roadmap: (plan.roadmap || []).map((phase) => ({
+          title: phase.title,
+          topics: phase.topics.map((topic) => ({
+            name: topic.name,
+            unlocked: topic.unlocked,
+            requires: topic.requires,
+            done: topic.done,
+            total: topic.total,
+            target: topic.target,
+            studied: topic.studies.studied,
+            asks: topic.studies.asks,
+            avgMastery: topic.studies.avgMastery,
+          })),
+        })),
         months: plan.months?.map((month) => ({
           month: month.month,
           theme: month.theme,
@@ -2145,11 +2592,12 @@ async function coachPlan(input) {
       {
         role: "system",
         content: [
-          "你是学习规划教练，负责根据学生的真实学习行为（提问频率与深度、掌握度、代码质量、用时、复习到期）评估基础并调整 12 个月训练计划。",
-          "不要只看完成数量：提问很多且掌握度低说明基础薄弱，需要放慢节奏、补前置和安排复习；提问少且掌握度高可以加速。",
+          "你是学习规划教练，负责根据学生的真实学习行为（提问频率与深度、掌握度、代码质量、用时、复习到期）评估基础，并持续调整学习计划：每日做什么 topic、几道题、每周重点、每月主题节奏。",
+          "不要只看完成数量：提问很多且掌握度低说明基础薄弱，需要减少新题、补前置和安排复习；提问少且掌握度高可以加速或跳过已掌握主题。",
+          "参考输入中的 current todayPlan/week 与 topic roadmap，给出具体的每日/每周调整建议，并保持 topic 之间的先修顺序。",
           "只输出一个 JSON 对象，不要输出其他文字：",
-          '{"foundation":{"level":"入门|基础|进阶|熟练","score":0,"evidence":["..."]},"weakTopics":["..."],"strengths":["..."],"monthAdjustments":[{"month":"YYYY-MM","suggestion":"..."}],"dailyPlan":[{"task":"...","minutes":20}],"reviewAdvice":["..."],"summary":"中文 Markdown 总结与总体建议"}',
-          "控制篇幅：evidence 最多 4 条，weakTopics 最多 6 个，strengths 最多 3 个，monthAdjustments 最多 5 条（只列需要调整的月份），dailyPlan 最多 3 条，reviewAdvice 最多 3 条，summary 300 字以内。",
+          '{"foundation":{"level":"入门|基础|进阶|熟练","score":0,"evidence":["..."]},"weakTopics":["..."],"strengths":["..."],"monthAdjustments":[{"month":"YYYY-MM","suggestion":"..."}],"weeklyAdjustments":[{"day":"YYYY-MM-DD","suggestion":"..."}],"dailyPlan":[{"task":"...","minutes":20}],"reviewAdvice":["..."],"summary":"中文 Markdown 总结与总体建议"}',
+          "控制篇幅：evidence 最多 4 条，weakTopics 最多 6 个，strengths 最多 3 个，monthAdjustments 最多 5 条，weeklyAdjustments 最多 7 条（对应未来 7 天），dailyPlan 最多 3 条，reviewAdvice 最多 3 条，summary 300 字以内。",
         ].join("\n"),
       },
       {
@@ -2199,6 +2647,12 @@ async function coachPlan(input) {
               suggestion: cleanText(item?.suggestion, 500),
             }))
           : [],
+        weeklyAdjustments: Array.isArray(parsed.weeklyAdjustments)
+          ? parsed.weeklyAdjustments.map((item) => ({
+              day: cleanText(item?.day, 20),
+              suggestion: cleanText(item?.suggestion, 500),
+            }))
+          : [],
         dailyPlan: Array.isArray(parsed.dailyPlan)
           ? parsed.dailyPlan.map((item) => ({
               task: cleanText(item?.task, 300),
@@ -2215,6 +2669,7 @@ async function coachPlan(input) {
         weakTopics: [],
         strengths: [],
         monthAdjustments: [],
+        weeklyAdjustments: [],
         dailyPlan: [],
         reviewAdvice: [],
         summary: raw,
@@ -2224,12 +2679,12 @@ async function coachPlan(input) {
     await mkdir(COACH_DIR, { recursive: true });
     await writeTextAtomic(
       COACH_PLAN_FILE,
-      `${JSON.stringify({ date: day, generatedAt, plan: planResult }, null, 2)}\n`,
+      `${JSON.stringify({ date: day, generatedAt, fingerprint, plan: planResult }, null, 2)}\n`,
     );
   } catch {
     /* cache is best-effort */
   }
-  return { date: day, generatedAt, cached: false, plan: planResult };
+  return { date: day, generatedAt, cached: false, stale: false, fingerprint, plan: planResult };
 }
 
 function normalizeLearnedPoints(values) {

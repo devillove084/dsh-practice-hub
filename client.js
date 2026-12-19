@@ -1602,29 +1602,34 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       coachPlanLoading,
       coachPlanError,
       onCoach,
+      onOpenProblem,
     }) {
       if (planError && !plan) {
         return h("div", { className: "dph-error" }, planError);
       }
       if (!plan) {
-        return h("div", { className: "dph-empty" }, "读取 12 个月训练计划中…");
+        return h("div", { className: "dph-empty" }, "读取学习计划中…");
       }
       const months = plan.months || [];
       const active = months[plan.activeMonthIndex] || null;
+      const roadmap = plan.roadmap || [];
+      const todayPlan = plan.todayPlan || null;
+      const week = plan.week || [];
       const topics = plan.topics || overview?.topics || [];
       const coverage = plan.topicCoverage || overview?.topicCoverage || null;
       const cp = coachPlan?.plan || null;
+      const focusTopics = plan.focusTopics || [];
       return h(
         React.Fragment,
         null,
         h(
           "div",
           { className: "dph-summary" },
-          h("h2", null, plan.title || "12 个月训练计划"),
+          h("h2", null, "学习计划"),
           h(
             "p",
             null,
-            `从 ${plan.startMonth} 开始，每月一个主题，覆盖全部洛谷题目；当前 ${active ? `${active.month} · ${active.theme}` : "—"}`,
+            `当前月份 ${active ? `${active.month} · ${active.theme}` : "—"} · 每日目标 ${plan.dailyCount} 题 / 约 ${plan.dailyMinutes} 分钟 · 计划会随做题、提问与复习记录自动调整`,
           ),
           h(
             "div",
@@ -1641,14 +1646,145 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             h(
               "span",
               { className: "dph-stat" },
-              "未分类 ",
-              h("b", null, formatNumber(plan.unclassified)),
+              "当前重点 ",
+              h("b", null, focusTopics.map((topic) => topic.name).join(" → ") || "—"),
             ),
           ),
           h(
             "div",
             { className: "dph-bar" },
             h("div", { className: "dph-barFill", style: { width: `${plan.percent}%` } }),
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-card" },
+          h(
+            "div",
+            { className: "dph-cardHead" },
+            h(
+              "span",
+              { className: "dph-cardTitle" },
+              `今日计划${todayPlan ? ` · ${todayPlan.day} ${todayPlan.weekday}` : ""}`,
+            ),
+            h(
+              "span",
+              { className: "dph-cardSub" },
+              `目标 ${plan.dailyCount} 题 · 约 ${plan.dailyMinutes} 分钟`,
+            ),
+          ),
+          todayPlan && (todayPlan.topics || []).length
+            ? h(
+                React.Fragment,
+                null,
+                ...(todayPlan.topics || []).map((group) =>
+                  h(
+                    "div",
+                    { key: group.topic, style: { marginBottom: 10 } },
+                    h(
+                      "div",
+                      { className: "dph-lessonTop" },
+                      h("span", { style: { fontWeight: 600 } }, group.topic),
+                      h("span", { className: "dph-lessonMeta" }, `${group.count} 题`),
+                    ),
+                    h(
+                      "div",
+                      { className: "dph-lessonQuestions" },
+                      ...(group.problems || []).map((problem) =>
+                        h(
+                          "button",
+                          {
+                            key: problem.pid,
+                            type: "button",
+                            className: "dph-miniQuestion",
+                            onClick: () => onOpenProblem && onOpenProblem(problem),
+                          },
+                          `${problem.pid} · ${problem.title}${problem.difficultyLabel ? ` · ${problem.difficultyLabel}` : ""}`,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            : h("div", { className: "dph-detailHint" }, "当前没有可安排的新题，先复习笔记或检查前置主题。"),
+          todayPlan?.reviews?.length
+            ? h(
+                "div",
+                { className: "dph-detailsBox" },
+                h("h4", null, `到期复习（${todayPlan.reviewCount}）`),
+                h(
+                  "ul",
+                  { className: "dph-rubric" },
+                  ...todayPlan.reviews.map((item, index) =>
+                    h(
+                      "li",
+                      { key: `${item.key}-${index}` },
+                      `${STUDY_SUBJECT_LABELS[item.subject] || item.subject} · ${item.title} · 下次复习 ${item.nextAt}`,
+                    ),
+                  ),
+                ),
+              )
+            : null,
+          (plan.adjustments || []).length
+            ? h(
+                "div",
+                { className: "dph-detailsBox" },
+                h("h4", null, "今天为什么这样安排"),
+                h(
+                  "ul",
+                  { className: "dph-rubric" },
+                  ...(plan.adjustments || []).map((item, index) =>
+                    h("li", { key: index }, item),
+                  ),
+                ),
+              )
+            : null,
+        ),
+        h(
+          "div",
+          { className: "dph-sectionTitle" },
+          h("span", null, "未来 7 天计划"),
+          h("span", null, "随进度自动滚动调整"),
+        ),
+        h(
+          "div",
+          { className: "dph-planGrid" },
+          ...week.map((item) =>
+            h(
+              "div",
+              {
+                key: item.day,
+                className: `dph-planMonth${item.isToday ? " is-active" : ""}`,
+              },
+              h(
+                "div",
+                { className: "dph-planMonthHead" },
+                h("span", null, `${item.day} · ${item.weekday}`),
+                h(
+                  "span",
+                  { className: "dph-planMonthMeta" },
+                  item.isToday ? "今天" : `${item.total} 题`,
+                ),
+              ),
+              h(
+                "div",
+                { className: "dph-detailMeta" },
+                ...(item.topics || []).map((group) =>
+                  h("span", { key: group.topic, className: "dph-badge" }, `${group.topic} × ${group.count}`),
+                ),
+                item.reviewCount
+                  ? h("span", { className: "dph-badge" }, `复习 ${item.reviewCount}`)
+                  : null,
+              ),
+              h(
+                "div",
+                { className: "dph-cardSub" },
+                (item.topics || [])
+                  .flatMap((group) => group.problems || [])
+                  .map((problem) => problem.pid)
+                  .join("、"),
+              ),
+            ),
           ),
         ),
         coachPlanError ? h("div", { className: "dph-error" }, coachPlanError) : null,
@@ -1658,7 +1794,11 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           h(
             "div",
             { className: "dph-cardHead" },
-            h("span", { className: "dph-cardTitle" }, "AI 教练评估与计划调整"),
+            h(
+              "span",
+              { className: "dph-cardTitle" },
+              `AI 教练评估与计划调整${coachPlan?.stale ? "（数据已更新，建议重新评估）" : ""}`,
+            ),
             h(
               "button",
               {
@@ -1696,11 +1836,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                 h(
                   "div",
                   { className: "dph-detailMeta", style: { marginTop: 8 } },
-                  h(
-                    "span",
-                    null,
-                    `薄弱：${(cp.weakTopics || []).join("、") || "暂无"}`,
-                  ),
+                  h("span", null, `薄弱：${(cp.weakTopics || []).join("、") || "暂无"}`),
                 ),
                 cp.dailyPlan?.length
                   ? h(
@@ -1712,6 +1848,24 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                         { className: "dph-rubric" },
                         ...cp.dailyPlan.map((item, index) =>
                           h("li", { key: index }, `${item.minutes} 分钟 · ${item.task}`),
+                        ),
+                      ),
+                    )
+                  : null,
+                cp.weeklyAdjustments?.length
+                  ? h(
+                      "div",
+                      { className: "dph-detailsBox" },
+                      h("h4", null, "本周每日调整"),
+                      h(
+                        "ul",
+                        { className: "dph-rubric" },
+                        ...cp.weeklyAdjustments.map((item, index) =>
+                          h(
+                            "li",
+                            { key: index },
+                            `${item.day || ""}：${item.suggestion || ""}`,
+                          ),
                         ),
                       ),
                     )
@@ -1757,13 +1911,73 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                 { className: "dph-detailHint", style: { padding: "10px 0" } },
                 coachPlanLoading
                   ? "AI 教练正在分析你的提问、掌握度、用时和复习情况…"
-                  : "点击「让 AI 重新评估」，根据你的真实提问与练习记录判断基础并调整训练计划。",
+                  : "点击「让 AI 重新评估」，根据真实做题与提问记录判断基础并调整每日/每周/每月计划。",
               ),
         ),
         h(
           "div",
           { className: "dph-sectionTitle" },
-          h("span", null, "12 个月训练主题"),
+          h("span", null, "主题先修路线"),
+          h("span", null, "按 topic 先修关系逐步解锁"),
+        ),
+        h(
+          "div",
+          { className: "dph-today" },
+          ...roadmap.map((phase) =>
+            h(
+              "div",
+              { key: phase.id, className: "dph-courseStage" },
+              h("div", { className: "dph-courseStageTitle" }, phase.title),
+              h(
+                "div",
+                { className: "dph-topicGrid" },
+                ...phase.topics.map((topic) => {
+                  const ratio = percentOf(topic.done, topic.target || topic.total || 1);
+                  return h(
+                    "div",
+                    {
+                      key: topic.name,
+                      className: `dph-topicItem${topic.unlocked ? "" : " is-muted"}`,
+                    },
+                    h(
+                      "div",
+                      { className: "dph-topicTop" },
+                      h(
+                        "span",
+                        { className: "dph-topicName", title: topic.name },
+                        `${topic.name}${topic.unlocked ? "" : " 🔒"}`,
+                      ),
+                      h(
+                        "span",
+                        { className: "dph-topicValue" },
+                        `${formatNumber(topic.done)}/${formatNumber(topic.total)}`,
+                      ),
+                    ),
+                    h(
+                      "div",
+                      { className: "dph-cardSub" },
+                      topic.unlocked
+                        ? `路线目标 ${topic.done}/${topic.target} · 学过 ${topic.studies?.studied || 0} · 提问 ${topic.studies?.asks || 0} · 掌握 ${topic.studies?.avgMastery || 0}/5`
+                        : `先学：${(topic.requires || []).join(" / ")}`,
+                    ),
+                    h(
+                      "div",
+                      { className: "dph-bar" },
+                      h("div", {
+                        className: "dph-barFill",
+                        style: { width: `${ratio}%` },
+                      }),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-sectionTitle", style: { marginTop: 14 } },
+          h("span", null, "12 个月主题进度"),
           h("span", null, `${months.length} 个月`),
         ),
         h(
@@ -1796,11 +2010,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                     : month.status === "past"
                       ? h("span", { className: "dph-badge" }, "已过")
                       : h("span", { className: "dph-badge" }, "待开始"),
-                h(
-                  "span",
-                  null,
-                  (month.topics || []).map((topic) => topic).join(" / "),
-                ),
+                h("span", null, (month.topics || []).join(" / ")),
               ),
               h(
                 "div",
@@ -1951,7 +2161,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         apiGet("/algo/plan")
           .then(setPlan)
           .catch((error) => setPlanError(error.message || String(error)));
-        if (viewMode === "plan") loadCoachPlan(false);
+        if (viewMode === "route") loadCoachPlan(false);
       }, [refreshTick, viewMode]);
 
       useEffect(() => {
@@ -2140,16 +2350,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                 className: `dph-segBtn${viewMode === "route" ? " is-on" : ""}`,
                 onClick: () => setViewMode("route"),
               },
-              "学习路线",
-            ),
-            h(
-              "button",
-              {
-                type: "button",
-                className: `dph-segBtn${viewMode === "plan" ? " is-on" : ""}`,
-                onClick: () => setViewMode("plan"),
-              },
-              "12个月计划",
+              "学习计划",
             ),
             h(
               "button",
@@ -2182,20 +2383,26 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                 )
               : h("div", { className: "dph-empty" }, "今日还没有生成题目"),
           ),
-          viewMode === "plan"
-            ? h(AlgoPlanView, {
-                plan,
-                planError,
-                overview,
-                coachPlan,
-                coachPlanLoading,
-                coachPlanError,
-                onCoach: loadCoachPlan,
-              })
-            : viewMode === "route"
+          viewMode === "route"
             ? h(
                 React.Fragment,
                 null,
+                h(AlgoPlanView, {
+                  plan,
+                  planError,
+                  overview,
+                  coachPlan,
+                  coachPlanLoading,
+                  coachPlanError,
+                  onCoach: loadCoachPlan,
+                  onOpenProblem: (problem) => openProblem(problem),
+                }),
+                h(
+                  "div",
+                  { className: "dph-sectionTitle", style: { marginTop: 16 } },
+                  h("span", null, "核心题单路线（8 阶段，补充）"),
+                  h("span", null, route ? `${route.done}/${route.total} 核心题` : ""),
+                ),
                 routeError ? h("div", { className: "dph-error" }, routeError) : null,
                 !route && routeLoading
                   ? h("div", { className: "dph-empty" }, "读取算法路线中…")
@@ -2206,7 +2413,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                         h(
                           "div",
                           { className: "dph-summary" },
-                          h("h2", null, "算法提高路线"),
+                          h("h2", null, "核心题单进度"),
                           h("p", null, route.source || "按既定路线循序渐进"),
                           h(
                             "div",
@@ -2703,6 +2910,10 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                     loadOverview();
                     loadRoute();
                     if (selectedGroupId) loadGroup(selectedGroupId);
+                    apiGet("/algo/plan")
+                      .then(setPlan)
+                      .catch(() => {});
+                    if (viewMode === "route") loadCoachPlan(false);
                   },
                 }),
               )
@@ -4973,7 +5184,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         }, 600);
       };
       const tabs = [
-        { id: "algo", label: "洛谷路线", count: "8 阶段" },
+        { id: "algo", label: "学习计划", count: "12 个月" },
         { id: "cuda", label: "CUDA 算子", count: "519" },
         { id: "proof", label: "数学证明", count: "14 节" },
         { id: "system", label: "系统设计", count: "7 方向" },
