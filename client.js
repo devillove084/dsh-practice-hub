@@ -85,17 +85,15 @@ body[data-ds-dark-theme] .dph-panel {
 .dph-tabCount{font-size:10.5px;font-weight:500;color:var(--dsw-alias-label-tertiary);background:var(--dsw-alias-interactive-bg-hover);border-radius:999px;padding:1px 7px}
 .dph-body{flex:1;min-height:0;overflow:hidden;padding:16px 24px 22px}
 .dph-grid{display:grid;grid-template-columns:minmax(320px,480px) minmax(0,1fr);gap:12px;height:100%;min-height:0}
-.dph-grid.has-editor{grid-template-columns:minmax(210px,270px) minmax(0,.85fr) minmax(420px,1.15fr)}
+.dph-grid.has-editor{grid-template-columns:minmax(150px,200px) minmax(0,1fr) minmax(320px,1fr)}
 .dph-pane{min-height:0;overflow:auto;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dph-shadow)}
 .dph-listPane{padding:14px;display:flex;flex-direction:column;gap:12px}
 .dph-detailPane{padding:18px 20px}
-.dph-detailSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:16px;align-items:start}
+.dph-detailSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:16px;align-items:start}
 .dph-detailMain{min-width:0}
 .dph-detailStudy{min-width:0;position:sticky;top:0}
 .dph-detailStudy .dph-study{margin-top:0;max-height:calc(100vh - 190px);overflow:auto}
-.dph-grid.has-editor .dph-detailSplit{grid-template-columns:1fr}
-.dph-grid.has-editor .dph-detailStudy{position:static}
-.dph-grid.has-editor .dph-detailStudy .dph-study{max-height:none}
+.dph-grid.has-editor .dph-detailSplit{grid-template-columns:minmax(0,1fr) minmax(220px,280px)}
 .dph-editorPane{padding:0;display:flex;flex-direction:column;overflow:hidden}
 .dph-editorTop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 13px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
 .dph-editorTitle{font-size:12.5px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -306,6 +304,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 }
 @media (max-width:1200px){
   .dph-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dph-grid.has-editor{grid-template-columns:minmax(0,1fr) minmax(340px,.9fr)}
+  .dph-grid.has-editor .dph-listPane{display:none}
 }
 `;
 
@@ -372,8 +372,70 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       "讲解关键步骤和常见易错点",
     ];
 
+    const API_CACHE_PREFIX = "dph:api-cache:v1:";
+    const API_CACHE_TTL_MS = 2 * 60_000;
+    const API_CACHE_MAX_CHARS = 500_000;
+    const apiMemoryCache = new Map();
+    let apiCacheBust = 0;
+
+    function readApiCache(key) {
+      const now = Date.now();
+      const memory = apiMemoryCache.get(key);
+      if (memory) {
+        if (now - memory.ts < API_CACHE_TTL_MS) return memory.data;
+        apiMemoryCache.delete(key);
+      }
+      try {
+        const raw = localStorage.getItem(API_CACHE_PREFIX + key);
+        if (!raw) return undefined;
+        const entry = JSON.parse(raw);
+        if (!entry || now - entry.ts >= API_CACHE_TTL_MS) {
+          localStorage.removeItem(API_CACHE_PREFIX + key);
+          return undefined;
+        }
+        apiMemoryCache.set(key, entry);
+        return entry.data;
+      } catch {
+        return undefined;
+      }
+    }
+
+    function writeApiCache(key, data) {
+      const entry = { ts: Date.now(), data };
+      apiMemoryCache.set(key, entry);
+      try {
+        const raw = JSON.stringify(entry);
+        if (raw.length <= API_CACHE_MAX_CHARS) {
+          localStorage.setItem(API_CACHE_PREFIX + key, raw);
+        }
+      } catch {
+        /* storage is best-effort */
+      }
+    }
+
+    function clearApiCache() {
+      apiMemoryCache.clear();
+      apiCacheBust = apiCacheBust === 0 ? 1 : apiCacheBust + 1;
+      try {
+        const keys = [];
+        for (let index = 0; index < localStorage.length; index += 1) {
+          const key = localStorage.key(index);
+          if (key && key.startsWith(API_CACHE_PREFIX)) keys.push(key);
+        }
+        for (const key of keys) localStorage.removeItem(key);
+      } catch {
+        /* storage is best-effort */
+      }
+    }
+
     async function apiGet(path, signal) {
-      const response = await fetch(`${API_BASE}${path}`, {
+      const cached = readApiCache(path);
+      if (cached !== undefined) return cached;
+      const fetchPath =
+        apiCacheBust > 0
+          ? `${path}${path.includes("?") ? "&" : "?"}__dph_b=${apiCacheBust}`
+          : path;
+      const response = await fetch(`${API_BASE}${fetchPath}`, {
         method: "GET",
         credentials: "same-origin",
         headers: { accept: "application/json" },
@@ -388,10 +450,19 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       if (!response.ok || !data || data.ok === false) {
         throw new Error(data?.error || `请求失败（HTTP ${response.status}）`);
       }
+      writeApiCache(path, data);
       return data;
     }
 
     async function apiPost(path, body) {
+      const cacheable = path === "/coach/plan" && !body?.force;
+      const postCacheKey = cacheable
+        ? `POST:${path}:${body?.subject || "algo"}`
+        : "";
+      if (cacheable) {
+        const cached = readApiCache(postCacheKey);
+        if (cached !== undefined) return cached;
+      }
       const response = await fetch(`${API_BASE}${path}`, {
         method: "POST",
         credentials: "same-origin",
@@ -409,6 +480,21 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       }
       if (!response.ok || !data || data.ok === false) {
         throw new Error(data?.error || `请求失败（HTTP ${response.status}）`);
+      }
+      const timeOnlyStudyTick =
+        path === "/study/update" &&
+        body &&
+        typeof body === "object" &&
+        !("status" in body) &&
+        !("mastery" in body) &&
+        !("codeQuality" in body) &&
+        !("noteText" in body) &&
+        !("nextReviewAt" in body) &&
+        !("reviewGrade" in body);
+      if (cacheable) {
+        if (!data.stale) writeApiCache(postCacheKey, data);
+      } else if (path !== "/coach" && !timeOnlyStudyTick) {
+        clearApiCache();
       }
       return data;
     }
@@ -2495,7 +2581,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       }, [platform, status, debouncedQuery, offset, refreshTick]);
 
       const openProblem = (item) => {
-        setEditorOpen(false);
+        setEditorOpen(true);
         setDetailError("");
         setDetailLoading(true);
         setActionError("");
@@ -3300,7 +3386,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       }, [bank, status, debouncedQuery, offset, refreshTick]);
 
       const openProblem = (item) => {
-        setEditorOpen(false);
+        setEditorOpen(true);
         setDetailError("");
         setDetailLoading(true);
         setSelected({ ...item, text: null });
@@ -5567,6 +5653,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       const [lastRefresh, setLastRefresh] = useState("");
       const triggerRefresh = () => {
         if (refreshing) return;
+        clearApiCache();
         setRefreshing(true);
         setRefreshTick((n) => n + 1);
         window.setTimeout(() => {

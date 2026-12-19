@@ -500,6 +500,27 @@ async function algoSave(input) {
   };
 }
 
+const MEMO_TTL_MS = 60_000;
+const memoCache = new Map();
+
+function memoize(key, ttlMs, loader) {
+  const now = Date.now();
+  const hit = memoCache.get(key);
+  if (hit && now - hit.ts < ttlMs) return hit.promise;
+  const promise = Promise.resolve()
+    .then(loader)
+    .catch((error) => {
+      if (memoCache.get(key)?.promise === promise) memoCache.delete(key);
+      throw error;
+    });
+  memoCache.set(key, { ts: now, promise });
+  return promise;
+}
+
+function clearMemoCache() {
+  memoCache.clear();
+}
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -896,7 +917,11 @@ async function getSubjectPlan(subject) {
   return algoPlan();
 }
 
-async function algoPlan() {
+function algoPlan() {
+  return memoize("algo:plan", MEMO_TTL_MS, loadAlgoPlan);
+}
+
+async function loadAlgoPlan() {
   const topicMap = await luoguTopicMap();
   const studyStore = await readStudyStore();
   const coachCache = await readCoachPlanCache();
@@ -1490,7 +1515,11 @@ const CUDA_ROADMAP_PHASES = [
   },
 ];
 
-async function cudaPlan() {
+function cudaPlan() {
+  return memoize("cuda:plan", MEMO_TTL_MS, loadCudaPlan);
+}
+
+async function loadCudaPlan() {
   const [items, studyStore, coachCache] = await Promise.all([
     cudaList(),
     readStudyStore(),
@@ -1674,7 +1703,11 @@ async function cudaPlan() {
   };
 }
 
-async function mathProofPlan() {
+function mathProofPlan() {
+  return memoize("proof:plan", MEMO_TTL_MS, loadMathProofPlan);
+}
+
+async function loadMathProofPlan() {
   const [bankRaw, planRaw, studyStore, coachCache] = await Promise.all([
     readFile(path.join(MATH_PROOF_DIR, "question-bank.json"), "utf8"),
     readFile(path.join(MATH_PROOF_DIR, "plan.json"), "utf8"),
@@ -1898,7 +1931,11 @@ const SYSTEM_PHASES = [
   { id: "s4", title: "阶段 4 · AI Infra 推理系统", trackIds: ["inference"] },
 ];
 
-async function systemDesignPlan() {
+function systemDesignPlan() {
+  return memoize("system:plan", MEMO_TTL_MS, loadSystemDesignPlan);
+}
+
+async function loadSystemDesignPlan() {
   const [roadmap, planRaw, bankRaw, studyStore, coachCache] = await Promise.all([
     loadSystemDesignRoadmap(),
     readFile(path.join(AI_INFRA_DIR, "plan.json"), "utf8"),
@@ -2308,7 +2345,11 @@ async function cudaStages() {
   return stages;
 }
 
-async function cudaOverview() {
+function cudaOverview() {
+  return memoize("cuda:overview", MEMO_TTL_MS, loadCudaOverview);
+}
+
+async function loadCudaOverview() {
   const [items, stages] = await Promise.all([cudaList(), cudaStages()]);
   const bankMap = new Map();
   let done = 0;
@@ -2537,7 +2578,11 @@ async function aiInfraOverview() {
   };
 }
 
-async function mathProofOverview() {
+function mathProofOverview() {
+  return memoize("proof:overview", MEMO_TTL_MS, loadMathProofOverview);
+}
+
+async function loadMathProofOverview() {
   const [bankRaw, planRaw] = await Promise.all([
     readFile(path.join(MATH_PROOF_DIR, "question-bank.json"), "utf8"),
     readFile(path.join(MATH_PROOF_DIR, "plan.json"), "utf8"),
@@ -3002,7 +3047,13 @@ async function studyReview(input) {
   return result;
 }
 
-async function studyOverview(params) {
+function studyOverview(params) {
+  return memoize(`study:overview:${params?.subject || "all"}`, MEMO_TTL_MS, () =>
+    loadStudyOverview(params),
+  );
+}
+
+async function loadStudyOverview(params) {
   const store = await readStudyStore();
   const today = beijingDay();
   const subject = String(params?.subject || "");
@@ -3227,6 +3278,8 @@ async function coachReviewCode(input) {
   return { review, quality, issues, summary, mastery, assessment: { needsReview, reviewInDays }, record: result.record };
 }
 
+const coachPlanBackgroundJobs = new Map();
+
 async function coachPlan(input) {
   const force = Boolean(input?.force);
   const subject = normalizeCoachSubject(input?.subject);
@@ -3251,6 +3304,24 @@ async function coachPlan(input) {
         plan: cached.plan,
       };
     }
+    if (!coachPlanBackgroundJobs.has(subject)) {
+      const job = coachPlan({ subject, force: true })
+        .catch(() => null)
+        .finally(() => {
+          coachPlanBackgroundJobs.delete(subject);
+        });
+      coachPlanBackgroundJobs.set(subject, job);
+    }
+    return {
+      subject,
+      date: day,
+      generatedAt: cached.generatedAt || null,
+      cached: true,
+      stale: true,
+      refreshing: true,
+      fingerprint,
+      plan: cached.plan,
+    };
   }
   const [progress, study, plan] = await Promise.all([
     progressOverview({ days: 30 }),
@@ -3671,7 +3742,11 @@ function systemDesignTracks(roadmap, learning) {
   });
 }
 
-async function systemDesignOverview() {
+function systemDesignOverview() {
+  return memoize("system:overview", MEMO_TTL_MS, loadSystemDesignOverview);
+}
+
+async function loadSystemDesignOverview() {
   const [roadmap, learning] = await Promise.all([
     loadSystemDesignRoadmap(),
     learningProgress(),
@@ -3941,7 +4016,13 @@ async function learningProgress() {
   };
 }
 
-async function progressOverview(params) {
+function progressOverview(params) {
+  return memoize(`progress:${params?.days || 30}`, MEMO_TTL_MS, () =>
+    loadProgressOverview(params),
+  );
+}
+
+async function loadProgressOverview(params) {
   const requested = Number(params?.days);
   const days = [7, 30, 90].includes(requested) ? requested : 30;
   const dayKeys = recentDayKeys(days);
@@ -4242,6 +4323,22 @@ async function readJsonBody(req, maxBytes = 32_768) {
 }
 
 function createRouteHandlers(connection) {
+  const getCache = new Map();
+  const inflightGet = new Map();
+  const GET_CACHE_TTL_MS = 60_000;
+  let lastBust = "";
+
+  function clearGetCache() {
+    getCache.clear();
+    inflightGet.clear();
+  }
+
+  function invalidateAllCaches() {
+    clearGetCache();
+    clearMemoCache();
+    lastBust = "";
+  }
+
   function withRequest(handler, method = "GET") {
     return async (req, res) => {
       const rejection = trustRejection(connection, req);
@@ -4263,9 +4360,60 @@ function createRouteHandlers(connection) {
         sendError(res, 405, `${method} required`);
         return;
       }
+      let url;
+      let params;
       try {
-        const url = new URL(req.url || "/", "http://localhost");
-        const payload = await handler(Object.fromEntries(url.searchParams.entries()));
+        url = new URL(req.url || "/", "http://localhost");
+        params = Object.fromEntries(url.searchParams.entries());
+      } catch (error) {
+        sendError(res, 400, error instanceof Error ? error.message : String(error));
+        return;
+      }
+      const bust = params.__dph_b || "";
+      delete params.__dph_b;
+      if (bust && bust !== lastBust) {
+        lastBust = bust;
+        clearMemoCache();
+      }
+      if (method === "GET") {
+        const cacheKey = `${url.pathname}${url.search}`;
+        const hit = getCache.get(cacheKey);
+        if (hit && Date.now() - hit.ts < GET_CACHE_TTL_MS) {
+          if (typeof res.setHeader === "function") res.setHeader("x-dph-cache", "hit");
+          sendJson(res, 200, { ok: true, ...hit.payload });
+          return;
+        }
+        const existing = inflightGet.get(cacheKey);
+        if (existing) {
+          try {
+            const payload = await existing;
+            if (typeof res.setHeader === "function") res.setHeader("x-dph-cache", "shared");
+            sendJson(res, 200, { ok: true, ...payload });
+          } catch (error) {
+            sendError(res, 500, error instanceof Error ? error.message : String(error));
+          }
+          return;
+        }
+        const promise = Promise.resolve().then(() => handler(params));
+        inflightGet.set(cacheKey, promise);
+        try {
+          const payload = await promise;
+          inflightGet.delete(cacheKey);
+          if (getCache.size >= 200) {
+            const oldestKey = getCache.keys().next().value;
+            if (oldestKey !== undefined) getCache.delete(oldestKey);
+          }
+          getCache.set(cacheKey, { ts: Date.now(), payload });
+          if (typeof res.setHeader === "function") res.setHeader("x-dph-cache", "miss");
+          sendJson(res, 200, { ok: true, ...payload });
+        } catch (error) {
+          inflightGet.delete(cacheKey);
+          sendError(res, 500, error instanceof Error ? error.message : String(error));
+        }
+        return;
+      }
+      try {
+        const payload = await handler(params);
         sendJson(res, 200, { ok: true, ...payload });
       } catch (error) {
         sendError(res, 500, error instanceof Error ? error.message : String(error));
@@ -4273,7 +4421,7 @@ function createRouteHandlers(connection) {
     };
   }
 
-  function withPost(handler, maxBytes = 32_768) {
+  function withPost(handler, maxBytes = 32_768, invalidate = true) {
     return async (req, res) => {
       const rejection = trustRejection(connection, req);
       if (rejection !== undefined) {
@@ -4296,6 +4444,9 @@ function createRouteHandlers(connection) {
       try {
         const body = await readJsonBody(req, maxBytes);
         const payload = await handler(body);
+        const shouldInvalidate =
+          typeof invalidate === "function" ? Boolean(invalidate(body)) : Boolean(invalidate);
+        if (shouldInvalidate) invalidateAllCaches();
         sendJson(res, 200, { ok: true, ...payload });
       } catch (error) {
         sendError(res, 400, error instanceof Error ? error.message : String(error));
@@ -4331,15 +4482,26 @@ function createRouteHandlers(connection) {
     systemDesign: withRequest(async () => systemDesignOverview()),
     systemDesignPlan: withRequest(async () => systemDesignPlan()),
     progress: withRequest(async (params) => progressOverview(params)),
-    coach: withPost(coachAdvice),
+    coach: withPost(coachAdvice, 32_768, false),
     studyOverview: withRequest(async (params) => studyOverview(params)),
     studyItem: withRequest(async (params) => studyItem(params)),
-    studyUpdate: withPost(studyUpdate),
+    studyUpdate: withPost(
+      studyUpdate,
+      32_768,
+      (body) =>
+        !(
+          body &&
+          typeof body === "object" &&
+          !Object.keys(body).some((key) =>
+            ["status", "mastery", "codeQuality", "noteText", "nextReviewAt", "reviewGrade"].includes(key),
+          )
+        ),
+    ),
     studyNote: withPost(studyNote),
     studyReview: withPost(studyReview),
     coachAsk: withPost(coachAsk, 65_536),
     coachCode: withPost(coachReviewCode, 262_144),
-    coachPlan: withPost(coachPlan),
+    coachPlan: withPost(coachPlan, 32_768, false),
     editorAsset: async (req, res) => {
       const rejection = trustRejection(connection, req);
       if (rejection !== undefined) {

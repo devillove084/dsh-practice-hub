@@ -11,7 +11,9 @@ DSH 的学习中心面板。侧栏的「学习中心」入口统一展示 5 个�
   - **12 个月主题进度**：2026-12 到 2027-11 每月主题及完成度
   - **动态调整**：计划每次读取都根据最新做题进度、学习档案（提问次数/掌握度/代码质量/用时/复习）重新计算；每日题量参考 AI 教练建议；在主题提问多且掌握度低时会减少新题、加入复盘；AI 教练计划在数据指纹变化后自动重新评估（2 分钟节流），并给出每日/每周/每月调整
   - 下方保留核心题单路线（8 阶段）与「全部题目」搜索/分页视图
-  - 点「写代码」直接在面板内嵌的 CodeMirror 编辑器里写题（C++ 语法高亮、CodeMirror 基础代码补全、AI 代码评审、保存、运行测试、准备提交）
+  - 点击题目自动打开右侧写代码编辑器（无需再点「写代码」）；打开编辑器时题面与学习档案仍保持左右并排，不把 AI 教练挤到下方
+  - 点「写代码」/自动打开的 CodeMirror 编辑器支持 C++ 语法高亮、CodeMirror 基础代码补全、AI 代码评审、保存、运行测试、准备提交
+  - 前端 API 响应缓存 2 分钟（localStorage + 内存）、后端 GET 响应与内部计划/状态/页面/代码计算缓存 60 秒；写操作（保存、做题、笔记、复习、提问等）自动失效，顶部「刷新」强制绕过缓存
 - CUDA 算子：阶段路线、题库列表、题面详情（通过 `pro5000` 远程读取）
   - 点「写代码」直接在面板内写 CUDA 源码，保存后远程编译测试，并可切换完成状态
 - 数学证明：按 Book of Proof（第 3 版）目录组织的 4 部分 14 节 80 个学习点、50 道练习（集合/逻辑/计数 → 直接/逆否/反证 → 非条件命题/集合证明/反驳/归纳 → 关系/函数/微积分证明/基数）
@@ -78,5 +80,7 @@ DSH 的学习中心面板。侧栏的「学习中心」入口统一展示 5 个�
 - `/dsh-practice-hub/api/coach/plan`
 
 编辑器静态资源 `/dsh-practice-hub/editor.js` 由 `editor-entry.js` 打包生成（CodeMirror 6 + C++ 语法 + `@codemirror/autocomplete`，esbuild IIFE）；基础补全使用社区 CodeMirror autocomplete（当前文档单词 + C++ 关键字/STL 名称列表），`Ctrl-Space` 触发，不调用模型。
+
+缓存策略：后端在 `createRouteHandlers` 中对 GET 响应做 60 秒内存缓存（同 URL 并发请求合并），并对 `algoPlan` / `cudaPlan` / `cudaOverview` / `mathProofOverview` / `mathProofPlan` / `systemDesignOverview` / `systemDesignPlan` / `studyOverview` / `progressOverview` 做 60 秒 memoize；POST 写操作清空全部缓存（纯计时 `study/update` 除外）。AI 教练计划在指纹变化且缓存超过 2 分钟时后台刷新，先返回旧结果不阻塞页面。前端 `apiGet` 使用 2 分钟 localStorage + 内存缓存，写操作清空，刷新按钮通过 `__dph_b` 参数让后端跳过缓存。
 
 所有接口同源，并使用 DSH 的 `connection.admit` / `connection.requestRejection` 信任栅栏。
