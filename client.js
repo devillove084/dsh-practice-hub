@@ -349,6 +349,16 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 .dph-stageMatContent{max-height:min(48vh,560px);overflow:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:12px 14px;background:var(--dsw-alias-bg-base,#fff)}
 .dph-stageMatContent .dph-markdown{font-size:12px;line-height:1.62}
 .dph-stageMatPdf{width:100%;height:min(48vh,560px);min-height:320px;border:0;background:#fff;border-radius:8px}
+.dph-stageMatFocus{font-size:11px;color:var(--dsw-alias-label-secondary);border:1px dashed var(--dsw-alias-border-l2);border-radius:8px;padding:4px 8px;margin-bottom:6px;overflow-wrap:anywhere}
+.dph-headFlash{background:color-mix(in srgb,var(--dph-accent-learn) 18%,transparent);border-radius:4px;outline:2px solid color-mix(in srgb,var(--dph-accent-learn) 45%,transparent);outline-offset:2px}
+.dph-rubricItem{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid transparent;border-radius:8px}
+.dph-rubricItem:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dph-rubricItem.is-active{border-color:var(--dph-accent-learn);background:color-mix(in srgb,var(--dph-accent-learn) 8%,transparent)}
+.dph-rubricItem h3{margin:0;font-size:12.5px;font-weight:600;line-height:1.45}
+.dph-pointMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.dph-pointLink{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}
+.dph-pointLink:hover .dph-pointTitle{color:var(--dph-accent-learn);text-decoration:underline}
+.dph-pointRef{font-size:10.5px;color:var(--dsw-alias-label-secondary);line-height:1.35;overflow-wrap:anywhere}
 .dph-lessonChips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
 .dph-lessonChip{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-radius:8px;padding:5px 9px;font:inherit;font-size:11.5px;cursor:pointer;text-align:left}
 .dph-lessonChip.is-active{border-color:var(--dph-accent-learn);background:color-mix(in srgb,var(--dph-accent-learn) 10%,transparent)}
@@ -6255,13 +6265,21 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       );
     }
 
-    function StageMaterials({ subject, docs }) {
+    function normalizeHeadingText(value) {
+      return String(value || "")
+        .replace(/[`*_#>\[\]()]/g, "")
+        .replace(/\s+/g, "")
+        .toLowerCase();
+    }
+
+    function StageMaterials({ subject, docs, focus }) {
       const docList = docs || [];
       const [selectedId, setSelectedId] = useState("");
       const [current, setCurrent] = useState(null);
       const [tab, setTab] = useState("");
       const [error, setError] = useState("");
       const [translating, setTranslating] = useState(false);
+      const contentRef = React.useRef(null);
       const docKey = docList.map((item) => item.id).join(",");
 
       useEffect(() => {
@@ -6270,8 +6288,13 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           setCurrent(null);
           return;
         }
+        if (focus?.docId && docList.some((item) => item.id === focus.docId)) {
+          setSelectedId(focus.docId);
+          setTab("");
+          return;
+        }
         setSelectedId((prev) => (docList.some((item) => item.id === prev) ? prev : docList[0].id));
-      }, [docKey]);
+      }, [docKey, focus?.nonce]);
 
       useEffect(() => {
         if (!selectedId) return;
@@ -6282,8 +6305,10 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           .then((payload) => {
             if (cancelled) return;
             setCurrent(payload);
-            if (payload.zh) setTab("zh");
-            else setTab(payload.doc?.kind === "pdf" ? "pdf" : "source");
+            const isPdfDoc = payload.doc?.kind === "pdf";
+            if (isPdfDoc && focus?.docId === selectedId) setTab("pdf");
+            else if (payload.zh) setTab("zh");
+            else setTab(isPdfDoc ? "pdf" : "source");
           })
           .catch((err) => {
             if (!cancelled) setError(err.message || String(err));
@@ -6291,7 +6316,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
         return () => {
           cancelled = true;
         };
-      }, [subject, selectedId]);
+      }, [subject, selectedId, focus?.nonce]);
 
       const translate = () => {
         if (!selectedId || translating) return;
@@ -6314,6 +6339,30 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       const hasZh = Boolean(current?.zh);
       const contentView = tab || (hasZh ? "zh" : isPdf ? "pdf" : "source");
       const canTranslate = active && !hasZh && active.language !== "zh";
+      const focusHere = Boolean(focus?.docId && active?.id === focus.docId);
+
+      useEffect(() => {
+        if (!focusHere || !focus?.section || isPdf || !contentRef.current) return;
+        if (contentView !== "source" && contentView !== "zh") return;
+        const timer = window.setTimeout(() => {
+          const root = contentRef.current;
+          if (!root) return;
+          const target = normalizeHeadingText(focus.section);
+          if (!target) return;
+          const heads = Array.from(root.querySelectorAll("h1,h2,h3,h4,h5,h6"));
+          const hit =
+            heads.find((el) => normalizeHeadingText(el.textContent) === target) ||
+            heads.find((el) => {
+              const text = normalizeHeadingText(el.textContent);
+              return text && (text.includes(target) || target.includes(text));
+            });
+          if (!hit) return;
+          hit.scrollIntoView({ block: "start", behavior: "smooth" });
+          hit.classList.add("dph-headFlash");
+          window.setTimeout(() => hit.classList.remove("dph-headFlash"), 2200);
+        }, 180);
+        return () => window.clearTimeout(timer);
+      }, [focusHere, focus?.nonce, focus?.section, isPdf, contentView, current]);
 
       return h(
         "div",
@@ -6335,6 +6384,13 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           ),
         ),
         error ? h("div", { className: "dph-error" }, error) : null,
+        focusHere && focus?.section
+          ? h(
+              "div",
+              { className: "dph-stageMatFocus" },
+              `已定位：${active?.title || focus.docId} · ${focus.section}${focus.page ? ` · p.${focus.page}` : ""}`,
+            )
+          : null,
         active
           ? h(
               "div",
@@ -6395,14 +6451,15 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
               ),
               h(
                 "div",
-                { className: "dph-stageMatContent" },
+                { className: "dph-stageMatContent", ref: contentRef },
                 translating
                   ? h("div", { className: "dph-detailHint" }, "正在生成中文内容，请稍候…")
                   : isPdf && contentView === "pdf"
                     ? h("iframe", {
+                        key: `${active.id}-${focusHere ? focus.page || 0 : 0}-${focusHere ? focus.nonce || 0 : 0}`,
                         className: "dph-stageMatPdf",
                         title: active.title,
-                        src: `${current.fileUrl}`,
+                        src: `${current.fileUrl}${focusHere && focus?.page ? `#page=${focus.page}` : ""}`,
                       })
                     : h(RichText, {
                         text:
@@ -6433,6 +6490,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       const [selectedNodeId, setSelectedNodeId] = useState("");
       const [selectedLessonId, setSelectedLessonId] = useState("");
       const [selectedQuestion, setSelectedQuestion] = useState(null);
+      const [materialFocus, setMaterialFocus] = useState(null);
+      const [activePoint, setActivePoint] = useState(null);
       const [tick, setTick] = useState(0);
       const [pendingPoint, setPendingPoint] = useState(null);
       const [error, setError] = useState("");
@@ -6549,6 +6608,22 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
           (doc.stageIds || []).includes(selectedNode.id),
         );
       }, [materials, selectedNode?.id]);
+      const materialDocsById = useMemo(
+        () => new Map((materials?.docs || []).map((doc) => [doc.id, doc])),
+        [materials],
+      );
+
+      useEffect(() => {
+        setMaterialFocus(null);
+        setActivePoint(null);
+      }, [selectedLesson?.id, selectedNode?.id]);
+
+      const openPointRef = (pointIndex) => {
+        const ref = selectedLesson?.pointRefs?.[pointIndex - 1];
+        if (!ref) return;
+        setActivePoint(pointIndex);
+        setMaterialFocus({ ...ref, nonce: Date.now() });
+      };
 
       useEffect(() => {
         if (!selectedNode) return;
@@ -6742,11 +6817,47 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                           h("span", null, "学习点"),
                           h("span", null, `${learnedIndices.size} 已学`),
                         ),
-                        ...selectedLesson.points.map((point, index) =>
-                          h(
+                        ...selectedLesson.points.map((point, index) => {
+                          const pointRef = selectedLesson.pointRefs?.[index] || null;
+                          const refDoc = pointRef ? materialDocsById.get(pointRef.docId) : null;
+                          const isActivePoint = activePoint === index + 1;
+                          return h(
                             "div",
-                            { key: index, className: "dph-rubricItem" },
-                            h("h3", null, `${String(index + 1).padStart(2, "0")} · ${point}`),
+                            {
+                              key: index,
+                              className: `dph-rubricItem${isActivePoint ? " is-active" : ""}`,
+                            },
+                            h(
+                              "div",
+                              { className: "dph-pointMain" },
+                              pointRef
+                                ? h(
+                                    "button",
+                                    {
+                                      type: "button",
+                                      className: "dph-pointLink",
+                                      title: "打开资料中的对应章节",
+                                      onClick: () => openPointRef(index + 1),
+                                    },
+                                    h(
+                                      "h3",
+                                      { className: "dph-pointTitle" },
+                                      `${String(index + 1).padStart(2, "0")} · ${point}`,
+                                    ),
+                                    h(
+                                      "span",
+                                      { className: "dph-pointRef" },
+                                      `📖 ${refDoc?.title || pointRef.docId}${
+                                        pointRef.section ? ` · ${pointRef.section}` : ""
+                                      }${pointRef.page ? ` · p.${pointRef.page}` : ""}`,
+                                    ),
+                                  )
+                                : h(
+                                    "h3",
+                                    null,
+                                    `${String(index + 1).padStart(2, "0")} · ${point}`,
+                                  ),
+                            ),
                             h(
                               "button",
                               {
@@ -6761,8 +6872,8 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                                   ? "已学"
                                   : "待学",
                             ),
-                          ),
-                        ),
+                          );
+                        }),
                         (selectedLesson.questions || []).length
                           ? h(
                               React.Fragment,
@@ -6814,6 +6925,7 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
                     key: selectedNode.id,
                     subject,
                     docs: stageMaterials,
+                    focus: materialFocus,
                   }),
                 ),
               ),

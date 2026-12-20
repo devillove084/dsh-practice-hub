@@ -56,6 +56,7 @@ DSH 的学习中心面板。侧栏的「学习中心」入口统一展示 5 个�
   - 系统设计：System Design Primer 中文版与 8 篇中文案例、SDFC 资源、Computer Networks: A Systems Approach 全书章节、OSTEP 68 章 PDF、AI Infra 手册与习题（89 份）
 - Markdown 原文渲染、PDF 内嵌阅读（Range 流式）、相对图片资源代理；未翻译资料可点击「中文翻译 / 中文导读」，结果写回 `zh.md` 缓存复用
 - 节点底部保留今日计划与 AI 教练评估；学习点直接在图节点详情内打卡
+- 每个学习点带 `pointRefs`（资料文档 + 章节标题 + PDF 页码），点击学习点自动打开对应资料并滚动/跳转到指定章节，系统设计学习点已按本地资料重新整理
 - 资料接口：`/dsh-practice-hub/api/materials?subject=math|system`、`/materials/doc`、`/materials/translate`、`/materials/file`、`/materials/asset`
 
 数据接口：
