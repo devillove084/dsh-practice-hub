@@ -314,6 +314,44 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
 .dph-materialContent .dph-markdown{font-size:13px;line-height:1.65}
 .dph-materialPdf{width:100%;height:100%;min-height:620px;border:0;background:#fff;border-radius:8px}
 .dph-materialEmpty{padding:28px;color:var(--dsw-alias-label-secondary);font-size:12.5px}
+.dph-graphPage{display:flex;flex-direction:column;gap:14px;padding:16px 18px 28px;width:100%;box-sizing:border-box}
+.dph-graphTop{display:flex;flex-direction:column;gap:8px}
+.dph-graphTop h2{margin:0;font-size:17px}
+.dph-graphTop p{margin:0;color:var(--dsw-alias-label-secondary);font-size:12.5px;line-height:1.55}
+.dph-graphBoard{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 12px;align-items:stretch}
+.dph-graphCol{display:flex;flex-direction:column;gap:10px;min-width:212px;flex:1 1 212px;justify-content:flex-start}
+.dph-graphColLabel{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--dsw-alias-label-secondary);text-transform:uppercase}
+.dph-graphCard{appearance:none;display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;padding:11px 12px;cursor:pointer;box-shadow:var(--dph-shadow);min-width:0}
+.dph-graphCard:hover{border-color:var(--dsw-alias-label-secondary)}
+.dph-graphCard.is-selected{border-color:var(--dph-accent-learn);box-shadow:0 0 0 2px color-mix(in srgb,var(--dph-accent-learn) 20%,transparent)}
+.dph-graphCard.is-locked{opacity:.68;border-style:dashed}
+.dph-graphCardTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dph-graphCardTitle{font-size:12.5px;font-weight:700;line-height:1.35}
+.dph-graphCardMeta{font-size:10.5px;color:var(--dsw-alias-label-secondary);line-height:1.45}
+.dph-graphCardBar{height:5px;border-radius:99px;background:var(--dsw-alias-interactive-bg-hover);overflow:hidden}
+.dph-graphCardBar > i{display:block;height:100%;background:var(--dph-accent-learn)}
+.dph-graphNodeDetail{display:flex;flex-direction:column;gap:12px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-layer-1);padding:16px 18px;box-shadow:var(--dph-shadow)}
+.dph-graphNodeHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dph-graphNodeHead h3{margin:0 0 4px;font-size:15px}
+.dph-graphNodeHead p{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.55}
+.dph-graphNodeSplit{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);gap:16px;align-items:start}
+.dph-graphNodeLearn{min-width:0}
+.dph-graphNodeSide{min-width:0;border-left:1px solid var(--dsw-alias-border-l1);padding-left:16px;display:flex;flex-direction:column;gap:10px}
+.dph-stageMaterials{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dph-stageMaterialList{display:flex;flex-wrap:wrap;gap:6px;max-height:136px;overflow:auto;padding-right:4px}
+.dph-stageMatBtn{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-radius:8px;padding:5px 8px;font:inherit;font-size:11.5px;cursor:pointer;text-align:left}
+.dph-stageMatBtn:hover{border-color:var(--dsw-alias-label-secondary)}
+.dph-stageMatBtn.is-active{border-color:var(--dph-accent-learn);background:color-mix(in srgb,var(--dph-accent-learn) 12%,transparent)}
+.dph-stageMatReader{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dph-stageMatHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dph-stageMatTitle{font-size:12px;font-weight:700}
+.dph-stageMatContent{max-height:520px;overflow:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:12px 14px;background:var(--dsw-alias-bg-base,#fff)}
+.dph-stageMatContent .dph-markdown{font-size:12px;line-height:1.62}
+.dph-stageMatPdf{width:100%;height:520px;border:0;background:#fff;border-radius:8px}
+.dph-lessonChips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.dph-lessonChip{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-radius:8px;padding:5px 9px;font:inherit;font-size:11.5px;cursor:pointer;text-align:left}
+.dph-lessonChip.is-active{border-color:var(--dph-accent-learn);background:color-mix(in srgb,var(--dph-accent-learn) 10%,transparent)}
+@media (max-width:1050px){.dph-graphNodeSplit{grid-template-columns:1fr}.dph-graphNodeSide{border-left:0;border-top:1px solid var(--dsw-alias-border-l1);padding-left:0;padding-top:12px}}
 @media (max-width:900px){.dph-materialBody{grid-template-columns:1fr}.dph-materialSide{max-height:220px;border-right:0;border-bottom:1px solid var(--dsw-alias-border-l1)}}
 .dph-link{color:var(--dph-accent);text-decoration:none}
 .dph-link:hover{text-decoration:underline}
@@ -6209,6 +6247,627 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
       );
     }
 
+    function StageMaterials({ subject, docs }) {
+      const docList = docs || [];
+      const [selectedId, setSelectedId] = useState("");
+      const [current, setCurrent] = useState(null);
+      const [tab, setTab] = useState("");
+      const [error, setError] = useState("");
+      const [translating, setTranslating] = useState(false);
+      const docKey = docList.map((item) => item.id).join(",");
+
+      useEffect(() => {
+        if (!docList.length) {
+          setSelectedId("");
+          setCurrent(null);
+          return;
+        }
+        setSelectedId((prev) => (docList.some((item) => item.id === prev) ? prev : docList[0].id));
+      }, [docKey]);
+
+      useEffect(() => {
+        if (!selectedId) return;
+        let cancelled = false;
+        setError("");
+        setCurrent(null);
+        apiGet(`/materials/doc?subject=${encodeURIComponent(subject)}&id=${encodeURIComponent(selectedId)}`)
+          .then((payload) => {
+            if (cancelled) return;
+            setCurrent(payload);
+            if (payload.zh) setTab("zh");
+            else setTab(payload.doc?.kind === "pdf" ? "pdf" : "source");
+          })
+          .catch((err) => {
+            if (!cancelled) setError(err.message || String(err));
+          });
+        return () => {
+          cancelled = true;
+        };
+      }, [subject, selectedId]);
+
+      const translate = () => {
+        if (!selectedId || translating) return;
+        setTranslating(true);
+        setError("");
+        apiPost("/materials/translate", { subject, id: selectedId })
+          .then((payload) => {
+            setCurrent(payload);
+            setTab("zh");
+          })
+          .catch((err) => setError(err.message || String(err)))
+          .finally(() => setTranslating(false));
+      };
+
+      if (!docList.length) {
+        return h("div", { className: "dph-detailHint" }, "本模块暂无收录资料");
+      }
+      const active = current?.doc || null;
+      const isPdf = active?.kind === "pdf";
+      const hasZh = Boolean(current?.zh);
+      const contentView = tab || (hasZh ? "zh" : isPdf ? "pdf" : "source");
+      const canTranslate = active && !hasZh && active.language !== "zh";
+
+      return h(
+        "div",
+        { className: "dph-stageMaterials" },
+        h(
+          "div",
+          { className: "dph-stageMaterialList" },
+          ...docList.map((item) =>
+            h(
+              "button",
+              {
+                key: item.id,
+                type: "button",
+                className: `dph-stageMatBtn${selectedId === item.id ? " is-active" : ""}`,
+                onClick: () => setSelectedId(item.id),
+              },
+              `${item.kind === "pdf" ? "PDF" : "MD"} · ${item.title}`,
+            ),
+          ),
+        ),
+        error ? h("div", { className: "dph-error" }, error) : null,
+        active
+          ? h(
+              "div",
+              { className: "dph-stageMatReader" },
+              h(
+                "div",
+                { className: "dph-stageMatHead" },
+                h(
+                  "div",
+                  null,
+                  h("div", { className: "dph-stageMatTitle" }, active.title),
+                  h(
+                    "div",
+                    { className: "dph-detailHint" },
+                    [active.author, active.license].filter(Boolean).join(" · "),
+                  ),
+                ),
+                h(
+                  "div",
+                  { className: "dph-materialTabs" },
+                  hasZh
+                    ? [
+                        h(
+                          "button",
+                          {
+                            key: "zh",
+                            type: "button",
+                            className: `dph-materialTab${contentView === "zh" ? " is-active" : ""}`,
+                            onClick: () => setTab("zh"),
+                          },
+                          isPdf ? "中文导读" : "中文翻译",
+                        ),
+                        h(
+                          "button",
+                          {
+                            key: isPdf ? "pdf" : "source",
+                            type: "button",
+                            className: `dph-materialTab${contentView === (isPdf ? "pdf" : "source") ? " is-active" : ""}`,
+                            onClick: () => setTab(isPdf ? "pdf" : "source"),
+                          },
+                          isPdf ? "原书 PDF" : "原文",
+                        ),
+                      ]
+                    : null,
+                  canTranslate
+                    ? h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "dph-btn",
+                          disabled: translating,
+                          onClick: translate,
+                        },
+                        translating ? "生成中…" : isPdf ? "中文导读" : "中文翻译",
+                      )
+                    : null,
+                ),
+              ),
+              h(
+                "div",
+                { className: "dph-stageMatContent" },
+                translating
+                  ? h("div", { className: "dph-detailHint" }, "正在生成中文内容，请稍候…")
+                  : isPdf && contentView === "pdf"
+                    ? h("iframe", {
+                        className: "dph-stageMatPdf",
+                        title: active.title,
+                        src: `${current.fileUrl}`,
+                      })
+                    : h(RichText, {
+                        text:
+                          contentView === "zh"
+                            ? current.zh
+                            : isPdf
+                              ? current.source || ""
+                              : current.source || current.zh || "",
+                      }),
+              ),
+            )
+          : h("div", { className: "dph-detailHint" }, "读取资料…"),
+      );
+    }
+
+    function GraphSubjectView({ subject, refreshTick }) {
+      const isMath = subject === "math";
+      const overviewPath = isMath ? "/math-proof" : "/system-design";
+      const planPath = isMath ? "/math-proof/plan" : "/system-design/plan";
+      const togglePath = isMath ? "/math-proof/toggle" : "/system-design/toggle";
+      const coachSubject = isMath ? "proof" : "system";
+      const [data, setData] = useState(null);
+      const [studyPlan, setStudyPlan] = useState(null);
+      const [materials, setMaterials] = useState(null);
+      const [coachPlan, setCoachPlan] = useState(null);
+      const [coachLoading, setCoachLoading] = useState(false);
+      const [coachError, setCoachError] = useState("");
+      const [selectedNodeId, setSelectedNodeId] = useState("");
+      const [selectedLessonId, setSelectedLessonId] = useState("");
+      const [selectedQuestion, setSelectedQuestion] = useState(null);
+      const [tick, setTick] = useState(0);
+      const [pendingPoint, setPendingPoint] = useState(null);
+      const [error, setError] = useState("");
+
+      const loadCoach = (force) => {
+        setCoachLoading(true);
+        setCoachError("");
+        apiPost("/coach/plan", { subject: coachSubject, force: Boolean(force) })
+          .then(setCoachPlan)
+          .catch((err) => setCoachError(err.message || String(err)))
+          .finally(() => setCoachLoading(false));
+      };
+
+      useEffect(() => {
+        let cancelled = false;
+        setError("");
+        Promise.all([apiGet(overviewPath), apiGet(planPath), apiGet(`/materials?subject=${encodeURIComponent(subject)}`)])
+          .then(([overview, planData, materialData]) => {
+            if (cancelled) return;
+            setData(overview);
+            setStudyPlan(planData);
+            setMaterials(materialData);
+          })
+          .catch((err) => {
+            if (!cancelled) setError(err.message || String(err));
+          });
+        loadCoach(false);
+        return () => {
+          cancelled = true;
+        };
+      }, [overviewPath, planPath, subject, refreshTick, tick]);
+
+      const nodes = useMemo(() => {
+        if (!data) return [];
+        const raw = isMath ? data.stages || [] : data.tracks || [];
+        const base = raw.map((stage) => {
+          const lessons = (stage.lessons || []).map((lesson) => {
+            const points = Array.isArray(lesson.points) ? lesson.points : [];
+            const learned = (lesson.learnedPoints || lesson.progress?.learnedPoints || [])
+              .map(Number)
+              .filter((value) => value >= 1 && value <= points.length);
+            const done = points.length > 0 && learned.length >= points.length;
+            return { ...lesson, points, learnedPoints: learned, done };
+          });
+          const totalPoints = lessons.reduce((sum, lesson) => sum + lesson.points.length, 0);
+          const learnedPoints = lessons.reduce(
+            (sum, lesson) => sum + Math.min(lesson.learnedPoints.length, lesson.points.length),
+            0,
+          );
+          return {
+            ...stage,
+            lessons,
+            requires: Array.isArray(stage.requires) ? stage.requires : [],
+            requiresNames: Array.isArray(stage.requiresNames) ? stage.requiresNames : [],
+            totalPoints,
+            learnedPoints,
+            percent: totalPoints > 0 ? Math.round((learnedPoints / totalPoints) * 100) : 0,
+          };
+        });
+        const byId = new Map(base.map((node) => [node.id, node]));
+        return base.map((node) => ({
+          ...node,
+          unlocked: (node.requires || []).every((id) => (byId.get(id)?.percent || 0) >= 100),
+        }));
+      }, [data, isMath]);
+
+      const levels = useMemo(() => {
+        const byId = new Map(nodes.map((node) => [node.id, node]));
+        const memo = new Map();
+        const levelOf = (id, seen = new Set()) => {
+          if (memo.has(id)) return memo.get(id);
+          if (seen.has(id)) return 0;
+          seen.add(id);
+          const node = byId.get(id);
+          if (!node) return 0;
+          const parents = (node.requires || []).filter((req) => byId.has(req));
+          const level = parents.length
+            ? Math.max(...parents.map((req) => levelOf(req, new Set(seen)) + 1))
+            : 0;
+          memo.set(id, level);
+          return level;
+        };
+        const cols = [];
+        for (const node of nodes) {
+          const level = levelOf(node.id);
+          if (!cols[level]) cols[level] = [];
+          cols[level].push(node);
+        }
+        return cols.filter(Boolean);
+      }, [nodes]);
+
+      useEffect(() => {
+        if (!nodes.length) return;
+        setSelectedNodeId((prev) => {
+          if (prev && nodes.some((node) => node.id === prev)) return prev;
+          if (isMath && data?.currentLessonId) {
+            const current = nodes.find((node) =>
+              node.lessons.some((lesson) => lesson.id === data.currentLessonId),
+            );
+            if (current) return current.id;
+          }
+          return (nodes.find((node) => node.percent < 100) || nodes[0]).id;
+        });
+      }, [nodes, isMath, data]);
+
+      const selectedNode = nodes.find((node) => node.id === selectedNodeId) || nodes[0] || null;
+      const nodeLessons = selectedNode?.lessons || [];
+      const selectedLesson =
+        nodeLessons.find((lesson) => lesson.id === selectedLessonId) || nodeLessons[0] || null;
+      const learnedIndices = new Set((selectedLesson?.learnedPoints || []).map(Number));
+      const stageMaterials = useMemo(() => {
+        if (!materials || !selectedNode) return [];
+        return (materials.docs || []).filter((doc) =>
+          (doc.stageIds || []).includes(selectedNode.id),
+        );
+      }, [materials, selectedNode?.id]);
+
+      useEffect(() => {
+        if (!selectedNode) return;
+        setSelectedLessonId((prev) =>
+          selectedNode.lessons?.some((lesson) => lesson.id === prev)
+            ? prev
+            : selectedNode.lessons?.[0]?.id || "",
+        );
+        setSelectedQuestion(null);
+      }, [selectedNodeId]);
+
+      const togglePoint = (pointIndex) => {
+        if (!selectedLesson || pendingPoint !== null) return;
+        setPendingPoint(pointIndex);
+        setError("");
+        apiPost(togglePath, { lessonId: selectedLesson.id, pointIndex })
+          .then(() => {
+            setPendingPoint(null);
+            setTick((value) => value + 1);
+          })
+          .catch((err) => {
+            setError(err.message || String(err));
+            setPendingPoint(null);
+          });
+      };
+
+      if (error && !data) {
+        return h("div", { className: "dph-graphPage" }, h("div", { className: "dph-error" }, error));
+      }
+      if (!data) {
+        return h("div", { className: "dph-graphPage" }, h("div", { className: "dph-detailHint" }, "读取学习图谱…"));
+      }
+      const progress = data.progress || {};
+
+      return h(
+        "div",
+        { className: "dph-graphPage" },
+        h(
+          "div",
+          { className: "dph-graphTop" },
+          h("h2", null, data.title || (isMath ? "数学" : "系统设计")),
+          h("p", null, data.goal || ""),
+          h(
+            "div",
+            { className: "dph-stats" },
+            h("span", { className: "dph-stat" }, "模块 ", h("b", null, `${nodes.length}`)),
+            h(
+              "span",
+              { className: "dph-stat" },
+              "学习点 ",
+              h("b", null, `${progress.pointsLearned ?? 0}/${progress.pointsTotal ?? 0}`),
+            ),
+            h(
+              "span",
+              { className: "dph-stat" },
+              "已完成 ",
+              h("b", null, `${progress.percent ?? 0}%`),
+            ),
+          ),
+          h(
+            "div",
+            { className: "dph-bar" },
+            h("div", { className: "dph-barFill is-learn", style: { width: `${progress.percent ?? 0}%` } }),
+          ),
+        ),
+        h(
+          "div",
+          { className: "dph-graphBoard" },
+          ...levels.map((column, columnIndex) =>
+            h(
+              "div",
+              { key: `level-${columnIndex}`, className: "dph-graphCol" },
+              h("div", { className: "dph-graphColLabel" }, columnIndex === 0 ? "起点" : `前置链 · 第 ${columnIndex + 1} 层`),
+              ...column.map((node) => {
+                const materialsCount = (materials?.docs || []).filter((doc) =>
+                  (doc.stageIds || []).includes(node.id),
+                ).length;
+                return h(
+                  "button",
+                  {
+                    key: node.id,
+                    type: "button",
+                    className: `dph-graphCard${selectedNode?.id === node.id ? " is-selected" : ""}${
+                      node.unlocked ? "" : " is-locked"
+                    }`,
+                    onClick: () => setSelectedNodeId(node.id),
+                  },
+                  h(
+                    "span",
+                    { className: "dph-graphCardTop" },
+                    h(
+                      "span",
+                      { className: "dph-graphCardTitle" },
+                      `${node.unlocked ? "" : "🔒 "}${node.shortTitle || node.title || node.id}`,
+                    ),
+                    h("span", { className: "dph-graphCardMeta" }, `${node.percent}%`),
+                  ),
+                  h(
+                    "span",
+                    { className: "dph-graphCardMeta" },
+                    `${node.learnedPoints}/${node.totalPoints} 学习点 · ${node.lessons.length} 节${
+                      materialsCount ? ` · ${materialsCount} 份资料` : ""
+                    }`,
+                  ),
+                  node.requiresNames?.length
+                    ? h("span", { className: "dph-graphCardMeta" }, `先修：${node.requiresNames.join(" / ")}`)
+                    : null,
+                  h(
+                    "span",
+                    { className: "dph-graphCardBar" },
+                    h("i", { style: { width: `${node.percent}%` } }),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ),
+        selectedNode
+          ? h(
+              "div",
+              { className: "dph-graphNodeDetail" },
+              h(
+                "div",
+                { className: "dph-graphNodeHead" },
+                h(
+                  "div",
+                  null,
+                  h("h3", null, `${selectedNode.unlocked ? "" : "🔒 "}${selectedNode.title || selectedNode.shortTitle}`),
+                  selectedNode.summary ? h("p", null, selectedNode.summary) : null,
+                  selectedNode.requiresNames?.length
+                    ? h("p", null, `先修：${selectedNode.requiresNames.join(" / ")}`)
+                    : null,
+                ),
+                h(
+                  "div",
+                  { className: "dph-stats" },
+                  h(
+                    "span",
+                    { className: "dph-stat" },
+                    "学习点 ",
+                    h("b", null, `${selectedNode.learnedPoints}/${selectedNode.totalPoints}`),
+                  ),
+                  h(
+                    "span",
+                    { className: "dph-stat" },
+                    "完成 ",
+                    h("b", null, `${selectedNode.percent}%`),
+                  ),
+                ),
+              ),
+              h(
+                "div",
+                { className: "dph-graphNodeSplit" },
+                h(
+                  "div",
+                  { className: "dph-graphNodeLearn" },
+                  error ? h("div", { className: "dph-error" }, error) : null,
+                  nodeLessons.length > 1
+                    ? h(
+                        "div",
+                        { className: "dph-lessonChips" },
+                        ...nodeLessons.map((lesson) =>
+                          h(
+                            "button",
+                            {
+                              key: lesson.id,
+                              type: "button",
+                              className: `dph-lessonChip${selectedLesson?.id === lesson.id ? " is-active" : ""}`,
+                              onClick: () => {
+                                setSelectedLessonId(lesson.id);
+                                setSelectedQuestion(null);
+                              },
+                            },
+                            `${lesson.title} · ${lesson.learnedPoints?.length || 0}/${lesson.points?.length || 0}`,
+                          ),
+                        ),
+                      )
+                    : null,
+                  selectedLesson
+                    ? h(
+                        React.Fragment,
+                        null,
+                        h(
+                          "div",
+                          { className: "dph-detailHead" },
+                          h(
+                            "div",
+                            null,
+                            h("h4", { style: { margin: "0 0 4px" } }, selectedLesson.title),
+                            selectedLesson.outline
+                              ? h("p", { className: "dph-actionText", style: { margin: 0 } }, selectedLesson.outline)
+                              : null,
+                            selectedLesson.requiresNames?.length
+                              ? h("div", { className: "dph-detailHint" }, `先修：${selectedLesson.requiresNames.join(" / ")}`)
+                              : null,
+                          ),
+                          h(
+                            "div",
+                            { className: "dph-detailMeta" },
+                            h("span", null, `学习点 ${learnedIndices.size}/${selectedLesson.points.length}`),
+                          ),
+                        ),
+                        h(
+                          "div",
+                          { className: "dph-sectionTitle" },
+                          h("span", null, "学习点"),
+                          h("span", null, `${learnedIndices.size} 已学`),
+                        ),
+                        ...selectedLesson.points.map((point, index) =>
+                          h(
+                            "div",
+                            { key: index, className: "dph-rubricItem" },
+                            h("h3", null, `${String(index + 1).padStart(2, "0")} · ${point}`),
+                            h(
+                              "button",
+                              {
+                                type: "button",
+                                className: `dph-badge dph-pointBtn${learnedIndices.has(index + 1) ? " is-done" : ""}`,
+                                disabled: pendingPoint !== null,
+                                onClick: () => togglePoint(index + 1),
+                              },
+                              pendingPoint === index + 1
+                                ? "保存中…"
+                                : learnedIndices.has(index + 1)
+                                  ? "已学"
+                                  : "待学",
+                            ),
+                          ),
+                        ),
+                        (selectedLesson.questions || []).length
+                          ? h(
+                              React.Fragment,
+                              null,
+                              h(
+                                "div",
+                                { className: "dph-sectionTitle", style: { marginTop: 14 } },
+                                h("span", null, "练习"),
+                                h("span", null, `${selectedLesson.questions.length} 题`),
+                              ),
+                              ...(selectedLesson.questions || []).map((question) =>
+                                h(
+                                  "div",
+                                  { key: question.id, className: "dph-question" },
+                                  h(
+                                    "div",
+                                    { className: "dph-questionHead" },
+                                    h("h4", null, question.title || question.id),
+                                    question.level
+                                      ? h("span", { className: "dph-badge" }, question.level)
+                                      : null,
+                                  ),
+                                  h(RichText, { text: question.prompt }),
+                                  question.answer
+                                    ? h(
+                                        "details",
+                                        { className: "dph-detailsBox" },
+                                        h("summary", null, "显示参考答案"),
+                                        h(RichText, { text: question.answer, variant: "compact" }),
+                                      )
+                                    : null,
+                                ),
+                              ),
+                            )
+                          : null,
+                      )
+                    : h("div", { className: "dph-detailHint" }, "本模块暂无小节"),
+                ),
+                h(
+                  "div",
+                  { className: "dph-graphNodeSide" },
+                  h(
+                    "div",
+                    { className: "dph-sectionTitle" },
+                    h("span", null, "本章资料"),
+                    h("span", null, `${stageMaterials.length} 份`),
+                  ),
+                  h(StageMaterials, {
+                    key: selectedNode.id,
+                    subject,
+                    docs: stageMaterials,
+                  }),
+                ),
+              ),
+              studyPlan
+                ? h(
+                    "details",
+                    { className: "dph-detailsBox" },
+                    h("summary", null, "今日计划与 AI 教练"),
+                    studyPlan.todayPlan?.topics?.length
+                      ? h(
+                          "div",
+                          { className: "dph-detailHint", style: { marginBottom: 8 } },
+                          `今日：${studyPlan.todayPlan.topics
+                            .map((topic) => `${topic.topic} × ${topic.count}`)
+                            .join("，")}`,
+                        )
+                      : null,
+                    studyPlan.adjustments?.length
+                      ? h(
+                          "ul",
+                          { className: "dph-rubric" },
+                          ...studyPlan.adjustments.slice(0, 4).map((line, index) =>
+                            h("li", { key: index }, line),
+                          ),
+                        )
+                      : null,
+                    coachError ? h("div", { className: "dph-error" }, coachError) : null,
+                    coachPlan?.plan?.summary
+                      ? h("div", { style: { marginTop: 8 } }, h(RichText, { text: coachPlan.plan.summary }))
+                      : null,
+                    h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "dph-btn",
+                        disabled: coachLoading,
+                        onClick: () => loadCoach(true),
+                      },
+                      coachLoading ? "评估中…" : "让 AI 教练重新评估",
+                    ),
+                  )
+                : null,
+            )
+          : null,
+      );
+    }
+
     function PracticeHub({ onBack, onOpenLearning }) {
       const [tab, setTab] = useState("algo");
       const [refreshTick, setRefreshTick] = useState(0);
@@ -6308,9 +6967,9 @@ button.dph-routeStageHead{appearance:none;border:0;background:transparent;width:
             : tab === "cuda"
               ? h(CudaView, { refreshTick })
               : tab === "proof"
-                ? h(ProofView, { refreshTick })
+                ? h(GraphSubjectView, { subject: "math", refreshTick })
                 : tab === "system"
-                  ? h(SystemDesignView, { refreshTick, onOpenLearning })
+                  ? h(GraphSubjectView, { subject: "system", refreshTick })
                   : h(ProgressView, {
                       refreshTick,
                       onOpenLearning,
