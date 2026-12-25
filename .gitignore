@@ -1,3 +1,12 @@
 .DS_Store
 node_modules/
 *.log
+
+*.tgz
+.env
+.env.*
+*.db*
+*.sqlite*
+*.log
+*.pdf
+.dsh/

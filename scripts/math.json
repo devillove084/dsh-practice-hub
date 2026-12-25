@@ -1,0 +1,394 @@
+[
+  {
+    "id": "proof",
+    "title": "01 · 数学证明与思维",
+    "shortTitle": "证明与思维",
+    "summary": "先用 Book of Proof 与 MIT 6.042J 建立严格语言：集合、逻辑、量词、证明方法、归纳、关系与基数。",
+    "requires": [],
+    "lessons": [
+      {
+        "id": "ch1-sets",
+        "title": "第 1 章 Sets（集合）",
+        "outline": "按 1.1–1.10 打好集合语言：集合、笛卡尔积、子集、幂集、并交差补、Venn 图、指标集与数系；建立“回到定义”的习惯。",
+        "requires": []
+      },
+      {
+        "id": "ch2-logic",
+        "title": "第 2 章 Logic（逻辑）",
+        "outline": "按 2.1–2.12 掌握命题、连接词、条件与双条件、真值表、逻辑等价、量词、否定与推理；这是后面所有证明的语言基础。",
+        "requires": [
+          "ch1-sets"
+        ]
+      },
+      {
+        "id": "ch3-counting",
+        "title": "第 3 章 Counting（计数）",
+        "outline": "按 3.1–3.10 学习乘法/加法原理、排列组合、二项式定理、容斥、抽屉原理与组合证明；用计数训练“先看结构再回答”。",
+        "requires": [
+          "ch1-sets",
+          "ch2-logic"
+        ]
+      },
+      {
+        "id": "ch4-direct",
+        "title": "第 4 章 Direct Proof（直接证明）",
+        "outline": "按 4.1–4.5 学习定理与证明写法、定义的使用、直接证明结构、分类证明与“不妨设”；重点练“写出依据”。",
+        "requires": [
+          "ch2-logic"
+        ]
+      },
+      {
+        "id": "ch5-contrapositive",
+        "title": "第 5 章 Contrapositive Proof（逆否证明）",
+        "outline": "按 5.1–5.3 学习逆否命题、等价性、同余中的逆否证明与数学写作；练习在直接证明不顺时换方向。",
+        "requires": [
+          "ch4-direct"
+        ]
+      },
+      {
+        "id": "ch6-contradiction",
+        "title": "第 6 章 Proof by Contradiction（反证法）",
+        "outline": "按 6.1–6.4 学习反证法、条件命题的反证、多种技术的组合与使用建议；比较直接、逆否和反证的适用时机。",
+        "requires": [
+          "ch4-direct",
+          "ch5-contrapositive"
+        ]
+      },
+      {
+        "id": "ch7-nonconditional",
+        "title": "第 7 章 Proving Non-Conditional Statements（非条件命题的证明）",
+        "outline": "按 7.1–7.4 学习当且仅当、等价命题、存在性、存在唯一性与构造/非构造证明。",
+        "requires": [
+          "ch4-direct",
+          "ch6-contradiction"
+        ]
+      },
+      {
+        "id": "ch8-sets-proof",
+        "title": "第 8 章 Proofs Involving Sets（涉及集合的证明）",
+        "outline": "按 8.1–8.4 学习证明 a∈A、A⊆B、A=B，以及完全数例子；把集合关系翻译成量词命题。",
+        "requires": [
+          "ch1-sets",
+          "ch4-direct"
+        ]
+      },
+      {
+        "id": "ch9-disproof",
+        "title": "第 9 章 Disproof（反驳）",
+        "outline": "按 9.1–9.3 学习用反例推翻全称命题、推翻存在命题与反证法反驳；理解证明与反驳的对称性。",
+        "requires": [
+          "ch4-direct",
+          "ch6-contradiction"
+        ]
+      },
+      {
+        "id": "ch10-induction",
+        "title": "第 10 章 Mathematical Induction（数学归纳法）",
+        "outline": "按 10.1–10.5 学习数学归纳、强归纳、最小反例、算术基本定理与斐波那契；补充结构归纳的基本思想。",
+        "requires": [
+          "ch2-logic",
+          "ch4-direct"
+        ]
+      },
+      {
+        "id": "ch11-relations",
+        "title": "第 11 章 Relations（关系）",
+        "outline": "按 11.1–11.6 学习关系、关系性质、等价关系、等价类与划分、模 n 与集合之间的关系。",
+        "requires": [
+          "ch1-sets",
+          "ch2-logic"
+        ]
+      },
+      {
+        "id": "ch12-functions",
+        "title": "第 12 章 Functions（函数）",
+        "outline": "按 12.1–12.6 学习函数、单射与满射、抽屉原理再探、复合、反函数、像与原像。",
+        "requires": [
+          "ch11-relations"
+        ]
+      },
+      {
+        "id": "ch13-calculus",
+        "title": "第 13 章 Proofs in Calculus（微积分中的证明）",
+        "outline": "按 13.1–13.8 学习三角不等式、极限定义、不存在极限、极限法则、连续与导数、无穷处极限、数列与级数。",
+        "requires": [
+          "ch4-direct",
+          "ch5-contrapositive"
+        ]
+      },
+      {
+        "id": "ch14-cardinality",
+        "title": "第 14 章 Cardinality of Sets（集合的基数）",
+        "outline": "按 14.1–14.4 学习等势集合、可数与不可数、基数比较、Cantor–Bernstein–Schröder 定理。",
+        "requires": [
+          "ch12-functions",
+          "ch10-induction"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "calculus",
+    "title": "02 · 微积分",
+    "shortTitle": "微积分",
+    "summary": "以 MIT 18.01/18.02 与 OpenStax 为主线：极限、导数、积分、级数、多元微积分与矢量微积分。",
+    "requires": [
+      "proof"
+    ],
+    "lessons": [
+      {
+        "id": "calc-limits",
+        "title": "极限、连续与导数定义",
+        "outline": "从 ε-δ 直觉到可计算法则：理解极限、连续、导数的定义与几何意义，并会用定义和法则判断可导性。",
+        "requires": [
+          "ch2-logic",
+          "ch4-direct"
+        ]
+      },
+      {
+        "id": "calc-apps",
+        "title": "微分应用：极值、中值定理与泰勒展开",
+        "outline": "把导数变成分析工具：单调性、极值、最优化、中值定理、洛必达与泰勒误差。",
+        "requires": [
+          "calc-limits"
+        ]
+      },
+      {
+        "id": "calc-integral",
+        "title": "积分：微积分基本定理、换元与分部",
+        "outline": "从 Riemann 和到 FTC：掌握定积分的定义、计算技巧与几何/物理应用。",
+        "requires": [
+          "calc-limits"
+        ]
+      },
+      {
+        "id": "calc-series",
+        "title": "数列与级数、收敛判别与幂级数",
+        "outline": "理解无穷过程的严格语言：数列极限、级数收敛、判别法和泰勒级数的收敛半径。",
+        "requires": [
+          "calc-limits",
+          "calc-integral"
+        ]
+      },
+      {
+        "id": "calc-multivar",
+        "title": "多元微分：偏导、梯度、Hessian 与优化",
+        "outline": "把单变量微积分推广到多维：方向导数、梯度、链式法则、二阶判别与约束优化。",
+        "requires": [
+          "calc-apps"
+        ]
+      },
+      {
+        "id": "calc-multivar-integral",
+        "title": "多重积分、线积分与矢量微积分",
+        "outline": "从二重/三重积分到 Green、Stokes、散度定理，建立“通量与环量”的统一视角。",
+        "requires": [
+          "calc-integral",
+          "calc-multivar"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "linear-algebra",
+    "title": "03 · 线性代数",
+    "shortTitle": "线性代数",
+    "summary": "MIT 18.06 + Axler + 3Blue1Brown：从向量空间到正交、特征值、SVD、PCA 与抽象线性算子。",
+    "requires": [
+      "proof"
+    ],
+    "lessons": [
+      {
+        "id": "la-vectors",
+        "title": "向量空间、基与维数",
+        "outline": "从具体向量到抽象空间：线性组合、线性无关、基、坐标与维数。",
+        "requires": [
+          "ch2-logic"
+        ]
+      },
+      {
+        "id": "la-matrices",
+        "title": "矩阵消元、LU 与行列式",
+        "outline": "用矩阵语言描述线性变换：Gauss 消元、LU 分解、逆矩阵与行列式。",
+        "requires": [
+          "la-vectors"
+        ]
+      },
+      {
+        "id": "la-spaces",
+        "title": "四个基本子空间、秩与线性变换",
+        "outline": "Strang 的核心图景：列空间、零空间、行空间、左零空间及其正交补关系。",
+        "requires": [
+          "la-matrices"
+        ]
+      },
+      {
+        "id": "la-orthogonality",
+        "title": "正交性、投影、最小二乘与 QR",
+        "outline": "内积与正交分解：投影、Gram-Schmidt、QR 和最小二乘的几何解释。",
+        "requires": [
+          "la-spaces"
+        ]
+      },
+      {
+        "id": "la-eigen",
+        "title": "特征值、对角化与对称矩阵",
+        "outline": "谱视角：特征值/特征向量、相似对角化、动力系统与实对称矩阵的谱定理。",
+        "requires": [
+          "la-spaces"
+        ]
+      },
+      {
+        "id": "la-svd",
+        "title": "SVD、伪逆与低秩近似",
+        "outline": "最实用的矩阵分解：奇异值分解、伪逆、PCA 与低秩结构。",
+        "requires": [
+          "la-orthogonality",
+          "la-eigen"
+        ]
+      },
+      {
+        "id": "la-abstract",
+        "title": "抽象向量空间、内积空间与线性算子",
+        "outline": "Axler 路线：不依赖行列式建立特征值理论，理解内积空间、伴随与谱定理。",
+        "requires": [
+          "la-eigen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "probability-statistics",
+    "title": "04 · 概率统计",
+    "shortTitle": "概率统计",
+    "summary": "Harvard Stat 110、MIT 18.05、ISLR 与 All of Statistics：概率模型、极限定理、统计推断、贝叶斯与回归。",
+    "requires": [
+      "calculus",
+      "linear-algebra"
+    ],
+    "lessons": [
+      {
+        "id": "prob-basics",
+        "title": "概率公理、条件概率与 Bayes",
+        "outline": "用测度直觉建立概率空间：样本空间、事件、公理、条件概率、全概率与 Bayes。",
+        "requires": [
+          "ch3-counting",
+          "calc-integral"
+        ]
+      },
+      {
+        "id": "prob-random-vars",
+        "title": "随机变量、分布与期望方差",
+        "outline": "从分布函数到期望、方差、矩母函数，建立随机变量的统一语言。",
+        "requires": [
+          "prob-basics",
+          "calc-integral"
+        ]
+      },
+      {
+        "id": "prob-distributions",
+        "title": "常见分布族与建模选择",
+        "outline": "掌握 Bernoulli、二项、几何、Poisson、均匀、指数、正态、Beta、Gamma 等的来源、参数与关系。",
+        "requires": [
+          "prob-random-vars"
+        ]
+      },
+      {
+        "id": "prob-limit",
+        "title": "大数定律、中心极限定理与收敛",
+        "outline": "理解为什么统计推断有效：依概率/分布收敛、LLN、CLT 与 Delta 方法。",
+        "requires": [
+          "prob-random-vars",
+          "calc-series"
+        ]
+      },
+      {
+        "id": "stat-inference",
+        "title": "统计推断：估计、置信区间与假设检验",
+        "outline": "从样本到总体：点估计、MLE、置信区间、p 值、检验功效与多重比较。",
+        "requires": [
+          "prob-limit"
+        ]
+      },
+      {
+        "id": "stat-bayes",
+        "title": "Bayesian 推断与统计决策",
+        "outline": "先验、似然、后验的统一框架，共轭先验、贝叶斯估计与 MCMC 入门。",
+        "requires": [
+          "prob-basics",
+          "prob-distributions",
+          "stat-inference"
+        ]
+      },
+      {
+        "id": "stat-regression",
+        "title": "回归、分类、偏差–方差与因果入门",
+        "outline": "机器学习统计基础：线性回归、逻辑回归、模型选择、交叉验证与因果推断初步。",
+        "requires": [
+          "stat-inference",
+          "la-orthogonality"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "advanced-math",
+    "title": "05 · 进阶与应用数学",
+    "shortTitle": "进阶与应用",
+    "summary": "面向研究与机器学习的进阶：实分析、凸优化、信息论与概率模型、谱方法、综合建模。",
+    "requires": [
+      "proof",
+      "calculus",
+      "linear-algebra",
+      "probability-statistics"
+    ],
+    "lessons": [
+      {
+        "id": "adv-analysis",
+        "title": "实分析入门：度量、收敛与完备性",
+        "outline": "把微积分严格化：实数的完备性、紧致性、一致收敛与极限交换。",
+        "requires": [
+          "calc-series",
+          "ch4-direct"
+        ]
+      },
+      {
+        "id": "adv-optimization",
+        "title": "凸优化、梯度法与对偶",
+        "outline": "系统掌握凸集、凸函数、无约束/约束优化、KKT 与梯度类算法。",
+        "requires": [
+          "calc-multivar",
+          "la-svd"
+        ]
+      },
+      {
+        "id": "adv-prob-ml",
+        "title": "信息论与概率模型",
+        "outline": "用熵、KL 散度、互信息连接概率统计与机器学习；理解生成模型与图模型的基础。",
+        "requires": [
+          "prob-distributions",
+          "stat-bayes"
+        ]
+      },
+      {
+        "id": "adv-linear-ml",
+        "title": "矩阵分解、PCA 与谱方法",
+        "outline": "把线性代数的谱理论用于数据：PCA、低秩近似、谱聚类与推荐系统。",
+        "requires": [
+          "la-svd",
+          "stat-inference"
+        ]
+      },
+      {
+        "id": "adv-modeling",
+        "title": "数学建模综合：从问题到证明与数值验证",
+        "outline": "把证明、微积分、线代、概率统计串起来：建模、推导、数值实验、评估与表达。",
+        "requires": [
+          "adv-optimization",
+          "adv-prob-ml",
+          "adv-linear-ml"
+        ]
+      }
+    ]
+  }
+]

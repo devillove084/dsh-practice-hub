@@ -1,0 +1,4386 @@
+{
+  "math": {
+    "docs": [
+      {
+        "id": "mit-6-042j",
+        "title": "MIT 6.042J · Mathematics for Computer Science",
+        "kind": "markdown",
+        "file": "source.md",
+        "sourceUrl": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/",
+        "author": "MIT OpenCourseWare",
+        "stageIds": [
+          "proof"
+        ],
+        "size": 13948,
+        "language": "en",
+        "license": "MIT OpenCourseWare · CC BY-NC-SA（另有标注除外）"
+      },
+      {
+        "id": "mit-18-01sc",
+        "title": "MIT 18.01SC · Single Variable Calculus",
+        "kind": "markdown",
+        "file": "source.md",
+        "sourceUrl": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
+        "author": "MIT OpenCourseWare",
+        "stageIds": [
+          "calculus"
+        ],
+        "size": 72982,
+        "language": "en",
+        "license": "MIT OpenCourseWare · CC BY-NC-SA（另有标注除外）"
+      },
+      {
+        "id": "mit-18-02sc",
+        "title": "MIT 18.02SC · Multivariable Calculus",
+        "kind": "markdown",
+        "file": "source.md",
+        "sourceUrl": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/",
+        "author": "MIT OpenCourseWare",
+        "stageIds": [
+          "calculus"
+        ],
+        "size": 78647,
+        "language": "en",
+        "license": "MIT OpenCourseWare · CC BY-NC-SA（另有标注除外）"
+      },
+      {
+        "id": "mit-18-06sc",
+        "title": "MIT 18.06SC · Linear Algebra",
+        "kind": "markdown",
+        "file": "source.md",
+        "sourceUrl": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/",
+        "author": "MIT OpenCourseWare",
+        "stageIds": [
+          "linear-algebra"
+        ],
+        "size": 109778,
+        "language": "en",
+        "license": "MIT OpenCourseWare · CC BY-NC-SA（另有标注除外）"
+      },
+      {
+        "id": "mit-18-05",
+        "title": "MIT 18.05 · Probability and Statistics",
+        "kind": "markdown",
+        "file": "source.md",
+        "sourceUrl": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+        "author": "MIT OpenCourseWare",
+        "stageIds": [
+          "probability-statistics"
+        ],
+        "size": 10518,
+        "language": "en",
+        "license": "MIT OpenCourseWare · CC BY-NC-SA（另有标注除外）"
+      },
+      {
+        "id": "mit-18-100a",
+        "title": "MIT 18.100A · Real Analysis",
+        "kind": "markdown",
+        "file": "source.md",
+        "sourceUrl": "https://ocw.mit.edu/courses/18-100a-real-analysis-fall-2020/",
+        "author": "MIT OpenCourseWare",
+        "stageIds": [
+          "advanced-math"
+        ],
+        "size": 16011,
+        "language": "en",
+        "license": "MIT OpenCourseWare · CC BY-NC-SA（另有标注除外）"
+      },
+      {
+        "id": "mit-text-mcs",
+        "title": "MIT · Mathematics for Computer Science",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf",
+        "author": "MIT OpenCourseWare",
+        "stageIds": [
+          "proof"
+        ],
+        "size": 5761048,
+        "language": "en",
+        "license": "MIT OpenCourseWare · CC BY-NC-SA（另有标注除外）"
+      },
+      {
+        "id": "mit-text-analysis",
+        "title": "MIT · Real Analysis",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://ocw.mit.edu/courses/18-100a-real-analysis-fall-2020/mit18_100af20_lec_full2.pdf",
+        "author": "MIT OpenCourseWare",
+        "stageIds": [
+          "advanced-math"
+        ],
+        "size": 819033,
+        "language": "en",
+        "license": "MIT OpenCourseWare · CC BY-NC-SA（另有标注除外）"
+      },
+      {
+        "id": "mit-text-prob",
+        "title": "MIT · Probability",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_probability.pdf",
+        "author": "MIT OpenCourseWare",
+        "stageIds": [
+          "probability-statistics"
+        ],
+        "size": 1858717,
+        "language": "en",
+        "license": "MIT OpenCourseWare · CC BY-NC-SA（另有标注除外）"
+      },
+      {
+        "id": "mit-text-stats",
+        "title": "MIT · Statistics",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_statistics.pdf",
+        "author": "MIT OpenCourseWare",
+        "stageIds": [
+          "probability-statistics"
+        ],
+        "size": 1227954,
+        "language": "en",
+        "license": "MIT OpenCourseWare · CC BY-NC-SA（另有标注除外）"
+      }
+    ],
+    "routes": [
+      {
+        "title": "01 · 证明与离散数学",
+        "goal": "从命题、归纳和不变量开始。先读 6.042J 的证明部分，微积分可以并行。",
+        "ids": [
+          "mit-text-mcs",
+          "mit-6-042j",
+          "book-of-proof"
+        ]
+      },
+      {
+        "title": "02 · 单变量微积分",
+        "goal": "从导数到定积分，再用泰勒级数控制误差。按 18.01SC 的单元和考试顺序读 CLP 1–2。",
+        "ids": [
+          "mit-18-01sc",
+          "ubc-clp1",
+          "ubc-clp2"
+        ]
+      },
+      {
+        "title": "03 · 多元与向量微积分",
+        "goal": "先修单变量微积分。由向量和矩阵进入偏导、重积分及积分定理。",
+        "ids": [
+          "mit-18-02sc",
+          "ubc-clp3",
+          "ubc-clp4"
+        ]
+      },
+      {
+        "title": "04 · 线性代数",
+        "goal": "掌握向量和矩阵后，从消元和四个基本子空间走到投影、谱分解和抽象算子。",
+        "ids": [
+          "mit-18-06sc",
+          "ladr4e"
+        ]
+      },
+      {
+        "title": "05 · 概率与统计",
+        "goal": "先修多元微积分。先读概率，再用同一模型比较贝叶斯更新与频率学派推断。",
+        "ids": [
+          "mit-18-05",
+          "mit-text-prob",
+          "mit-text-stats"
+        ]
+      },
+      {
+        "title": "06 · 实分析与应用",
+        "goal": "用证明和单变量微积分研究收敛。机器学习数学另需线性代数、概率和多元微积分。",
+        "ids": [
+          "mit-18-100a",
+          "mit-text-analysis",
+          "basic-analysis",
+          "mml-book"
+        ]
+      }
+    ],
+    "sections": {
+      "mit-text-mcs": [
+        [
+          1,
+          "Introduction",
+          12
+        ],
+        [
+          2,
+          "0.1 References",
+          13
+        ],
+        [
+          1,
+          "1 What is a Proof?",
+          14
+        ],
+        [
+          2,
+          "1.1 Propositions",
+          14
+        ],
+        [
+          2,
+          "1.2 Predicates",
+          17
+        ],
+        [
+          2,
+          "1.3 The Axiomatic Method",
+          17
+        ],
+        [
+          2,
+          "1.4 Our Axioms",
+          18
+        ],
+        [
+          2,
+          "1.5 Proving an Implication",
+          20
+        ],
+        [
+          2,
+          "1.6 Proving an “If and Only If”",
+          22
+        ],
+        [
+          2,
+          "1.7 Proof by Cases",
+          24
+        ],
+        [
+          2,
+          "1.8 Proof by Contradiction",
+          25
+        ],
+        [
+          2,
+          "1.9 Good Proofs in Practice",
+          26
+        ],
+        [
+          2,
+          "1.10 References",
+          28
+        ],
+        [
+          1,
+          "2 The Well Ordering Principle",
+          36
+        ],
+        [
+          2,
+          "2.1 Well Ordering Proofs",
+          36
+        ],
+        [
+          2,
+          "2.2 Template for Well Ordering Proofs",
+          37
+        ],
+        [
+          2,
+          "2.3 Factoring into Primes",
+          39
+        ],
+        [
+          2,
+          "2.4 Well Ordered Sets",
+          40
+        ],
+        [
+          1,
+          "3 Logical Formulas",
+          50
+        ],
+        [
+          2,
+          "3.1 Propositions from Propositions",
+          51
+        ],
+        [
+          2,
+          "3.2 Propositional Logic in Computer Programs",
+          54
+        ],
+        [
+          2,
+          "3.3 Equivalence and Validity",
+          57
+        ],
+        [
+          2,
+          "3.4 The Algebra of Propositions",
+          59
+        ],
+        [
+          2,
+          "3.5 The SAT Problem",
+          64
+        ],
+        [
+          2,
+          "3.6 Predicate Formulas",
+          65
+        ],
+        [
+          2,
+          "3.7 References",
+          70
+        ],
+        [
+          1,
+          "4 Mathematical Data Types",
+          90
+        ],
+        [
+          2,
+          "4.1 Sets",
+          90
+        ],
+        [
+          2,
+          "4.2 Sequences",
+          95
+        ],
+        [
+          2,
+          "4.3 Functions",
+          96
+        ],
+        [
+          2,
+          "4.4 Binary Relations",
+          98
+        ],
+        [
+          2,
+          "4.5 Finite Cardinality",
+          102
+        ],
+        [
+          1,
+          "5 Induction",
+          124
+        ],
+        [
+          2,
+          "5.1 Ordinary Induction",
+          124
+        ],
+        [
+          2,
+          "5.2 Strong Induction",
+          133
+        ],
+        [
+          2,
+          "5.3 Strong Induction vs. Induction vs. Well Ordering",
+          138
+        ],
+        [
+          2,
+          "5.4 State Machines",
+          139
+        ],
+        [
+          1,
+          "6 Recursive Data Types",
+          182
+        ],
+        [
+          2,
+          "6.1 Recursive Definitions and Structural Induction",
+          182
+        ],
+        [
+          2,
+          "6.2 Strings of Matched Brackets",
+          186
+        ],
+        [
+          2,
+          "6.3 Recursive Functions on Nonnegative Integers",
+          189
+        ],
+        [
+          2,
+          "6.4 Arithmetic Expressions",
+          192
+        ],
+        [
+          2,
+          "6.5 Induction in Computer Science",
+          197
+        ],
+        [
+          1,
+          "7 Infinite Sets",
+          214
+        ],
+        [
+          2,
+          "7.1 Infinite Cardinality",
+          215
+        ],
+        [
+          2,
+          "7.2 The Halting Problem",
+          224
+        ],
+        [
+          2,
+          "7.3 The Logic of Sets",
+          228
+        ],
+        [
+          2,
+          "7.4 Does All This Really Work?",
+          231
+        ],
+        [
+          1,
+          "Introduction",
+          250
+        ],
+        [
+          1,
+          "8 Number Theory",
+          252
+        ],
+        [
+          2,
+          "8.1 Divisibility",
+          252
+        ],
+        [
+          2,
+          "8.2 The Greatest Common Divisor",
+          257
+        ],
+        [
+          2,
+          "8.3 Prime Mysteries",
+          263
+        ],
+        [
+          2,
+          "8.4 The Fundamental Theorem of Arithmetic",
+          266
+        ],
+        [
+          2,
+          "8.5 Alan Turing",
+          268
+        ],
+        [
+          2,
+          "8.6 Modular Arithmetic",
+          272
+        ],
+        [
+          2,
+          "8.7 Remainder Arithmetic",
+          274
+        ],
+        [
+          2,
+          "8.8 Turing’s Code (Version 2.0)",
+          277
+        ],
+        [
+          2,
+          "8.9 Multiplicative Inverses and Cancelling",
+          279
+        ],
+        [
+          2,
+          "8.10 Euler’s Theorem",
+          283
+        ],
+        [
+          2,
+          "8.11 RSA Public Key Encryption",
+          288
+        ],
+        [
+          2,
+          "8.12 What has SAT got to do with it?",
+          290
+        ],
+        [
+          2,
+          "8.13 References",
+          291
+        ],
+        [
+          1,
+          "9 Directed graphs & Partial Orders",
+          326
+        ],
+        [
+          2,
+          "9.1 Vertex Degrees",
+          328
+        ],
+        [
+          2,
+          "9.2 Walks and Paths",
+          329
+        ],
+        [
+          2,
+          "9.3 Adjacency Matrices",
+          332
+        ],
+        [
+          2,
+          "9.4 Walk Relations",
+          335
+        ],
+        [
+          2,
+          "9.5 Directed Acyclic Graphs & Scheduling",
+          336
+        ],
+        [
+          2,
+          "9.6 Partial Orders",
+          344
+        ],
+        [
+          2,
+          "9.7 Representing Partial Orders by Set Containment",
+          348
+        ],
+        [
+          2,
+          "9.8 Linear Orders",
+          349
+        ],
+        [
+          2,
+          "9.9 Product Orders",
+          349
+        ],
+        [
+          2,
+          "9.10 Equivalence Relations",
+          350
+        ],
+        [
+          2,
+          "9.11 Summary of Relational Properties",
+          352
+        ],
+        [
+          1,
+          "10 Communication Networks",
+          382
+        ],
+        [
+          2,
+          "10.1 Complete Binary Tree",
+          382
+        ],
+        [
+          2,
+          "10.2 Routing Problems",
+          382
+        ],
+        [
+          2,
+          "10.3 Network Diameter",
+          383
+        ],
+        [
+          2,
+          "10.4 Switch Count",
+          384
+        ],
+        [
+          2,
+          "10.5 Network Latency",
+          385
+        ],
+        [
+          2,
+          "10.6 Congestion",
+          385
+        ],
+        [
+          2,
+          "10.7 2-D Array",
+          386
+        ],
+        [
+          2,
+          "10.8 Butterfly",
+          388
+        ],
+        [
+          2,
+          "10.9 Benes ˇ Network",
+          390
+        ],
+        [
+          1,
+          "11 Simple Graphs",
+          402
+        ],
+        [
+          2,
+          "11.1 Vertex Adjacency and Degrees",
+          402
+        ],
+        [
+          2,
+          "11.2 Sexual Demographics in America",
+          404
+        ],
+        [
+          2,
+          "11.3 Some Common Graphs",
+          406
+        ],
+        [
+          2,
+          "11.4 Isomorphism",
+          408
+        ],
+        [
+          2,
+          "11.5 Bipartite Graphs & Matchings",
+          410
+        ],
+        [
+          2,
+          "11.6 The Stable Marriage Problem",
+          415
+        ],
+        [
+          2,
+          "11.7 Coloring",
+          422
+        ],
+        [
+          2,
+          "11.8 Simple Walks",
+          426
+        ],
+        [
+          2,
+          "11.9 Connectivity",
+          428
+        ],
+        [
+          2,
+          "11.10 Forests & Trees",
+          433
+        ],
+        [
+          2,
+          "11.11 References",
+          442
+        ],
+        [
+          1,
+          "12 Planar Graphs",
+          482
+        ],
+        [
+          2,
+          "12.1 Drawing Graphs in the Plane",
+          482
+        ],
+        [
+          2,
+          "12.2 Definitions of Planar Graphs",
+          482
+        ],
+        [
+          2,
+          "12.3 Euler’s Formula",
+          493
+        ],
+        [
+          2,
+          "12.4 Bounding the Number of Edges in a Planar Graph",
+          494
+        ],
+        [
+          2,
+          "12.5 Returning to K5 and K3;3",
+          495
+        ],
+        [
+          2,
+          "12.6 Coloring Planar Graphs",
+          496
+        ],
+        [
+          2,
+          "12.7 Classifying Polyhedra",
+          498
+        ],
+        [
+          2,
+          "12.8 Another Characterization for Planar Graphs",
+          501
+        ],
+        [
+          1,
+          "Introduction",
+          510
+        ],
+        [
+          2,
+          "12.9 References",
+          511
+        ],
+        [
+          1,
+          "13 Sums and Asymptotics",
+          512
+        ],
+        [
+          2,
+          "13.1 The Value of an Annuity",
+          513
+        ],
+        [
+          2,
+          "13.2 Sums of Powers",
+          519
+        ],
+        [
+          2,
+          "13.3 Approximating Sums",
+          521
+        ],
+        [
+          2,
+          "13.4 Hanging Out Over the Edge",
+          525
+        ],
+        [
+          2,
+          "13.5 Products",
+          531
+        ],
+        [
+          2,
+          "13.6 Double Trouble",
+          534
+        ],
+        [
+          2,
+          "13.7 Asymptotic Notation",
+          537
+        ],
+        [
+          1,
+          "14 Cardinality Rules",
+          560
+        ],
+        [
+          2,
+          "14.1 Counting One Thing by Counting Another",
+          560
+        ],
+        [
+          2,
+          "14.2 Counting Sequences",
+          561
+        ],
+        [
+          2,
+          "14.3 The Generalized Product Rule",
+          564
+        ],
+        [
+          2,
+          "14.4 The Division Rule",
+          568
+        ],
+        [
+          2,
+          "14.5 Counting Subsets",
+          571
+        ],
+        [
+          2,
+          "14.6 Sequences with Repetitions",
+          573
+        ],
+        [
+          2,
+          "14.7 Counting Practice: Poker Hands",
+          576
+        ],
+        [
+          2,
+          "14.8 The Pigeonhole Principle",
+          581
+        ],
+        [
+          2,
+          "14.9 Inclusion-Exclusion",
+          590
+        ],
+        [
+          2,
+          "14.10 Combinatorial Proofs",
+          596
+        ],
+        [
+          2,
+          "14.11 References",
+          600
+        ],
+        [
+          1,
+          "15 Generating Functions",
+          636
+        ],
+        [
+          2,
+          "15.1 Infinite Series",
+          636
+        ],
+        [
+          2,
+          "15.2 Counting with Generating Functions",
+          638
+        ],
+        [
+          2,
+          "15.3 Partial Fractions",
+          644
+        ],
+        [
+          2,
+          "15.4 Solving Linear Recurrences",
+          647
+        ],
+        [
+          2,
+          "15.5 Formal Power Series",
+          652
+        ],
+        [
+          2,
+          "15.6 References",
+          655
+        ],
+        [
+          1,
+          "Introduction",
+          674
+        ],
+        [
+          1,
+          "16 Events and Probability Spaces",
+          676
+        ],
+        [
+          2,
+          "16.1 Let’s Make a Deal",
+          676
+        ],
+        [
+          2,
+          "16.2 The Four Step Method",
+          677
+        ],
+        [
+          2,
+          "16.3 Strange Dice",
+          686
+        ],
+        [
+          2,
+          "16.4 The Birthday Principle",
+          693
+        ],
+        [
+          2,
+          "16.5 Set Theory and Probability",
+          695
+        ],
+        [
+          2,
+          "16.6 References",
+          699
+        ],
+        [
+          1,
+          "17 Conditional Probability",
+          706
+        ],
+        [
+          2,
+          "17.1 Monty Hall Confusion",
+          706
+        ],
+        [
+          2,
+          "17.2 Definition and Notation",
+          707
+        ],
+        [
+          2,
+          "17.3 The Four-Step Method for Conditional Probability",
+          709
+        ],
+        [
+          2,
+          "17.4 Why Tree Diagrams Work",
+          711
+        ],
+        [
+          2,
+          "17.5 The Law of Total Probability",
+          719
+        ],
+        [
+          2,
+          "17.6 Simpson’s Paradox",
+          721
+        ],
+        [
+          2,
+          "17.7 Independence",
+          723
+        ],
+        [
+          2,
+          "17.8 Mutual Independence",
+          725
+        ],
+        [
+          1,
+          "18 Random Variables",
+          748
+        ],
+        [
+          2,
+          "18.1 Random Variable Examples",
+          748
+        ],
+        [
+          2,
+          "18.2 Independence",
+          750
+        ],
+        [
+          2,
+          "18.3 Distribution Functions",
+          751
+        ],
+        [
+          2,
+          "18.4 Great Expectations",
+          760
+        ],
+        [
+          2,
+          "18.5 Linearity of Expectation",
+          771
+        ],
+        [
+          1,
+          "19 Deviation from the Mean",
+          798
+        ],
+        [
+          2,
+          "19.1 Markov’s Theorem",
+          798
+        ],
+        [
+          2,
+          "19.2 Chebyshev’s Theorem",
+          801
+        ],
+        [
+          2,
+          "19.3 Properties of Variance",
+          805
+        ],
+        [
+          2,
+          "19.4 Estimation by Random Sampling",
+          809
+        ],
+        [
+          2,
+          "19.5 Confidence versus Probability",
+          815
+        ],
+        [
+          2,
+          "19.6 Sums of Random Variables",
+          816
+        ],
+        [
+          2,
+          "19.7 Really Great Expectations",
+          825
+        ],
+        [
+          1,
+          "20 Random Walks",
+          848
+        ],
+        [
+          2,
+          "20.1 Gambler’s Ruin",
+          848
+        ],
+        [
+          2,
+          "20.2 Random Walks on Graphs",
+          858
+        ],
+        [
+          1,
+          "Introduction",
+          874
+        ],
+        [
+          1,
+          "21 Recurrences",
+          876
+        ],
+        [
+          2,
+          "21.1 The Towers of Hanoi",
+          876
+        ],
+        [
+          2,
+          "21.2 Merge Sort",
+          879
+        ],
+        [
+          2,
+          "21.3 Linear Recurrences",
+          883
+        ],
+        [
+          2,
+          "21.4 Divide-and-Conquer Recurrences",
+          890
+        ],
+        [
+          2,
+          "21.5 A Feel for Recurrences",
+          897
+        ],
+        [
+          1,
+          "Bibliography",
+          904
+        ],
+        [
+          1,
+          "Glossary of Symbols",
+          908
+        ],
+        [
+          1,
+          "Index",
+          911
+        ]
+      ],
+      "mit-text-analysis": [
+        [
+          1,
+          "Sets, Set Operations, and Mathematical Induction",
+          3
+        ],
+        [
+          1,
+          "Cantor's Theory of Cardinality (Size)",
+          7
+        ],
+        [
+          1,
+          "Cantor's Remarkable Theorem and the Rationals' Lack of the Least Upper Bound Property",
+          9
+        ],
+        [
+          1,
+          "The Characterization of the Real Numbers",
+          13
+        ],
+        [
+          1,
+          "The Archimedian Property, Density of the Rationals, and Absolute Value",
+          16
+        ],
+        [
+          1,
+          "The Uncountabality of the Real Numbers",
+          20
+        ],
+        [
+          1,
+          "Convergent Sequences of Real Numbers",
+          24
+        ],
+        [
+          1,
+          "The Squeeze Theorem and Operations Involving Convergent Sequences",
+          27
+        ],
+        [
+          1,
+          "Limsup, Liminf, and the Bolzano-Weierstrass Theorem",
+          31
+        ],
+        [
+          1,
+          "The Completeness of the Real Numbers and Basic Properties of Infinite Series",
+          35
+        ],
+        [
+          1,
+          "Absolute Convergence and the Comparison Test for Series",
+          39
+        ],
+        [
+          1,
+          "The Ratio, Root, and Alternating Series Tests",
+          43
+        ],
+        [
+          1,
+          "Limits of Functions",
+          47
+        ],
+        [
+          1,
+          "Limits of Functions in Terms of Sequences and Continuity",
+          50
+        ],
+        [
+          1,
+          "The Continuity of Sine and Cosine and the Many Discontinuities of Dirichlet's Function",
+          53
+        ],
+        [
+          1,
+          "The Min/Max Theorem and Bolzano's Intermediate Value Theorem",
+          56
+        ],
+        [
+          1,
+          "Uniform Continuity and the Definition of the Derivative",
+          59
+        ],
+        [
+          1,
+          "Weierstrass's Example of a Continuous and Nowhere Differentiable Function",
+          62
+        ],
+        [
+          1,
+          "Differentiation Rules, Rolle's Theorem, and the Mean Value Theorem",
+          65
+        ],
+        [
+          1,
+          "Taylor's Theorem and the Definition of Riemann Sums",
+          69
+        ],
+        [
+          1,
+          "The Riemann Integral of a Continuous Function",
+          72
+        ],
+        [
+          1,
+          "The Fundamental Theorem of Calculus, Integration by Parts, and Change of Variable Formula",
+          76
+        ],
+        [
+          1,
+          "Pointwise and Uniform Convergence of Sequences of Functions",
+          81
+        ],
+        [
+          1,
+          "Uniform Convergence, the Weierstrass M-Test, and Interchanging Limits",
+          84
+        ],
+        [
+          1,
+          "Power Series and the Weierstrass Approximation Theorem",
+          86
+        ],
+        [
+          3,
+          "Blank Page",
+          92
+        ]
+      ],
+      "mit-text-prob": [
+        [
+          1,
+          "1 Probability vs. Statistics",
+          1
+        ],
+        [
+          1,
+          "2 Frequentist vs. Bayesian Interpretations",
+          1
+        ],
+        [
+          1,
+          "3 Applications, Toy Models, and Simulation",
+          2
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          3
+        ],
+        [
+          1,
+          "2 Counting",
+          3
+        ],
+        [
+          2,
+          "2.1 Motivating questions",
+          3
+        ],
+        [
+          2,
+          "2.2 Sets and notation",
+          4
+        ],
+        [
+          3,
+          "2.2.1 Definitions",
+          4
+        ],
+        [
+          3,
+          "2.2.2 Venn Diagrams",
+          5
+        ],
+        [
+          3,
+          "2.2.3 Products of sets",
+          6
+        ],
+        [
+          2,
+          "2.3 Counting",
+          7
+        ],
+        [
+          3,
+          "2.3.1 Inclusion-exclusion principle",
+          7
+        ],
+        [
+          3,
+          "2.3.2 Rule of Product",
+          8
+        ],
+        [
+          2,
+          "2.4 Permutations and combinations",
+          8
+        ],
+        [
+          3,
+          "2.4.1 Permutations",
+          8
+        ],
+        [
+          3,
+          "2.4.2 Combinations",
+          9
+        ],
+        [
+          3,
+          "2.4.3 Formulas",
+          9
+        ],
+        [
+          3,
+          "2.4.4 Examples",
+          10
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          11
+        ],
+        [
+          1,
+          "2 Terminology",
+          11
+        ],
+        [
+          2,
+          "2.1 Probability cast list",
+          11
+        ],
+        [
+          2,
+          "2.2 Simple examples",
+          11
+        ],
+        [
+          2,
+          "2.3 Definition of a discrete sample space",
+          13
+        ],
+        [
+          2,
+          "2.4 The probability function",
+          14
+        ],
+        [
+          1,
+          "3 Some rules of probability",
+          14
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          17
+        ],
+        [
+          1,
+          "2 Conditional Probability",
+          17
+        ],
+        [
+          1,
+          "3 Multiplication Rule",
+          19
+        ],
+        [
+          1,
+          "4 Law of Total Probability",
+          19
+        ],
+        [
+          1,
+          "5 Using Trees to Organize the Computation",
+          21
+        ],
+        [
+          2,
+          "5.1 Shorthand vs. precise trees",
+          22
+        ],
+        [
+          1,
+          "6 Independence",
+          22
+        ],
+        [
+          2,
+          "6.1 Paradoxes of Independence",
+          24
+        ],
+        [
+          1,
+          "7 Bayes’ Theorem",
+          24
+        ],
+        [
+          2,
+          "7.1 The Base Rate Fallacy",
+          25
+        ],
+        [
+          2,
+          "7.2 Bayes’ rule in 18.05",
+          27
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          28
+        ],
+        [
+          1,
+          "2 Random Variables",
+          28
+        ],
+        [
+          2,
+          "2.1 Recap",
+          28
+        ],
+        [
+          2,
+          "2.2 Random variables as payoff functions",
+          28
+        ],
+        [
+          2,
+          "2.3 Events and random variables",
+          29
+        ],
+        [
+          2,
+          "2.4 Probability mass function and cumulative distribution function",
+          30
+        ],
+        [
+          2,
+          "2.5 Events and inequalities",
+          30
+        ],
+        [
+          2,
+          "2.6 The cumulative distribution function (cdf)",
+          30
+        ],
+        [
+          2,
+          "2.7 Graphs of p(a) and F(a)",
+          31
+        ],
+        [
+          2,
+          "2.8 Properties of the cdf F",
+          32
+        ],
+        [
+          1,
+          "3 Specific Distributions",
+          33
+        ],
+        [
+          2,
+          "3.1 Bernoulli Distributions",
+          33
+        ],
+        [
+          2,
+          "3.2 Binomial Distributions",
+          34
+        ],
+        [
+          2,
+          "3.3 Explanation of the binomial probabilities",
+          35
+        ],
+        [
+          2,
+          "3.4 Geometric Distributions",
+          36
+        ],
+        [
+          2,
+          "3.5 Uniform Distribution",
+          37
+        ],
+        [
+          2,
+          "3.6 Discrete Distributions Applet",
+          38
+        ],
+        [
+          2,
+          "3.7 Other Distributions",
+          38
+        ],
+        [
+          1,
+          "4 Arithmetic with Random Variables",
+          38
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          40
+        ],
+        [
+          1,
+          "2 Expected Value",
+          40
+        ],
+        [
+          2,
+          "2.1 Mean and center of mass",
+          41
+        ],
+        [
+          2,
+          "2.2 Algebraic properties of E[X]",
+          42
+        ],
+        [
+          2,
+          "2.3 Expected values of functions of a random variable",
+          44
+        ],
+        [
+          2,
+          "2.4 Proofs of the algebraic properties of E[X]",
+          45
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          46
+        ],
+        [
+          1,
+          "2 Spread",
+          46
+        ],
+        [
+          1,
+          "3 Variance and standard deviation",
+          46
+        ],
+        [
+          2,
+          "3.1 The variance of a Bernoulli(p) random variable.",
+          49
+        ],
+        [
+          2,
+          "3.2 A word about independence",
+          49
+        ],
+        [
+          2,
+          "3.3 Properties of variance",
+          49
+        ],
+        [
+          2,
+          "3.4 Variance of binomial(n,p)",
+          50
+        ],
+        [
+          2,
+          "3.5 Proof of properties 2 and 3",
+          51
+        ],
+        [
+          1,
+          "4 Tables of Distributions and Properties",
+          51
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          52
+        ],
+        [
+          1,
+          "2 Introduction",
+          52
+        ],
+        [
+          1,
+          "3 Calculus Warmup",
+          52
+        ],
+        [
+          1,
+          "4 Continuous Random Variables and Probability Density Func-",
+          53
+        ],
+        [
+          2,
+          "4.1 Graphical View of Probability",
+          54
+        ],
+        [
+          2,
+          "4.2 The terms ‘probability mass’ and ‘probability density’",
+          54
+        ],
+        [
+          2,
+          "4.3 Cumulative Distribution Function",
+          56
+        ],
+        [
+          2,
+          "4.4 Properties of cumulative distribution functions",
+          58
+        ],
+        [
+          2,
+          "4.5 Probability density as a dartboard",
+          58
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          59
+        ],
+        [
+          1,
+          "2 Introduction",
+          59
+        ],
+        [
+          2,
+          "2.1 Parametrized distributions",
+          59
+        ],
+        [
+          1,
+          "3 Uniform distribution",
+          59
+        ],
+        [
+          1,
+          "4 Exponential distribution",
+          60
+        ],
+        [
+          1,
+          "5 Normal distribution",
+          62
+        ],
+        [
+          2,
+          "5.1 Normal probabilities",
+          63
+        ],
+        [
+          2,
+          "5.2 Using R to compute the standard normal cdf",
+          64
+        ],
+        [
+          1,
+          "6 Pareto and other distributions",
+          65
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          66
+        ],
+        [
+          1,
+          "2 Transformations of Random Variables",
+          66
+        ],
+        [
+          2,
+          "2.1 Transforming the cdf",
+          66
+        ],
+        [
+          2,
+          "2.2 Transforming the pdf directly",
+          67
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          70
+        ],
+        [
+          1,
+          "2 Introduction",
+          70
+        ],
+        [
+          1,
+          "3 Expected value of a continuous random variable",
+          70
+        ],
+        [
+          2,
+          "3.1 Examples",
+          71
+        ],
+        [
+          2,
+          "3.2 Properties of E[X]",
+          72
+        ],
+        [
+          2,
+          "3.3 Expectation of Functions of X",
+          72
+        ],
+        [
+          1,
+          "4 Variance",
+          73
+        ],
+        [
+          2,
+          "4.1 Properties of Variance",
+          73
+        ],
+        [
+          1,
+          "5 Quantiles",
+          74
+        ],
+        [
+          2,
+          "5.1 Percentiles, deciles, quartiles",
+          75
+        ],
+        [
+          1,
+          "6 Appendix: Integral Computation Details",
+          75
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          77
+        ],
+        [
+          1,
+          "2 Introduction",
+          77
+        ],
+        [
+          2,
+          "2.1 There is more to experimentation than mathematics",
+          77
+        ],
+        [
+          1,
+          "3 The law of large numbers",
+          78
+        ],
+        [
+          2,
+          "3.1 Formal statement of the law of large numbers",
+          79
+        ],
+        [
+          1,
+          "4 Histograms",
+          79
+        ],
+        [
+          2,
+          "4.1 The law of large numbers and histograms",
+          82
+        ],
+        [
+          1,
+          "5 The Central Limit Theorem",
+          82
+        ],
+        [
+          2,
+          "5.1 Standardization",
+          82
+        ],
+        [
+          2,
+          "5.2 Statement of the Central Limit Theorem",
+          83
+        ],
+        [
+          2,
+          "5.3 Standard Normal Probabilities",
+          84
+        ],
+        [
+          2,
+          "5.4 Applications of the CLT",
+          84
+        ],
+        [
+          2,
+          "5.5 Why use the CLT",
+          86
+        ],
+        [
+          2,
+          "5.6 How big does nhave to be to apply the CLT?",
+          86
+        ],
+        [
+          1,
+          "1 Introduction",
+          90
+        ],
+        [
+          1,
+          "2 With high probability the density histogram resembles the",
+          90
+        ],
+        [
+          1,
+          "3 The Chebyshev inequality",
+          91
+        ],
+        [
+          1,
+          "4 The need for variance",
+          92
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          93
+        ],
+        [
+          1,
+          "2 Introduction",
+          93
+        ],
+        [
+          1,
+          "3 Joint Distribution",
+          93
+        ],
+        [
+          2,
+          "3.1 Discrete case",
+          93
+        ],
+        [
+          2,
+          "3.2 Continuous case",
+          95
+        ],
+        [
+          2,
+          "3.3 Events",
+          95
+        ],
+        [
+          2,
+          "3.4 Joint cumulative distribution function",
+          97
+        ],
+        [
+          2,
+          "3.5 Properties of the joint cdf",
+          98
+        ],
+        [
+          2,
+          "3.6 Marginal distributions",
+          99
+        ],
+        [
+          2,
+          "3.7 Marginal pmf",
+          99
+        ],
+        [
+          2,
+          "3.8 Marginal pdf",
+          100
+        ],
+        [
+          2,
+          "3.9 Marginal cdf",
+          100
+        ],
+        [
+          1,
+          "4 Independence",
+          101
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          103
+        ],
+        [
+          1,
+          "2 Covariance",
+          103
+        ],
+        [
+          2,
+          "2.1 Properties of covariance",
+          103
+        ],
+        [
+          2,
+          "2.2 Sums and integrals for computing covariance",
+          104
+        ],
+        [
+          2,
+          "2.3 Examples",
+          104
+        ],
+        [
+          1,
+          "3 Correlation",
+          107
+        ],
+        [
+          2,
+          "3.1 Properties of correlation",
+          107
+        ],
+        [
+          2,
+          "3.2 Bivariate normal distributions",
+          108
+        ],
+        [
+          2,
+          "3.3 Overlapping uniform distributions",
+          109
+        ],
+        [
+          1,
+          "4 Proof of the properties of covariance and correlation",
+          111
+        ],
+        [
+          2,
+          "4.1 Proofs of the properties of covariance",
+          111
+        ],
+        [
+          2,
+          "4.2 Proof of Property 3 of correlation",
+          111
+        ]
+      ],
+      "mit-text-stats": [
+        [
+          1,
+          "1 Learning Goals",
+          1
+        ],
+        [
+          1,
+          "2 Introduction to statistics",
+          1
+        ],
+        [
+          2,
+          "2.1 Experimental design",
+          1
+        ],
+        [
+          2,
+          "2.2 Descriptive statistics",
+          1
+        ],
+        [
+          2,
+          "2.3 Inferential statistics",
+          1
+        ],
+        [
+          2,
+          "2.4 What is a statistic?",
+          2
+        ],
+        [
+          1,
+          "3 Review of Bayes’ theorem",
+          3
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          5
+        ],
+        [
+          1,
+          "2 Introduction",
+          5
+        ],
+        [
+          1,
+          "3 Maximum Likelihood Estimates",
+          5
+        ],
+        [
+          2,
+          "3.1 Log likelihood",
+          7
+        ],
+        [
+          2,
+          "3.2 Maximum likelihood for continuous distributions",
+          8
+        ],
+        [
+          1,
+          "4 Why we use the density to find the MLE for continuous",
+          10
+        ],
+        [
+          1,
+          "5 Appendix: Properties of the MLE",
+          11
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          13
+        ],
+        [
+          1,
+          "2 Review of Bayes’ theorem",
+          13
+        ],
+        [
+          2,
+          "2.1 The base rate fallacy",
+          13
+        ],
+        [
+          1,
+          "3 Terminology and Bayes’ theorem in tabular form",
+          13
+        ],
+        [
+          2,
+          "3.1 Important things to notice",
+          15
+        ],
+        [
+          2,
+          "3.2 Prior and posterior probability mass functions",
+          16
+        ],
+        [
+          2,
+          "3.3 Food for thought.",
+          18
+        ],
+        [
+          1,
+          "4 Updating again and again",
+          18
+        ],
+        [
+          1,
+          "5 Appendix: the base rate fallacy",
+          19
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          21
+        ],
+        [
+          1,
+          "2 Introduction",
+          21
+        ],
+        [
+          2,
+          "2.1 Probabilistic prediciton; words of estimative probability (WEP)",
+          21
+        ],
+        [
+          1,
+          "3 Predictive Probabilities",
+          22
+        ],
+        [
+          2,
+          "3.1 Prior predictive probabilities",
+          22
+        ],
+        [
+          2,
+          "3.2 Posterior predictive probabilities",
+          22
+        ],
+        [
+          2,
+          "3.3 Review",
+          23
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          24
+        ],
+        [
+          1,
+          "2 Odds",
+          24
+        ],
+        [
+          1,
+          "3 Updating odds",
+          25
+        ],
+        [
+          2,
+          "3.1 Introduction",
+          25
+        ],
+        [
+          2,
+          "3.2 Example: Marfan syndrome",
+          26
+        ],
+        [
+          1,
+          "4 Bayes factors and strength of evidence",
+          27
+        ],
+        [
+          2,
+          "4.1 Updating again and again",
+          29
+        ],
+        [
+          1,
+          "5 Log odds",
+          31
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          32
+        ],
+        [
+          1,
+          "2 Introduction",
+          32
+        ],
+        [
+          1,
+          "3 Examples with continuous ranges of hypotheses",
+          32
+        ],
+        [
+          1,
+          "4 Notational conventions",
+          33
+        ],
+        [
+          2,
+          "4.1 Parametrized models",
+          33
+        ],
+        [
+          2,
+          "4.2 Big and little letters",
+          33
+        ],
+        [
+          1,
+          "5 Quick review of pdf and probability",
+          34
+        ],
+        [
+          1,
+          "6 Continuous priors, discrete likelihoods",
+          34
+        ],
+        [
+          1,
+          "7 The law of total probability",
+          35
+        ],
+        [
+          1,
+          "8 Bayes’ theorem for continuous probability densities",
+          36
+        ],
+        [
+          1,
+          "9 Bayesian updating with continuous priors",
+          37
+        ],
+        [
+          2,
+          "9.1 Flat priors",
+          38
+        ],
+        [
+          2,
+          "9.2 Using the posterior pdf",
+          38
+        ],
+        [
+          1,
+          "10 Predictive probabilities",
+          39
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          42
+        ],
+        [
+          1,
+          "2 Introduction",
+          42
+        ],
+        [
+          1,
+          "3 Notation and terminology for data and hypotheses",
+          42
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          44
+        ],
+        [
+          1,
+          "2 Introduction",
+          44
+        ],
+        [
+          1,
+          "3 Previous cases",
+          44
+        ],
+        [
+          1,
+          "4 Continuous hypotheses and continuous data",
+          46
+        ],
+        [
+          1,
+          "5 A digression on notational messes",
+          48
+        ],
+        [
+          1,
+          "6 Normal hypothesis, normal data",
+          48
+        ],
+        [
+          1,
+          "7 Predictive probabilities",
+          51
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          52
+        ],
+        [
+          1,
+          "2 Introduction",
+          52
+        ],
+        [
+          1,
+          "3 Beta distribution",
+          52
+        ],
+        [
+          2,
+          "3.1 A simple but important observation!",
+          52
+        ],
+        [
+          2,
+          "3.2 Beta priors and posteriors for binomial random variables",
+          53
+        ],
+        [
+          1,
+          "4 Conjugate priors",
+          54
+        ],
+        [
+          1,
+          "5 Beta priors",
+          54
+        ],
+        [
+          2,
+          "5.1 Binomial likelihood",
+          55
+        ],
+        [
+          2,
+          "5.2 Bernoulli likelihood",
+          55
+        ],
+        [
+          2,
+          "5.3 Geometric likelihood",
+          55
+        ],
+        [
+          1,
+          "6 Bayesian updating with continuous hypotheses and contin-",
+          56
+        ],
+        [
+          1,
+          "7 Normal begets normal",
+          57
+        ],
+        [
+          2,
+          "7.1 A word on weighted averages",
+          59
+        ],
+        [
+          2,
+          "7.2 Examples of normal-normal updating",
+          59
+        ],
+        [
+          1,
+          "2 The posterior variance is smaller than both the prior variance and σ.",
+          59
+        ],
+        [
+          2,
+          "7.3 More than one data point",
+          60
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          61
+        ],
+        [
+          1,
+          "2 Introduction",
+          61
+        ],
+        [
+          1,
+          "3 Example: Dice",
+          62
+        ],
+        [
+          2,
+          "3.1 Uniform prior",
+          62
+        ],
+        [
+          2,
+          "3.2 Other priors",
+          62
+        ],
+        [
+          2,
+          "3.3 Rigid priors",
+          63
+        ],
+        [
+          1,
+          "4 Example: Malaria",
+          63
+        ],
+        [
+          2,
+          "4.1 Flat prior",
+          65
+        ],
+        [
+          2,
+          "4.2 Informed prior",
+          66
+        ],
+        [
+          2,
+          "4.3 PDALX",
+          67
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          68
+        ],
+        [
+          1,
+          "2 Probability intervals",
+          68
+        ],
+        [
+          1,
+          "3 We may say 90%-probability interval to mean 0.9-probability interval.",
+          68
+        ],
+        [
+          1,
+          "3 Uses of probability intervals",
+          70
+        ],
+        [
+          2,
+          "3.1 Summarizing and communicating your beliefs",
+          70
+        ],
+        [
+          1,
+          "4 Constructing a prior using subjective probability intervals",
+          70
+        ],
+        [
+          2,
+          "4.1 Estimating the intervals directly",
+          70
+        ],
+        [
+          2,
+          "4.2 Constructing a prior by estimating quantiles",
+          71
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          73
+        ],
+        [
+          1,
+          "2 Introduction",
+          73
+        ],
+        [
+          2,
+          "2.1 The fork in the road",
+          73
+        ],
+        [
+          2,
+          "2.2 What is probability?",
+          74
+        ],
+        [
+          1,
+          "3 Working definition of a statistic",
+          74
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          76
+        ],
+        [
+          1,
+          "2 Introduction",
+          76
+        ],
+        [
+          2,
+          "2.1 A suggestion of how to learn this material",
+          76
+        ],
+        [
+          2,
+          "2.2 Motivating examples",
+          76
+        ],
+        [
+          1,
+          "3 Significance testing",
+          77
+        ],
+        [
+          2,
+          "3.1 Ingredients",
+          77
+        ],
+        [
+          1,
+          "4 NHST Terminology",
+          77
+        ],
+        [
+          2,
+          "4.1 Simple and composite hypotheses",
+          79
+        ],
+        [
+          2,
+          "4.2 Types of error",
+          80
+        ],
+        [
+          2,
+          "4.3 Significance level and power",
+          80
+        ],
+        [
+          2,
+          "4.4 Conceptual sketches",
+          82
+        ],
+        [
+          3,
+          "4.4.1 Null distribution: rejection and non-rejection regions",
+          82
+        ],
+        [
+          3,
+          "4.4.2 High and low power tests",
+          82
+        ],
+        [
+          1,
+          "5 Designing a hypothesis test",
+          84
+        ],
+        [
+          1,
+          "6 Critical values",
+          86
+        ],
+        [
+          2,
+          "7.1 Example: z-tests",
+          88
+        ],
+        [
+          1,
+          "8 More examples",
+          90
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          92
+        ],
+        [
+          1,
+          "2 Introduction",
+          92
+        ],
+        [
+          1,
+          "3 Review",
+          92
+        ],
+        [
+          2,
+          "3.1 Setting up and running a significance test",
+          92
+        ],
+        [
+          2,
+          "3.2 Power",
+          93
+        ],
+        [
+          1,
+          "4 Understanding a significance test",
+          94
+        ],
+        [
+          2,
+          "5.2 The Student tdistribution",
+          96
+        ],
+        [
+          2,
+          "5.4 One sample t-test",
+          97
+        ],
+        [
+          2,
+          "5.5 Two-sample t-test with equal variances",
+          99
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          101
+        ],
+        [
+          1,
+          "2 Introduction",
+          101
+        ],
+        [
+          1,
+          "3 Population parameters and sample statistics",
+          102
+        ],
+        [
+          1,
+          "4 A gallery of common significance tests related to the nor-",
+          102
+        ],
+        [
+          2,
+          "4.2 One-sample t-test of the mean",
+          103
+        ],
+        [
+          2,
+          "4.3 Two-sample t-test for comparing means",
+          104
+        ],
+        [
+          3,
+          "4.3.1 The case of equal variances",
+          104
+        ],
+        [
+          3,
+          "4.3.2 The case of unequal variances",
+          105
+        ],
+        [
+          3,
+          "4.3.3 The paired two-sample t-test",
+          106
+        ],
+        [
+          2,
+          "4.4 One-way ANOVA (F-test for equal means)",
+          108
+        ],
+        [
+          2,
+          "4.5 Chi-square test for goodness of fit",
+          110
+        ],
+        [
+          3,
+          "4.5.1 Degrees of freedom in chi-square tests",
+          111
+        ],
+        [
+          3,
+          "4.5.2 More examples",
+          113
+        ],
+        [
+          2,
+          "4.6 Chi-square test for homogeneity",
+          114
+        ],
+        [
+          2,
+          "4.7 Other tests",
+          116
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          117
+        ],
+        [
+          1,
+          "2 Introduction",
+          117
+        ],
+        [
+          1,
+          "3 Bayes’ formula as touchstone",
+          117
+        ],
+        [
+          1,
+          "4 Critiques and defenses",
+          118
+        ],
+        [
+          2,
+          "4.1 Critique of Bayesian inference",
+          118
+        ],
+        [
+          2,
+          "4.2 Defense of Bayesian inference",
+          119
+        ],
+        [
+          2,
+          "4.3 Critique of frequentist inference",
+          119
+        ],
+        [
+          2,
+          "4.4 Defense of frequentist inference",
+          119
+        ],
+        [
+          1,
+          "5 Mind your p’s.",
+          120
+        ],
+        [
+          1,
+          "6 Stopping rules",
+          120
+        ],
+        [
+          1,
+          "7 Making decisions",
+          122
+        ],
+        [
+          1,
+          "8 The likelihood principle",
+          122
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          124
+        ],
+        [
+          1,
+          "2 Introduction",
+          124
+        ],
+        [
+          1,
+          "3 Interval statistics",
+          125
+        ],
+        [
+          2,
+          "4.1 Definition of zconfidence intervals for the mean",
+          126
+        ],
+        [
+          2,
+          "4.2 Explaining the definition part 1: non-rejection regions",
+          126
+        ],
+        [
+          2,
+          "4.3 Manipulating intervals: algebraic pivoting",
+          128
+        ],
+        [
+          2,
+          "4.4 Pivoting non-rejection intervals to confidence intervals",
+          129
+        ],
+        [
+          2,
+          "4.5 Summary of normal confidence intervals: definition and properties",
+          130
+        ],
+        [
+          2,
+          "4.6 Explaining the definition part 3: translating a general non-rejection",
+          131
+        ],
+        [
+          2,
+          "4.7 Computational example",
+          132
+        ],
+        [
+          2,
+          "5.1 Definition of t-confidence intervals for the mean",
+          133
+        ],
+        [
+          2,
+          "5.2 Construction of tconfidence intervals",
+          133
+        ],
+        [
+          1,
+          "6 Chi-square confidence intervals for the variance",
+          134
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          136
+        ],
+        [
+          1,
+          "2 Introduction",
+          136
+        ],
+        [
+          1,
+          "3 Confidence intervals via standardized statistics",
+          136
+        ],
+        [
+          2,
+          "3.3 Chi-square confidence intervals for variance: normal data with un-",
+          138
+        ],
+        [
+          1,
+          "4 Confidence intervals via hypothesis testing",
+          139
+        ],
+        [
+          1,
+          "5 Formal view of confidence intervals",
+          143
+        ],
+        [
+          1,
+          "6 Comparison with Bayesian probability intervals",
+          143
+        ],
+        [
+          1,
+          "7 Misinterpreting confidence intervals",
+          144
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          146
+        ],
+        [
+          1,
+          "2 Introduction",
+          146
+        ],
+        [
+          1,
+          "3 Bernoulli data and polling",
+          146
+        ],
+        [
+          2,
+          "3.1 Conservative normal confidence intervals",
+          146
+        ],
+        [
+          2,
+          "3.2 Proof of Formula 1",
+          147
+        ],
+        [
+          2,
+          "3.3 How political polls are reported",
+          147
+        ],
+        [
+          1,
+          "4 Large sample confidence intervals",
+          148
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          151
+        ],
+        [
+          1,
+          "2 Introduction",
+          151
+        ],
+        [
+          1,
+          "3 Sampling",
+          152
+        ],
+        [
+          1,
+          "4 The empirical distribution of data",
+          152
+        ],
+        [
+          1,
+          "5 Resampling",
+          153
+        ],
+        [
+          2,
+          "5.1 Star notation",
+          154
+        ],
+        [
+          1,
+          "6 The empirical bootstrap",
+          154
+        ],
+        [
+          2,
+          "6.1 The bootstrap principle",
+          154
+        ],
+        [
+          2,
+          "6.2 Why the resample is the same size as the original sample",
+          154
+        ],
+        [
+          1,
+          "7 The empirical bootstrap confidence interval",
+          155
+        ],
+        [
+          1,
+          "8 Justification for the bootstrap principle",
+          157
+        ],
+        [
+          1,
+          "9 Other statistics",
+          158
+        ],
+        [
+          1,
+          "10 Parametric bootstrap",
+          159
+        ],
+        [
+          1,
+          "11 Building a better bootstrap",
+          161
+        ],
+        [
+          1,
+          "12 R annotated transcripts",
+          161
+        ],
+        [
+          2,
+          "12.1 Using R to generate a empirical bootstrap confidence intervals",
+          161
+        ],
+        [
+          1,
+          "1 Learning Goals",
+          163
+        ],
+        [
+          1,
+          "2 Introduction",
+          163
+        ],
+        [
+          1,
+          "3 Fitting a line using least squares",
+          165
+        ],
+        [
+          2,
+          "3.1 Residuals",
+          166
+        ],
+        [
+          2,
+          "3.2 Homoscedasticity",
+          166
+        ],
+        [
+          1,
+          "4 Linear regression for fitting polynomials",
+          167
+        ],
+        [
+          2,
+          "4.1 Overfitting",
+          168
+        ],
+        [
+          2,
+          "4.2 R function lm",
+          168
+        ],
+        [
+          1,
+          "5 Multiple linear regression",
+          169
+        ],
+        [
+          1,
+          "6 Least squares as a statistical model",
+          169
+        ],
+        [
+          1,
+          "7 Regression to the mean",
+          169
+        ],
+        [
+          1,
+          "8 Appendix",
+          170
+        ],
+        [
+          2,
+          "8.1 Proof of the formula for least square fit of a line",
+          171
+        ],
+        [
+          2,
+          "8.2 Measuring the fit",
+          171
+        ]
+      ]
+    }
+  },
+  "system": {
+    "docs": [
+      {
+        "id": "cmu-db-01",
+        "title": "01 · Relational Model & Algebra",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/01-relationalmodel.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 310802,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-02",
+        "title": "02 · Modern SQL",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/02-modernsql.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 340657,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-03",
+        "title": "03 · Database Storage (Part I)",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/03-storage1.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 268105,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-04",
+        "title": "04 · Database Storage (Part II)",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/04-storage2.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 267560,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-05",
+        "title": "05 · Storage Models & Compression",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/05-storage3.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 286084,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-06",
+        "title": "06 · Buffer Pools",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/06-bufferpool.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 505836,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-07",
+        "title": "07 · Hash Tables",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/07-hashtables.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 282612,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-08",
+        "title": "08 · Indexes & Filters I",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/08-indexes1.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 436976,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-09",
+        "title": "09 · Indexes II",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/09-indexes2.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 935659,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-10",
+        "title": "10 · Index Concurrency Control",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/10-indexconcurrency.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 277827,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-11",
+        "title": "11 · Sorting & Aggregation Algorithms",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/11-sorting.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 337771,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-12",
+        "title": "12 · Joins Algorithms",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/12-joins.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 338717,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-13",
+        "title": "13 · Query Processing I",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/13-queryexecution1.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 1156230,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-14",
+        "title": "14 · Query Execution II",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/14-queryexecution2.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 821912,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-15",
+        "title": "15 · Query Planning & Optimization",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/15-optimization.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 1307974,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-16",
+        "title": "16 · Concurrency Control Theory",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/16-concurrencycontrol.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 323740,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-17",
+        "title": "17 · Two-Phase Locking",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/17-twophaselocking.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 327989,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-18",
+        "title": "18 · Timestamp Ordering Concurrency Control",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/18-timestampordering.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 292613,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-19",
+        "title": "19 · Multi-Version Concurrency Control",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/19-multiversioning.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 266237,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-20",
+        "title": "20 · Database Logging",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/20-logging.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 492566,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-21",
+        "title": "21 · Database Crash Recovery",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/21-recovery.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 794914,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-22",
+        "title": "22 · Introduction to Distributed Databases",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/22-distributed.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 677437,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-23",
+        "title": "23 · Distributed OLTP Databases",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/23-distributedoltp.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 634464,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "cmu-db-24",
+        "title": "24 · Distributed OLAP Databases",
+        "kind": "pdf",
+        "file": "source.pdf",
+        "sourceUrl": "https://github.com/yao1di/cmu15445/blob/main/notes/24-distributedolap.pdf",
+        "author": "CMU 15-445/645 · Fall 2024",
+        "stageIds": [
+          "sd-storage"
+        ],
+        "size": 704107,
+        "language": "en",
+        "license": "原作者版权"
+      },
+      {
+        "id": "mit-65840",
+        "title": "MIT 6.5840 · Distributed Systems",
+        "kind": "markdown",
+        "file": "source.md",
+        "sourceUrl": "https://pdos.csail.mit.edu/6.5840/schedule.html",
+        "author": "MIT · Spring 2026",
+        "stageIds": [
+          "sd-distributed"
+        ],
+        "size": 217108,
+        "language": "en",
+        "license": "原作者版权"
+      }
+    ],
+    "routes": [
+      {
+        "title": "原著 / 操作系统 OSTEP",
+        "area": "原著与课程",
+        "goal": "按原书顺序查阅虚拟化、并发、持久化和分布式文件系统。",
+        "ids": [
+          "ostep-preface",
+          "ostep-dedication",
+          "ostep-dialogue-threeeasy",
+          "ostep-intro",
+          "ostep-dialogue-virtualization",
+          "ostep-cpu-intro",
+          "ostep-cpu-api",
+          "ostep-cpu-mechanisms",
+          "ostep-cpu-sched",
+          "ostep-cpu-sched-mlfq",
+          "ostep-cpu-sched-lottery",
+          "ostep-cpu-sched-multi",
+          "ostep-cpu-dialogue",
+          "ostep-dialogue-vm",
+          "ostep-vm-intro",
+          "ostep-vm-api",
+          "ostep-vm-mechanism",
+          "ostep-vm-segmentation",
+          "ostep-vm-freespace",
+          "ostep-vm-paging",
+          "ostep-vm-tlbs",
+          "ostep-vm-smalltables",
+          "ostep-vm-beyondphys",
+          "ostep-vm-beyondphys-policy",
+          "ostep-vm-complete",
+          "ostep-vm-dialogue",
+          "ostep-dialogue-concurrency",
+          "ostep-threads-intro",
+          "ostep-threads-api",
+          "ostep-threads-locks",
+          "ostep-threads-locks-usage",
+          "ostep-threads-cv",
+          "ostep-threads-sema",
+          "ostep-threads-bugs",
+          "ostep-threads-events",
+          "ostep-threads-dialogue",
+          "ostep-dialogue-persistence",
+          "ostep-file-devices",
+          "ostep-file-disks",
+          "ostep-file-raid",
+          "ostep-file-intro",
+          "ostep-file-implementation",
+          "ostep-file-ffs",
+          "ostep-file-journaling",
+          "ostep-file-lfs",
+          "ostep-file-ssd",
+          "ostep-file-integrity",
+          "ostep-file-dialogue",
+          "ostep-dialogue-distribution",
+          "ostep-dist-intro",
+          "ostep-dist-nfs",
+          "ostep-dist-afs",
+          "ostep-dist-dialogue",
+          "ostep-dialogue-security",
+          "ostep-security-intro",
+          "ostep-security-authentication",
+          "ostep-security-access",
+          "ostep-security-crypto",
+          "ostep-security-distributed",
+          "ostep-dialogue-vmm",
+          "ostep-vmm-intro",
+          "ostep-dialogue-monitors",
+          "ostep-threads-monitors",
+          "ostep-dialogue-labs",
+          "ostep-lab-tutorial",
+          "ostep-lab-projects-systems",
+          "ostep-lab-projects-xv6"
+        ]
+      },
+      {
+        "title": "原著 / 计算机网络",
+        "area": "原著与课程",
+        "goal": "从网络分层和链路跟踪到拥塞控制。限流的精确定义见 RFC 3290 附录 A。",
+        "ids": [
+          "net-preface",
+          "net-foundation",
+          "net-direct",
+          "net-internetworking",
+          "net-scaling",
+          "net-e2e",
+          "net-congestion",
+          "net-data",
+          "net-security",
+          "net-applications",
+          "rfc3290"
+        ]
+      },
+      {
+        "title": "原著 / 系统案例与推理",
+        "area": "原著与课程",
+        "goal": "从服务约束出发，核算容量与恢复成本。",
+        "ids": [
+          "system-design-primer-zh",
+          "sdfc-overview",
+          "sdp-case-mint",
+          "sdp-case-pastebin",
+          "sdp-case-query_cache",
+          "sdp-case-sales_rank",
+          "sdp-case-scaling_aws",
+          "sdp-case-social_graph",
+          "sdp-case-twitter",
+          "sdp-case-web_crawler"
+        ]
+      },
+      {
+        "title": "课程 / CMU 15-445 · 数据库",
+        "area": "原著与课程",
+        "goal": "2024 秋季讲义。从存储、索引和执行器读到事务、恢复与分布式数据库。",
+        "ids": [
+          "cmu-db-01",
+          "cmu-db-02",
+          "cmu-db-03",
+          "cmu-db-04",
+          "cmu-db-05",
+          "cmu-db-06",
+          "cmu-db-07",
+          "cmu-db-08",
+          "cmu-db-09",
+          "cmu-db-10",
+          "cmu-db-11",
+          "cmu-db-12",
+          "cmu-db-13",
+          "cmu-db-14",
+          "cmu-db-15",
+          "cmu-db-16",
+          "cmu-db-17",
+          "cmu-db-18",
+          "cmu-db-19",
+          "cmu-db-20",
+          "cmu-db-21",
+          "cmu-db-22",
+          "cmu-db-23",
+          "cmu-db-24"
+        ]
+      },
+      {
+        "title": "课程 / MIT 6.5840 · 分布式系统",
+        "area": "原著与课程",
+        "goal": "2026 春季公开讲义。对照课堂案例检查分布式服务的假设与故障边界。",
+        "ids": [
+          "mit-65840"
+        ]
+      }
+    ],
+    "sections": {
+      "cmu-db-01": [
+        [
+          1,
+          "Databases",
+          1
+        ],
+        [
+          1,
+          "Flat File Strawman",
+          1
+        ],
+        [
+          1,
+          "Database Management System",
+          1
+        ],
+        [
+          1,
+          "Relational Model",
+          3
+        ],
+        [
+          1,
+          "Data Manipulation Languages (DMLs)",
+          4
+        ],
+        [
+          1,
+          "Relational Algebra",
+          4
+        ],
+        [
+          1,
+          "Other Data Models",
+          5
+        ],
+        [
+          1,
+          "Conclusion",
+          6
+        ]
+      ],
+      "cmu-db-02": [
+        [
+          1,
+          "SQL History",
+          1
+        ],
+        [
+          1,
+          "Relational Languages",
+          1
+        ],
+        [
+          1,
+          "Example Database",
+          2
+        ],
+        [
+          1,
+          "Aggregates",
+          2
+        ],
+        [
+          1,
+          "String Operations",
+          3
+        ],
+        [
+          1,
+          "Date and Time",
+          4
+        ],
+        [
+          1,
+          "Output Redirection",
+          4
+        ],
+        [
+          1,
+          "Output Control",
+          4
+        ],
+        [
+          1,
+          "Window Functions",
+          5
+        ],
+        [
+          1,
+          "Nested Queries",
+          6
+        ],
+        [
+          1,
+          "Lateral Joins",
+          7
+        ],
+        [
+          1,
+          "Common Table Expressions",
+          7
+        ]
+      ],
+      "cmu-db-03": [
+        [
+          1,
+          "Storage",
+          1
+        ],
+        [
+          1,
+          "Disk-Oriented DBMS Overview",
+          2
+        ],
+        [
+          1,
+          "DBMS vs. OS",
+          2
+        ],
+        [
+          1,
+          "File Storage",
+          2
+        ],
+        [
+          1,
+          "Database Pages",
+          3
+        ],
+        [
+          1,
+          "Database Heap",
+          3
+        ],
+        [
+          1,
+          "Page Layout",
+          3
+        ],
+        [
+          1,
+          "Tuple Layout",
+          4
+        ]
+      ],
+      "cmu-db-04": [
+        [
+          1,
+          "Log-Structured Storage",
+          1
+        ],
+        [
+          1,
+          "Index-Organized Storage",
+          2
+        ],
+        [
+          1,
+          "Data Representation",
+          2
+        ],
+        [
+          1,
+          "System Catalogs",
+          3
+        ]
+      ],
+      "cmu-db-05": [
+        [
+          1,
+          "Database Workloads",
+          1
+        ],
+        [
+          1,
+          "Storage Models",
+          2
+        ],
+        [
+          1,
+          "Database Compression",
+          3
+        ],
+        [
+          1,
+          "Naive Compression",
+          4
+        ],
+        [
+          1,
+          "Columnar Compression",
+          4
+        ]
+      ],
+      "cmu-db-06": [
+        [
+          1,
+          "Introduction",
+          1
+        ],
+        [
+          1,
+          "Buffer Pool",
+          1
+        ],
+        [
+          1,
+          "Operating Systems vs. Database Management Systems",
+          3
+        ],
+        [
+          1,
+          "Buffer Replacement Policies",
+          3
+        ],
+        [
+          1,
+          "Disk I/O and OS Cache",
+          5
+        ],
+        [
+          1,
+          "Buffer Pool Optimizations",
+          5
+        ],
+        [
+          1,
+          "Conclusion",
+          6
+        ]
+      ],
+      "cmu-db-07": [
+        [
+          1,
+          "Data Structures",
+          1
+        ],
+        [
+          1,
+          "Hash Table",
+          1
+        ],
+        [
+          1,
+          "Hash Functions",
+          2
+        ],
+        [
+          1,
+          "Static Hashing Schemes",
+          2
+        ],
+        [
+          2,
+          "Linear Probe Hashing",
+          2
+        ],
+        [
+          2,
+          "Cuckoo Hashing",
+          3
+        ],
+        [
+          1,
+          "Dynamic Hashing Schemes",
+          3
+        ],
+        [
+          2,
+          "Chained Hashing",
+          4
+        ],
+        [
+          2,
+          "Extendible Hashing",
+          4
+        ],
+        [
+          2,
+          "Linear Hashing",
+          4
+        ]
+      ],
+      "cmu-db-08": [
+        [
+          1,
+          "Table Indexes",
+          1
+        ],
+        [
+          1,
+          "B+Tree",
+          1
+        ],
+        [
+          1,
+          "B+Tree Design Choices",
+          3
+        ],
+        [
+          2,
+          "Node Size",
+          4
+        ],
+        [
+          2,
+          "Merge Threshold",
+          4
+        ],
+        [
+          2,
+          "Variable Length Keys",
+          4
+        ],
+        [
+          2,
+          "Intra-Node Search",
+          4
+        ],
+        [
+          1,
+          "Optimizations",
+          6
+        ],
+        [
+          2,
+          "Prefix Compression",
+          6
+        ],
+        [
+          2,
+          "Deduplication",
+          6
+        ],
+        [
+          2,
+          "Suffix Truncation",
+          6
+        ],
+        [
+          2,
+          "Pointer Swizzling",
+          6
+        ],
+        [
+          2,
+          "Bulk Insert",
+          6
+        ],
+        [
+          2,
+          "Write-Optimized B+ Tree",
+          7
+        ]
+      ],
+      "cmu-db-09": [
+        [
+          1,
+          "Bloom filter",
+          1
+        ],
+        [
+          1,
+          "Skip List",
+          1
+        ],
+        [
+          1,
+          "Trie",
+          3
+        ],
+        [
+          1,
+          "Inverted Index",
+          4
+        ],
+        [
+          1,
+          "Vector Index",
+          4
+        ]
+      ],
+      "cmu-db-10": [
+        [
+          1,
+          "Index Concurrency Control",
+          1
+        ],
+        [
+          1,
+          "Locks vs. Latches",
+          1
+        ],
+        [
+          1,
+          "Latch Implementations",
+          2
+        ],
+        [
+          1,
+          "Hash Table Latching",
+          3
+        ],
+        [
+          1,
+          "B+Tree Latching",
+          3
+        ]
+      ],
+      "cmu-db-11": [
+        [
+          1,
+          "Query Plan",
+          1
+        ],
+        [
+          1,
+          "Sorting",
+          1
+        ],
+        [
+          1,
+          "Aggregations",
+          2
+        ]
+      ],
+      "cmu-db-12": [
+        [
+          1,
+          "Introduction",
+          1
+        ],
+        [
+          1,
+          "Join Operators",
+          1
+        ],
+        [
+          1,
+          "Nested Loop Join",
+          2
+        ],
+        [
+          1,
+          "Sort-Merge Join",
+          3
+        ],
+        [
+          1,
+          "Hash Join",
+          3
+        ],
+        [
+          1,
+          "Conclusion",
+          4
+        ]
+      ],
+      "cmu-db-13": [
+        [
+          1,
+          "Query Execution",
+          1
+        ],
+        [
+          1,
+          "Query Plan",
+          1
+        ],
+        [
+          1,
+          "Processing Models",
+          1
+        ],
+        [
+          1,
+          "Access Methods",
+          4
+        ],
+        [
+          1,
+          "Modification Queries",
+          6
+        ],
+        [
+          1,
+          "Expression Evaluation",
+          6
+        ]
+      ],
+      "cmu-db-14": [
+        [
+          1,
+          "Background",
+          1
+        ],
+        [
+          1,
+          "Parallel vs Distributed Databases",
+          1
+        ],
+        [
+          1,
+          "Process Models",
+          1
+        ],
+        [
+          1,
+          "Inter-Query Parallelism",
+          3
+        ],
+        [
+          1,
+          "Intra-Query parallelism",
+          3
+        ],
+        [
+          1,
+          "I/O Parallelism",
+          5
+        ]
+      ],
+      "cmu-db-15": [
+        [
+          1,
+          "Overview",
+          1
+        ],
+        [
+          1,
+          "Types of Query Optimization",
+          2
+        ],
+        [
+          1,
+          "Logical Query Optimization",
+          2
+        ],
+        [
+          1,
+          "Cost-Based Query Optimization",
+          3
+        ],
+        [
+          1,
+          "Cost Estimations",
+          3
+        ],
+        [
+          1,
+          "Histograms",
+          5
+        ],
+        [
+          1,
+          "Sampling",
+          5
+        ],
+        [
+          1,
+          "Single-Relation Query Plans",
+          5
+        ],
+        [
+          1,
+          "Multi-Relation Query Plans",
+          6
+        ],
+        [
+          1,
+          "Bottom-up optimization example - System R",
+          6
+        ],
+        [
+          1,
+          "Top-down optimization example - Volcano",
+          7
+        ],
+        [
+          1,
+          "Nested Sub-Queries",
+          7
+        ],
+        [
+          1,
+          "Expression Rewriting",
+          8
+        ]
+      ],
+      "cmu-db-16": [
+        [
+          1,
+          "Motivation",
+          1
+        ],
+        [
+          1,
+          "Transactions",
+          1
+        ],
+        [
+          1,
+          "Definitions",
+          1
+        ],
+        [
+          1,
+          "ACID: Atomicity",
+          2
+        ],
+        [
+          1,
+          "ACID: Consistency",
+          2
+        ],
+        [
+          1,
+          "ACID: Isolation",
+          3
+        ],
+        [
+          1,
+          "ACID: Durability",
+          4
+        ]
+      ],
+      "cmu-db-17": [
+        [
+          1,
+          "Transaction Locks",
+          1
+        ],
+        [
+          1,
+          "Two-Phase Locking",
+          1
+        ],
+        [
+          1,
+          "Deadlock Handling",
+          2
+        ],
+        [
+          1,
+          "Lock Granularities",
+          3
+        ]
+      ],
+      "cmu-db-18": [
+        [
+          1,
+          "Timestamp Ordering Concurrency Control",
+          1
+        ],
+        [
+          1,
+          "Optimistic Concurrency Control (OCC)",
+          1
+        ],
+        [
+          1,
+          "Dynamic Databases and The Phantom Problem",
+          2
+        ],
+        [
+          1,
+          "Isolation Levels",
+          3
+        ]
+      ],
+      "cmu-db-19": [
+        [
+          1,
+          "Multi-Version Concurrency Control",
+          1
+        ],
+        [
+          1,
+          "Design consideration: Version Storage",
+          2
+        ],
+        [
+          1,
+          "Design consideration: Garbage Collection",
+          2
+        ],
+        [
+          1,
+          "Design consideration: Index Management",
+          3
+        ],
+        [
+          1,
+          "Design consideration: Deletes",
+          4
+        ]
+      ],
+      "cmu-db-20": [
+        [
+          1,
+          "Crash Recovery",
+          1
+        ],
+        [
+          1,
+          "Buffer Pool Management Policies",
+          1
+        ],
+        [
+          1,
+          "Shadow Paging",
+          2
+        ],
+        [
+          1,
+          "Journal File",
+          3
+        ],
+        [
+          1,
+          "Write-Ahead Logging",
+          4
+        ],
+        [
+          1,
+          "Logging Schemes",
+          5
+        ],
+        [
+          1,
+          "Checkpoints",
+          6
+        ]
+      ],
+      "cmu-db-21": [
+        [
+          1,
+          "Crash Recovery",
+          1
+        ],
+        [
+          1,
+          "WAL Records",
+          1
+        ],
+        [
+          1,
+          "Normal Execution",
+          1
+        ],
+        [
+          1,
+          "Checkpointing",
+          3
+        ],
+        [
+          1,
+          "ARIES Recovery",
+          5
+        ]
+      ],
+      "cmu-db-22": [
+        [
+          1,
+          "Distributed DBMSs",
+          1
+        ],
+        [
+          1,
+          "System Architectures",
+          1
+        ],
+        [
+          1,
+          "Design Issues",
+          2
+        ],
+        [
+          1,
+          "Partitioning Schemes",
+          3
+        ],
+        [
+          1,
+          "Distributed Concurrency Control",
+          4
+        ],
+        [
+          1,
+          "Federated Databases",
+          5
+        ]
+      ],
+      "cmu-db-23": [
+        [
+          1,
+          "OLTP VS. OLAP",
+          1
+        ],
+        [
+          1,
+          "Decentralized Coordinator Setup",
+          1
+        ],
+        [
+          1,
+          "Replication",
+          1
+        ],
+        [
+          1,
+          "Atomic Commit Protocols",
+          3
+        ],
+        [
+          1,
+          "CAP Theorem",
+          4
+        ]
+      ],
+      "cmu-db-24": [
+        [
+          1,
+          "Decision Support Systems",
+          1
+        ],
+        [
+          1,
+          "Execution Models",
+          1
+        ],
+        [
+          1,
+          "Query Planning",
+          2
+        ],
+        [
+          1,
+          "Distributed Join Algorithms",
+          3
+        ],
+        [
+          1,
+          "Cloud Systems",
+          4
+        ],
+        [
+          1,
+          "OLAP Commoditization",
+          5
+        ]
+      ]
+    }
+  }
+}

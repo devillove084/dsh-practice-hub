@@ -1,0 +1,888 @@
+{
+  "system": [
+    {
+      "id": "raft-paper",
+      "title": "In Search of an Understandable Consensus Algorithm",
+      "author": "Diego Ongaro & John Ousterhout",
+      "kind": "pdf",
+      "sourceUrl": "https://raft.github.io/raft.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "paxos-simple",
+      "title": "Paxos Made Simple",
+      "author": "Leslie Lamport",
+      "kind": "pdf",
+      "sourceUrl": "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "rfc3290",
+      "title": "RFC 3290 · An Informal Management Model for Diffserv Routers",
+      "author": "Y. Bernet et al.",
+      "kind": "markdown",
+      "sourceUrl": "https://www.rfc-editor.org/rfc/rfc3290.txt",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "system-design-primer-zh",
+      "title": "System Design Primer（中文版）",
+      "author": "Donne Martin / 社区翻译",
+      "kind": "markdown",
+      "sourceUrl": "https://github.com/donnemartin/system-design-primer",
+      "language": "zh",
+      "file": "source.md"
+    },
+    {
+      "id": "sdfc-overview",
+      "title": "System Design Fight Club · Roadmap & Resources",
+      "author": "SDFC",
+      "kind": "markdown",
+      "sourceUrl": "https://github.com/systemdesignfightclub/SDFC",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "sdp-case-mint",
+      "title": "设计 Mint.com（个人财务）",
+      "author": "System Design Primer 中文翻译",
+      "kind": "markdown",
+      "sourceUrl": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/mint/README-zh-Hans.md",
+      "language": "zh",
+      "file": "source.md"
+    },
+    {
+      "id": "sdp-case-pastebin",
+      "title": "设计 Pastebin",
+      "author": "System Design Primer 中文翻译",
+      "kind": "markdown",
+      "sourceUrl": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/pastebin/README-zh-Hans.md",
+      "language": "zh",
+      "file": "source.md"
+    },
+    {
+      "id": "sdp-case-query_cache",
+      "title": "设计查询缓存",
+      "author": "System Design Primer 中文翻译",
+      "kind": "markdown",
+      "sourceUrl": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/query_cache/README-zh-Hans.md",
+      "language": "zh",
+      "file": "source.md"
+    },
+    {
+      "id": "sdp-case-sales_rank",
+      "title": "设计销售排行榜",
+      "author": "System Design Primer 中文翻译",
+      "kind": "markdown",
+      "sourceUrl": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/sales_rank/README-zh-Hans.md",
+      "language": "zh",
+      "file": "source.md"
+    },
+    {
+      "id": "sdp-case-scaling_aws",
+      "title": "把系统扩展到 AWS",
+      "author": "System Design Primer 中文翻译",
+      "kind": "markdown",
+      "sourceUrl": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/scaling_aws/README-zh-Hans.md",
+      "language": "zh",
+      "file": "source.md"
+    },
+    {
+      "id": "sdp-case-social_graph",
+      "title": "设计社交图谱",
+      "author": "System Design Primer 中文翻译",
+      "kind": "markdown",
+      "sourceUrl": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/social_graph/README-zh-Hans.md",
+      "language": "zh",
+      "file": "source.md"
+    },
+    {
+      "id": "sdp-case-twitter",
+      "title": "设计 Twitter 时间轴与搜索",
+      "author": "System Design Primer 中文翻译",
+      "kind": "markdown",
+      "sourceUrl": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/twitter/README-zh-Hans.md",
+      "language": "zh",
+      "file": "source.md"
+    },
+    {
+      "id": "sdp-case-web_crawler",
+      "title": "设计网页爬虫",
+      "author": "System Design Primer 中文翻译",
+      "kind": "markdown",
+      "sourceUrl": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/web_crawler/README-zh-Hans.md",
+      "language": "zh",
+      "file": "source.md"
+    },
+    {
+      "id": "net-foundation",
+      "title": "Computer Networks: A Systems Approach · Foundation · 系统基础",
+      "author": "Peterson & Davie",
+      "kind": "markdown",
+      "sourceUrl": "https://7e.systemsapproach.org/",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "net-direct",
+      "title": "Computer Networks: A Systems Approach · Direct Links · 直连网络",
+      "author": "Peterson & Davie",
+      "kind": "markdown",
+      "sourceUrl": "https://7e.systemsapproach.org/",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "net-internetworking",
+      "title": "Computer Networks: A Systems Approach · Internetworking · 互联网络",
+      "author": "Peterson & Davie",
+      "kind": "markdown",
+      "sourceUrl": "https://7e.systemsapproach.org/",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "net-e2e",
+      "title": "Computer Networks: A Systems Approach · End-to-End · 端到端协议",
+      "author": "Peterson & Davie",
+      "kind": "markdown",
+      "sourceUrl": "https://7e.systemsapproach.org/",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "net-congestion",
+      "title": "Computer Networks: A Systems Approach · Congestion · 拥塞控制",
+      "author": "Peterson & Davie",
+      "kind": "markdown",
+      "sourceUrl": "https://7e.systemsapproach.org/",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "net-scaling",
+      "title": "Computer Networks: A Systems Approach · Scaling · 扩展与组播",
+      "author": "Peterson & Davie",
+      "kind": "markdown",
+      "sourceUrl": "https://7e.systemsapproach.org/",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "net-applications",
+      "title": "Computer Networks: A Systems Approach · Applications · 应用层",
+      "author": "Peterson & Davie",
+      "kind": "markdown",
+      "sourceUrl": "https://7e.systemsapproach.org/",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "net-data",
+      "title": "Computer Networks: A Systems Approach · Data · 数据表示",
+      "author": "Peterson & Davie",
+      "kind": "markdown",
+      "sourceUrl": "https://7e.systemsapproach.org/",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "net-security",
+      "title": "Computer Networks: A Systems Approach · Security · 安全",
+      "author": "Peterson & Davie",
+      "kind": "markdown",
+      "sourceUrl": "https://7e.systemsapproach.org/",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "net-preface",
+      "title": "Computer Networks: A Systems Approach · Preface · 前言",
+      "author": "Peterson & Davie",
+      "kind": "markdown",
+      "sourceUrl": "https://7e.systemsapproach.org/",
+      "language": "en",
+      "file": "source.md"
+    },
+    {
+      "id": "ostep-cpu-api",
+      "title": "OSTEP · Interlude: Process API",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-cpu-dialogue",
+      "title": "OSTEP · Summary Dialogue on CPU Virtualization",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-dialogue.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-cpu-intro",
+      "title": "OSTEP · The Abstraction: The Process",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-cpu-mechanisms",
+      "title": "OSTEP · Mechanism: Limited Direct Execution",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-cpu-sched-lottery",
+      "title": "OSTEP · Scheduling: Proportional Share",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-lottery.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-cpu-sched-mlfq",
+      "title": "OSTEP · Scheduling:",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-cpu-sched-multi",
+      "title": "OSTEP · Multiprocessor Scheduling (Advanced)",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-multi.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-cpu-sched",
+      "title": "OSTEP · Scheduling: Introduction",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dedication",
+      "title": "OSTEP · To Vedat S. Arpaci, a lifelong inspiration",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dedication.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dialogue-concurrency",
+      "title": "OSTEP · Part II",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dialogue-concurrency.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dialogue-distribution",
+      "title": "OSTEP · A Dialogue on Distribution",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dialogue-distribution.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dialogue-labs",
+      "title": "OSTEP · A Dialogue on Labs",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dialogue-labs.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dialogue-monitors",
+      "title": "OSTEP · A Dialogue on Monitors",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dialogue-monitors.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dialogue-persistence",
+      "title": "OSTEP · Part III",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dialogue-persistence.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dialogue-security",
+      "title": "OSTEP · A Dialogue on Security",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dialogue-security.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dialogue-threeeasy",
+      "title": "OSTEP · A Dialogue on the Book",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dialogue-threeeasy.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dialogue-virtualization",
+      "title": "OSTEP · Part I",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dialogue-virtualization.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dialogue-vm",
+      "title": "OSTEP · A Dialogue on Memory Virtualization",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dialogue-vm.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dialogue-vmm",
+      "title": "OSTEP · A Dialogue on Virtual Machine Monitors",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dialogue-vmm.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dist-afs",
+      "title": "OSTEP · The Andrew File System (AFS)",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dist-afs.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dist-dialogue",
+      "title": "OSTEP · Summary Dialogue on Distribution",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dist-dialogue.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dist-intro",
+      "title": "OSTEP · Distributed Systems",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dist-intro.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-dist-nfs",
+      "title": "OSTEP · Sun’s Network File System (NFS)",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/dist-nfs.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-file-devices",
+      "title": "OSTEP · I/O Devices",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-file-dialogue",
+      "title": "OSTEP · Summary Dialogue on Persistence",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-dialogue.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-file-disks",
+      "title": "OSTEP · Hard Disk Drives",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-file-ffs",
+      "title": "OSTEP · Locality and The Fast File System",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ffs.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-file-implementation",
+      "title": "OSTEP · File System Implementation",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-file-integrity",
+      "title": "OSTEP · Data Integrity and Protection",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-integrity.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-file-intro",
+      "title": "OSTEP · Interlude: Files and Directories",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-file-journaling",
+      "title": "OSTEP · Crash Consistency: FSCK and Journaling",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-file-lfs",
+      "title": "OSTEP · Log-structured File Systems",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-lfs.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-file-raid",
+      "title": "OSTEP · Redundant Arrays of Inexpensive Disks",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-raid.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-file-ssd",
+      "title": "OSTEP · Flash-based SSDs",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-intro",
+      "title": "OSTEP · Introduction to Operating Systems",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-lab-projects-systems",
+      "title": "OSTEP · Laboratory: Systems Projects",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/lab-projects-systems.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-lab-projects-xv6",
+      "title": "OSTEP · Laboratory: xv6 Projects",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/lab-projects-xv6.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-lab-tutorial",
+      "title": "OSTEP · Laboratory: Tutorial",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/lab-tutorial.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-preface",
+      "title": "OSTEP · Preface",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/preface.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-security-access",
+      "title": "OSTEP · Access Control",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/security-access.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-security-authentication",
+      "title": "OSTEP · Authentication",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/security-authentication.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-security-crypto",
+      "title": "OSTEP · Protecting Information With Cryptography",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/security-crypto.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-security-distributed",
+      "title": "OSTEP · Distributed System Security",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/security-distributed.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-security-intro",
+      "title": "OSTEP · Introduction to Operating System Security",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/security-intro.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-threads-api",
+      "title": "OSTEP · Interlude: Thread API",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-api.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-threads-bugs",
+      "title": "OSTEP · Common Concurrency Problems",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-threads-cv",
+      "title": "OSTEP · Condition Variables",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-threads-dialogue",
+      "title": "OSTEP · Summary Dialogue on Concurrency",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-dialogue.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-threads-events",
+      "title": "OSTEP · Event-based Concurrency (Advanced)",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-events.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-threads-intro",
+      "title": "OSTEP · Concurrency: An Introduction",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-threads-locks-usage",
+      "title": "OSTEP · Lock-based Concurrent Data Structures",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks-usage.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-threads-locks",
+      "title": "OSTEP · Locks",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-threads-monitors",
+      "title": "OSTEP · Monitors (Deprecated)",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-monitors.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-threads-sema",
+      "title": "OSTEP · Semaphores",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-api",
+      "title": "OSTEP · Interlude: Memory API",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-api.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-beyondphys-policy",
+      "title": "OSTEP · Beyond Physical Memory: Policies",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-beyondphys",
+      "title": "OSTEP · Beyond Physical Memory: Mechanisms",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-complete",
+      "title": "OSTEP · Complete Virtual Memory Systems",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-complete.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-dialogue",
+      "title": "OSTEP · Summary Dialogue on Memory Virtualization",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-dialogue.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-freespace",
+      "title": "OSTEP · Free-Space Management",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-intro",
+      "title": "OSTEP · The Abstraction: Address Spaces",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-mechanism",
+      "title": "OSTEP · Mechanism: Address Translation",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-mechanism.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-paging",
+      "title": "OSTEP · Paging: Introduction",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-segmentation",
+      "title": "OSTEP · Segmentation",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-segmentation.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-smalltables",
+      "title": "OSTEP · Paging: Smaller Tables",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-smalltables.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vm-tlbs",
+      "title": "OSTEP · Paging: Faster Translations (TLBs)",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ostep-vmm-intro",
+      "title": "OSTEP · Virtual Machine Monitors",
+      "author": "Remzi & Andrea Arpaci-Dusseau",
+      "kind": "pdf",
+      "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/vmm-intro.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    }
+  ],
+  "math": [
+    {
+      "id": "basic-analysis",
+      "title": "Basic Analysis I · 实分析导论",
+      "author": "Jiří Lebl",
+      "kind": "pdf",
+      "sourceUrl": "https://www.jirka.org/ra/realanal.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "book-of-proof",
+      "title": "Book of Proof（证明导论）",
+      "author": "Richard Hammack",
+      "kind": "pdf",
+      "sourceUrl": "https://richardhammack.github.io/BookOfProof/",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ladr4e",
+      "title": "Linear Algebra Done Right（第 4 版）",
+      "author": "Sheldon Axler",
+      "kind": "pdf",
+      "sourceUrl": "https://linear.axler.net/",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "mml-book",
+      "title": "Mathematics for Machine Learning",
+      "author": "Deisenroth, Faisal, Ong",
+      "kind": "pdf",
+      "sourceUrl": "https://mml-book.com/",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ubc-clp1",
+      "title": "CLP-1 · 单变量微分",
+      "author": "Joel Feldman, Andrew Rechnitzer, Elyse Yeager",
+      "kind": "pdf",
+      "sourceUrl": "https://personal.math.ubc.ca/~CLP/CLP1/clp_1_dc_text.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ubc-clp2",
+      "title": "CLP-2 · 积分与级数",
+      "author": "Joel Feldman, Andrew Rechnitzer, Elyse Yeager",
+      "kind": "pdf",
+      "sourceUrl": "https://personal.math.ubc.ca/~CLP/CLP2/clp_2_ic_text.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ubc-clp3",
+      "title": "CLP-3 · 多元微积分",
+      "author": "Joel Feldman, Andrew Rechnitzer, Elyse Yeager",
+      "kind": "pdf",
+      "sourceUrl": "https://personal.math.ubc.ca/~CLP/CLP3/clp_3_mc_text.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    },
+    {
+      "id": "ubc-clp4",
+      "title": "CLP-4 · 向量微积分",
+      "author": "Joel Feldman, Andrew Rechnitzer, Elyse Yeager",
+      "kind": "pdf",
+      "sourceUrl": "https://personal.math.ubc.ca/~CLP/CLP4/clp_4_vc_text.pdf",
+      "language": "en",
+      "file": "source.pdf"
+    }
+  ]
+}

@@ -2,8 +2,28 @@
   "name": "dsh-practice-hub",
   "version": "0.1.0",
   "private": true,
-  "description": "题库入口：把洛谷算法路线、CUDA 算子与系统设计学习计划放到统一的 DSH 面板里浏览。",
+  "description": "DSH 学习中心，连接算法、CUDA、数学与系统实验，提供代码工作区和能力进度。",
   "type": "module",
+  "scripts": {
+    "build:editor": "esbuild editor-entry.js --bundle --minify --supported:template-literal=false --outfile=editor.js",
+    "test": "node test/quickstart.mjs",
+    "init:study": "node scripts/init.mjs"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-cpp": "6.0.3",
+    "@codemirror/lang-go": "6.0.1",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-sql": "6.10.0",
+    "@codemirror/lang-rust": "6.0.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
+    "@lezer/highlight": "1.2.5",
+    "codemirror": "6.0.2",
+    "esbuild": "0.28.2"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -14,9 +34,21 @@
     "cordis.patch.yml",
     "editor.js",
     "editor-entry.js",
+    "fonts",
     "index.js",
-    "system-design-roadmap.json",
-    "README.md"
+    "mastery.js",
+    "luogu.js",
+    "luogu-account.js",
+    "proof-calc.json",
+    "linear-stats.json",
+    "seminars.json",
+    "book-sections.json",
+    "book-catalog.json",
+    "reading-paths.json",
+    "pdf-reading.js",
+    "README.md",
+    "scripts",
+    "THIRD_PARTY.txt"
   ],
   "dsh": {
     "bundle": {
@@ -33,5 +65,7 @@
   "engines": {
     "node": ">=22.19",
     "dsh": ">=0.2.0-rc.2"
-  }
+  },
+  "license": "MIT",
+  "repository": "github:devillove084/dsh-practice-hub"
 }

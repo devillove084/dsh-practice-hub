@@ -1,0 +1,6132 @@
+{
+  "basic-analysis": [
+    [
+      1,
+      "Title Page",
+      1
+    ],
+    [
+      1,
+      "Introduction",
+      5
+    ],
+    [
+      2,
+      "About this book",
+      5
+    ],
+    [
+      2,
+      "About analysis",
+      7
+    ],
+    [
+      2,
+      "Basic set theory",
+      8
+    ],
+    [
+      1,
+      "Real Numbers",
+      23
+    ],
+    [
+      2,
+      "Basic properties",
+      23
+    ],
+    [
+      2,
+      "The set of real numbers",
+      29
+    ],
+    [
+      2,
+      "Absolute value and bounded functions",
+      36
+    ],
+    [
+      2,
+      "Intervals and the size of R",
+      41
+    ],
+    [
+      2,
+      "Decimal representation of the reals",
+      44
+    ],
+    [
+      1,
+      "Sequences and Series",
+      51
+    ],
+    [
+      2,
+      "Sequences and limits",
+      51
+    ],
+    [
+      2,
+      "Facts about limits of sequences",
+      61
+    ],
+    [
+      2,
+      "Limit superior, limit inferior, and Bolzano–Weierstrass",
+      73
+    ],
+    [
+      2,
+      "Cauchy sequences",
+      84
+    ],
+    [
+      2,
+      "Series",
+      87
+    ],
+    [
+      2,
+      "More on series",
+      100
+    ],
+    [
+      1,
+      "Continuous Functions",
+      113
+    ],
+    [
+      2,
+      "Limits of functions",
+      113
+    ],
+    [
+      2,
+      "Continuous functions",
+      122
+    ],
+    [
+      2,
+      "Extreme and intermediate value theorems",
+      130
+    ],
+    [
+      2,
+      "Uniform continuity",
+      138
+    ],
+    [
+      2,
+      "Limits at infinity",
+      145
+    ],
+    [
+      2,
+      "Monotone functions and continuity",
+      149
+    ],
+    [
+      1,
+      "The Derivative",
+      155
+    ],
+    [
+      2,
+      "The derivative",
+      155
+    ],
+    [
+      2,
+      "Mean value theorem",
+      162
+    ],
+    [
+      2,
+      "Taylor's theorem",
+      171
+    ],
+    [
+      2,
+      "Inverse function theorem",
+      176
+    ],
+    [
+      1,
+      "The Riemann Integral",
+      181
+    ],
+    [
+      2,
+      "The Riemann integral",
+      181
+    ],
+    [
+      2,
+      "Properties of the integral",
+      191
+    ],
+    [
+      2,
+      "Fundamental theorem of calculus",
+      200
+    ],
+    [
+      2,
+      "The logarithm and the exponential",
+      207
+    ],
+    [
+      2,
+      "Improper integrals",
+      214
+    ],
+    [
+      1,
+      "Sequences of Functions",
+      227
+    ],
+    [
+      2,
+      "Pointwise and uniform convergence",
+      227
+    ],
+    [
+      2,
+      "Interchange of limits",
+      234
+    ],
+    [
+      2,
+      "Picard's theorem",
+      246
+    ],
+    [
+      1,
+      "Metric Spaces",
+      255
+    ],
+    [
+      2,
+      "Metric spaces",
+      255
+    ],
+    [
+      2,
+      "Open and closed sets",
+      264
+    ],
+    [
+      2,
+      "Sequences and convergence",
+      274
+    ],
+    [
+      2,
+      "Completeness and compactness",
+      279
+    ],
+    [
+      2,
+      "Continuous functions",
+      288
+    ],
+    [
+      2,
+      "Fixed point theorem and Picard's theorem again",
+      296
+    ],
+    [
+      1,
+      "Further Reading",
+      301
+    ],
+    [
+      1,
+      "Index",
+      303
+    ],
+    [
+      1,
+      "List of Notation",
+      309
+    ]
+  ],
+  "book-of-proof": [
+    [
+      1,
+      "Preface",
+      1
+    ],
+    [
+      1,
+      "Introduction",
+      8
+    ],
+    [
+      1,
+      "I Fundamentals",
+      13
+    ],
+    [
+      2,
+      "Sets",
+      15
+    ],
+    [
+      3,
+      "Introduction to Sets",
+      15
+    ],
+    [
+      3,
+      "The Cartesian Product",
+      20
+    ],
+    [
+      3,
+      "Subsets",
+      24
+    ],
+    [
+      3,
+      "Power Sets",
+      27
+    ],
+    [
+      3,
+      "Union, Intersection, Difference",
+      30
+    ],
+    [
+      3,
+      "Complement",
+      32
+    ],
+    [
+      3,
+      "Venn Diagrams",
+      34
+    ],
+    [
+      3,
+      "Indexed Sets",
+      37
+    ],
+    [
+      3,
+      "Sets That Are Number Systems",
+      42
+    ],
+    [
+      3,
+      "Russell's Paradox",
+      44
+    ],
+    [
+      2,
+      "Logic",
+      46
+    ],
+    [
+      3,
+      "Statements",
+      47
+    ],
+    [
+      3,
+      "And, Or, Not",
+      51
+    ],
+    [
+      3,
+      "Conditional Statements",
+      54
+    ],
+    [
+      3,
+      "Biconditional Statements",
+      58
+    ],
+    [
+      3,
+      "Truth Tables for Statements",
+      60
+    ],
+    [
+      3,
+      "Logical Equivalence",
+      62
+    ],
+    [
+      3,
+      "Quantifiers",
+      65
+    ],
+    [
+      3,
+      "More on Conditional Statements",
+      68
+    ],
+    [
+      3,
+      "Translating English to Symbolic Logic",
+      69
+    ],
+    [
+      3,
+      "Negating Statements",
+      71
+    ],
+    [
+      3,
+      "Logical Inference",
+      75
+    ],
+    [
+      3,
+      "An Important Note",
+      76
+    ],
+    [
+      2,
+      "Counting",
+      77
+    ],
+    [
+      3,
+      "Lists",
+      77
+    ],
+    [
+      3,
+      "The Multiplication Principle",
+      79
+    ],
+    [
+      3,
+      "The Addition and Subtraction Principles",
+      86
+    ],
+    [
+      3,
+      "Factorials and Permutations",
+      90
+    ],
+    [
+      3,
+      "Counting Subsets",
+      97
+    ],
+    [
+      3,
+      "Pascal's Triangle and the Binomial Theorem",
+      102
+    ],
+    [
+      3,
+      "The Inclusion-Exclusion Principle",
+      105
+    ],
+    [
+      3,
+      "Counting Multisets",
+      108
+    ],
+    [
+      3,
+      "The Division and Pigeonhole Principles",
+      116
+    ],
+    [
+      3,
+      "Combinatorial Proof",
+      120
+    ],
+    [
+      1,
+      "II How to Prove Conditional Statements",
+      123
+    ],
+    [
+      2,
+      "Direct Proof",
+      125
+    ],
+    [
+      3,
+      "Theorems",
+      125
+    ],
+    [
+      3,
+      "Definitions",
+      127
+    ],
+    [
+      3,
+      "Direct Proof",
+      130
+    ],
+    [
+      3,
+      "Using Cases",
+      136
+    ],
+    [
+      3,
+      "Treating Similar Cases",
+      137
+    ],
+    [
+      2,
+      "Contrapositive Proof",
+      140
+    ],
+    [
+      3,
+      "Contrapositive Proof",
+      140
+    ],
+    [
+      3,
+      "Congruence of Integers",
+      143
+    ],
+    [
+      3,
+      "Mathematical Writing",
+      145
+    ],
+    [
+      2,
+      "Proof by Contradiction",
+      149
+    ],
+    [
+      3,
+      "Proving Statements with Contradiction",
+      150
+    ],
+    [
+      3,
+      "Proving Conditional Statements by Contradiction",
+      153
+    ],
+    [
+      3,
+      "Combining Techniques",
+      154
+    ],
+    [
+      3,
+      "Some Words of Advice",
+      155
+    ],
+    [
+      1,
+      "III More on Proof",
+      157
+    ],
+    [
+      2,
+      "Proving Non-Conditional Statements",
+      159
+    ],
+    [
+      3,
+      "If-and-Only-If Proof",
+      159
+    ],
+    [
+      3,
+      "Equivalent Statements",
+      161
+    ],
+    [
+      3,
+      "Existence Proofs; Existence and Uniqueness Proofs",
+      162
+    ],
+    [
+      3,
+      "Constructive Versus Non-Constructive Proofs",
+      166
+    ],
+    [
+      2,
+      "Proofs Involving Sets",
+      169
+    ],
+    [
+      3,
+      "How to Prove aA",
+      169
+    ],
+    [
+      3,
+      "How to Prove AB",
+      171
+    ],
+    [
+      3,
+      "How to Prove A= B",
+      174
+    ],
+    [
+      3,
+      "Examples: Perfect Numbers",
+      177
+    ],
+    [
+      2,
+      "Disproof",
+      184
+    ],
+    [
+      3,
+      "Counterexamples",
+      186
+    ],
+    [
+      3,
+      "Disproving Existence Statements",
+      188
+    ],
+    [
+      3,
+      "Disproof by Contradiction",
+      190
+    ],
+    [
+      2,
+      "Mathematical Induction",
+      192
+    ],
+    [
+      3,
+      "Proof by Induction",
+      194
+    ],
+    [
+      3,
+      "Proof by Strong Induction",
+      199
+    ],
+    [
+      3,
+      "Proof by Smallest Counterexample",
+      203
+    ],
+    [
+      3,
+      "The Fundamental Theorem of Arithmetic",
+      204
+    ],
+    [
+      3,
+      "Fibonacci Numbers",
+      205
+    ],
+    [
+      1,
+      "IV Relations, Functions and Cardinality",
+      211
+    ],
+    [
+      2,
+      "Relations",
+      213
+    ],
+    [
+      3,
+      "Relations",
+      213
+    ],
+    [
+      3,
+      "Properties of Relations",
+      217
+    ],
+    [
+      3,
+      "Equivalence Relations",
+      222
+    ],
+    [
+      3,
+      "Equivalence Classes and Partitions",
+      227
+    ],
+    [
+      3,
+      "The Integers Modulo n",
+      230
+    ],
+    [
+      3,
+      "Relations Between Sets",
+      233
+    ],
+    [
+      2,
+      "Functions",
+      235
+    ],
+    [
+      3,
+      "Functions",
+      235
+    ],
+    [
+      3,
+      "Injective and Surjective Functions",
+      240
+    ],
+    [
+      3,
+      "The Pigeonhole Principle Revisited",
+      245
+    ],
+    [
+      3,
+      "Composition",
+      247
+    ],
+    [
+      3,
+      "Inverse Functions",
+      250
+    ],
+    [
+      3,
+      "Image and Preimage",
+      254
+    ],
+    [
+      2,
+      "Proofs in Calculus",
+      256
+    ],
+    [
+      3,
+      "The Triangle Inequality",
+      257
+    ],
+    [
+      3,
+      "Definition of a Limit",
+      258
+    ],
+    [
+      3,
+      "Limits That Do Not Exist",
+      261
+    ],
+    [
+      3,
+      "Limit Laws",
+      263
+    ],
+    [
+      3,
+      "Continuity and Derivatives",
+      268
+    ],
+    [
+      3,
+      "Limits at Infinity",
+      270
+    ],
+    [
+      3,
+      "Sequences",
+      273
+    ],
+    [
+      3,
+      "Series",
+      277
+    ],
+    [
+      2,
+      "Cardinality of Sets",
+      281
+    ],
+    [
+      3,
+      "Sets with Equal Cardinalities",
+      281
+    ],
+    [
+      3,
+      "Countable and Uncountable Sets",
+      287
+    ],
+    [
+      3,
+      "Comparing Cardinalities",
+      292
+    ],
+    [
+      3,
+      "The Cantor-Bernstein-Schröder Theorem",
+      296
+    ],
+    [
+      2,
+      "Conclusion",
+      303
+    ],
+    [
+      2,
+      "Solutions",
+      304
+    ],
+    [
+      2,
+      "Index",
+      376
+    ]
+  ],
+  "ladr4e": [
+    [
+      1,
+      "Linear Algebra Done Right",
+      1
+    ],
+    [
+      1,
+      "About the Author",
+      2
+    ],
+    [
+      1,
+      "Contents",
+      3
+    ],
+    [
+      1,
+      "Preface for Students",
+      9
+    ],
+    [
+      1,
+      "Preface for Instructors",
+      10
+    ],
+    [
+      1,
+      "Acknowledgments",
+      14
+    ],
+    [
+      1,
+      "Vector Spaces",
+      15
+    ],
+    [
+      2,
+      "R^n and C^n",
+      16
+    ],
+    [
+      3,
+      "Complex Numbers",
+      16
+    ],
+    [
+      3,
+      "Lists",
+      19
+    ],
+    [
+      3,
+      "F^n",
+      20
+    ],
+    [
+      3,
+      "Digression on Fields",
+      24
+    ],
+    [
+      3,
+      "Exercises 1A",
+      24
+    ],
+    [
+      2,
+      "Definition of Vector Space",
+      26
+    ],
+    [
+      3,
+      "Exercises 1B",
+      30
+    ],
+    [
+      2,
+      "Subspaces",
+      32
+    ],
+    [
+      3,
+      "Sums of Subspaces",
+      33
+    ],
+    [
+      3,
+      "Direct Sums",
+      35
+    ],
+    [
+      3,
+      "Exercises 1C",
+      38
+    ],
+    [
+      1,
+      "Finite-Dimensional Vector Spaces",
+      41
+    ],
+    [
+      2,
+      "Span and Linear Independence",
+      42
+    ],
+    [
+      3,
+      "Linear Combinations and Span",
+      42
+    ],
+    [
+      3,
+      "Linear Independence",
+      45
+    ],
+    [
+      3,
+      "Exercises 2A",
+      51
+    ],
+    [
+      2,
+      "Bases",
+      53
+    ],
+    [
+      3,
+      "Exercises 2B",
+      56
+    ],
+    [
+      2,
+      "Dimension",
+      58
+    ],
+    [
+      3,
+      "Exercises 2C",
+      62
+    ],
+    [
+      1,
+      "Linear Maps",
+      65
+    ],
+    [
+      2,
+      "Vector Space of Linear Maps",
+      66
+    ],
+    [
+      3,
+      "Definition and Examples of Linear Maps",
+      66
+    ],
+    [
+      3,
+      "Algebraic Operations on L(V, W)",
+      69
+    ],
+    [
+      3,
+      "Exercises 3A",
+      71
+    ],
+    [
+      2,
+      "Null Spaces and Ranges",
+      73
+    ],
+    [
+      3,
+      "Null Space and Injectivity",
+      73
+    ],
+    [
+      3,
+      "Range and Surjectivity",
+      75
+    ],
+    [
+      3,
+      "Fundamental Theorem of Linear Maps",
+      76
+    ],
+    [
+      3,
+      "Exercises 3B",
+      80
+    ],
+    [
+      2,
+      "Matrices",
+      83
+    ],
+    [
+      3,
+      "Representing a Linear Map by a Matrix",
+      83
+    ],
+    [
+      3,
+      "Addition and Scalar Multiplication of Matrices",
+      85
+    ],
+    [
+      3,
+      "Matrix Multiplication",
+      86
+    ],
+    [
+      3,
+      "Column–Row Factorization and Rank of a Matrix",
+      91
+    ],
+    [
+      3,
+      "Exercises 3C",
+      93
+    ],
+    [
+      2,
+      "Invertibility and Isomorphisms",
+      96
+    ],
+    [
+      3,
+      "Invertible Linear Maps",
+      96
+    ],
+    [
+      3,
+      "Isomorphic Vector Spaces",
+      100
+    ],
+    [
+      3,
+      "Linear Maps Thought of as Matrix Multiplication",
+      102
+    ],
+    [
+      3,
+      "Change of Basis",
+      104
+    ],
+    [
+      3,
+      "Exercises 3D",
+      107
+    ],
+    [
+      2,
+      "Products and Quotients of Vector Spaces",
+      110
+    ],
+    [
+      3,
+      "Products of Vector Spaces",
+      110
+    ],
+    [
+      3,
+      "Quotient Spaces",
+      112
+    ],
+    [
+      3,
+      "Exercises 3E",
+      117
+    ],
+    [
+      2,
+      "Duality",
+      119
+    ],
+    [
+      3,
+      "Dual Space and Dual Map",
+      119
+    ],
+    [
+      3,
+      "Null Space and Range of Dual of Linear Map",
+      123
+    ],
+    [
+      3,
+      "Matrix of Dual of Linear Map",
+      127
+    ],
+    [
+      3,
+      "Exercises 3F",
+      129
+    ],
+    [
+      1,
+      "Polynomials",
+      133
+    ],
+    [
+      2,
+      "Zeros of Polynomials",
+      136
+    ],
+    [
+      2,
+      "Division Algorithm for Polynomials",
+      137
+    ],
+    [
+      2,
+      "Factorization of Polynomials over C",
+      138
+    ],
+    [
+      2,
+      "Factorization of Polynomials over R",
+      141
+    ],
+    [
+      2,
+      "Exercises 4",
+      143
+    ],
+    [
+      1,
+      "Eigenvalues and Eigenvectors",
+      146
+    ],
+    [
+      2,
+      "Invariant Subspaces",
+      147
+    ],
+    [
+      3,
+      "Eigenvalues",
+      147
+    ],
+    [
+      3,
+      "Polynomials Applied to Operators",
+      151
+    ],
+    [
+      3,
+      "Exercises 5A",
+      153
+    ],
+    [
+      2,
+      "The Minimal Polynomial",
+      157
+    ],
+    [
+      3,
+      "Existence of Eigenvalues on Complex Vector Spaces",
+      157
+    ],
+    [
+      3,
+      "Eigenvalues and the Minimal Polynomial",
+      158
+    ],
+    [
+      3,
+      "Eigenvalues on Odd-Dimensional Real Vector Spaces",
+      163
+    ],
+    [
+      3,
+      "Exercises 5B",
+      164
+    ],
+    [
+      2,
+      "Upper-Triangular Matrices",
+      168
+    ],
+    [
+      3,
+      "Exercises 5C",
+      174
+    ],
+    [
+      2,
+      "Diagonalizable Operators",
+      177
+    ],
+    [
+      3,
+      "Diagonal Matrices",
+      177
+    ],
+    [
+      3,
+      "Conditions for Diagonalizability",
+      179
+    ],
+    [
+      3,
+      "Gershgorin Disk Theorem",
+      184
+    ],
+    [
+      3,
+      "Exercises 5D",
+      186
+    ],
+    [
+      2,
+      "Commuting Operators",
+      189
+    ],
+    [
+      3,
+      "Exercises 5E",
+      193
+    ],
+    [
+      1,
+      "Inner Product Spaces",
+      195
+    ],
+    [
+      2,
+      "Inner Products and Norms",
+      196
+    ],
+    [
+      3,
+      "Inner Products",
+      196
+    ],
+    [
+      3,
+      "Norms",
+      200
+    ],
+    [
+      3,
+      "Exercises 6A",
+      205
+    ],
+    [
+      2,
+      "Orthonormal Bases",
+      211
+    ],
+    [
+      3,
+      "Orthonormal Lists and the Gram–Schmidt Procedure",
+      211
+    ],
+    [
+      3,
+      "Linear Functionals on Inner Product Spaces",
+      218
+    ],
+    [
+      3,
+      "Exercises 6B",
+      221
+    ],
+    [
+      2,
+      "Orthogonal Complements and Minimization Problems",
+      225
+    ],
+    [
+      3,
+      "Orthogonal Complements",
+      225
+    ],
+    [
+      3,
+      "Minimization Problems",
+      231
+    ],
+    [
+      3,
+      "Pseudoinverse",
+      234
+    ],
+    [
+      3,
+      "Exercises 6C",
+      238
+    ],
+    [
+      1,
+      "Operators on Inner Product Spaces",
+      241
+    ],
+    [
+      2,
+      "Self-Adjoint and Normal Operators",
+      242
+    ],
+    [
+      3,
+      "Adjoints",
+      242
+    ],
+    [
+      3,
+      "Self-Adjoint Operators",
+      247
+    ],
+    [
+      3,
+      "Normal Operators",
+      249
+    ],
+    [
+      3,
+      "Exercises 7A",
+      253
+    ],
+    [
+      2,
+      "Spectral Theorem",
+      257
+    ],
+    [
+      3,
+      "Real Spectral Theorem",
+      257
+    ],
+    [
+      3,
+      "Complex Spectral Theorem",
+      260
+    ],
+    [
+      3,
+      "Exercises 7B",
+      261
+    ],
+    [
+      2,
+      "Positive Operators",
+      265
+    ],
+    [
+      3,
+      "Exercises 7C",
+      269
+    ],
+    [
+      2,
+      "Isometries, Unitary Operators, and Matrix Factorization",
+      272
+    ],
+    [
+      3,
+      "Isometries",
+      272
+    ],
+    [
+      3,
+      "Unitary Operators",
+      274
+    ],
+    [
+      3,
+      "QR Factorization",
+      277
+    ],
+    [
+      3,
+      "Cholesky Factorization",
+      280
+    ],
+    [
+      3,
+      "Exercises 7D",
+      282
+    ],
+    [
+      2,
+      "Singular Value Decomposition",
+      284
+    ],
+    [
+      3,
+      "Singular Values",
+      284
+    ],
+    [
+      3,
+      "SVD for Linear Maps and for Matrices",
+      287
+    ],
+    [
+      3,
+      "Exercises 7E",
+      292
+    ],
+    [
+      2,
+      "Consequences of Singular Value Decomposition",
+      294
+    ],
+    [
+      3,
+      "Norms of Linear Maps",
+      294
+    ],
+    [
+      3,
+      "Approximation by Linear Maps with Lower-Dimensional Range",
+      297
+    ],
+    [
+      3,
+      "Polar Decomposition",
+      299
+    ],
+    [
+      3,
+      "Operators Applied to Ellipsoids and Parallelepipeds",
+      301
+    ],
+    [
+      3,
+      "Volume via Singular Values",
+      305
+    ],
+    [
+      3,
+      "Properties of an Operator as Determined by Its Eigenvalues",
+      307
+    ],
+    [
+      3,
+      "Exercises 7F",
+      308
+    ],
+    [
+      1,
+      "Operators on Complex Vector Spaces",
+      311
+    ],
+    [
+      2,
+      "Generalized Eigenvectors and Nilpotent Operators",
+      312
+    ],
+    [
+      3,
+      "Null Spaces of Powers of an Operator",
+      312
+    ],
+    [
+      3,
+      "Generalized Eigenvectors",
+      314
+    ],
+    [
+      3,
+      "Nilpotent Operators",
+      317
+    ],
+    [
+      3,
+      "Exercises 8A",
+      320
+    ],
+    [
+      2,
+      "Generalized Eigenspace Decomposition",
+      322
+    ],
+    [
+      3,
+      "Generalized Eigenspaces",
+      322
+    ],
+    [
+      3,
+      "Multiplicity of an Eigenvalue",
+      324
+    ],
+    [
+      3,
+      "Block Diagonal Matrices",
+      328
+    ],
+    [
+      3,
+      "Exercises 8B",
+      330
+    ],
+    [
+      2,
+      "Consequences of Generalized Eigenspace Decomposition",
+      333
+    ],
+    [
+      3,
+      "Square Roots of Operators",
+      333
+    ],
+    [
+      3,
+      "Jordan Form",
+      335
+    ],
+    [
+      3,
+      "Exercises 8C",
+      338
+    ],
+    [
+      2,
+      "Trace: A Connection Between Matrices and Operators",
+      340
+    ],
+    [
+      3,
+      "Exercises 8D",
+      344
+    ],
+    [
+      1,
+      "Multilinear Algebra and Determinants",
+      346
+    ],
+    [
+      2,
+      "Bilinear Forms and Quadratic Forms",
+      347
+    ],
+    [
+      3,
+      "Bilinear Forms",
+      347
+    ],
+    [
+      3,
+      "Symmetric Bilinear Forms",
+      351
+    ],
+    [
+      3,
+      "Quadratic Forms",
+      355
+    ],
+    [
+      3,
+      "Exercises 9A",
+      358
+    ],
+    [
+      2,
+      "Alternating Multilinear Forms",
+      360
+    ],
+    [
+      3,
+      "Multilinear Forms",
+      360
+    ],
+    [
+      3,
+      "Alternating Multilinear Forms and Permutations",
+      362
+    ],
+    [
+      3,
+      "Exercises 9B",
+      366
+    ],
+    [
+      2,
+      "Determinants",
+      368
+    ],
+    [
+      3,
+      "Defining the Determinant",
+      368
+    ],
+    [
+      3,
+      "Properties of Determinants",
+      371
+    ],
+    [
+      3,
+      "Exercises 9C",
+      381
+    ],
+    [
+      2,
+      "Tensor Products",
+      384
+    ],
+    [
+      3,
+      "Tensor Product of Two Vector Spaces",
+      384
+    ],
+    [
+      3,
+      "Tensor Product of Inner Product Spaces",
+      390
+    ],
+    [
+      3,
+      "Tensor Product of Multiple Vector Spaces",
+      392
+    ],
+    [
+      3,
+      "Exercises 9D",
+      394
+    ],
+    [
+      1,
+      "Photo Credits",
+      397
+    ],
+    [
+      1,
+      "Symbol Index",
+      398
+    ],
+    [
+      1,
+      "Index",
+      399
+    ],
+    [
+      1,
+      "Colophon: Notes on Typesetting",
+      404
+    ]
+  ],
+  "mml-book": [
+    [
+      1,
+      "Foreword",
+      7
+    ],
+    [
+      1,
+      "Part I Mathematical Foundations",
+      15
+    ],
+    [
+      2,
+      "1 Introduction and Motivation",
+      17
+    ],
+    [
+      3,
+      "1.1 Finding Words for Intuitions",
+      18
+    ],
+    [
+      3,
+      "1.2 Two Ways to Read This Book",
+      19
+    ],
+    [
+      3,
+      "1.3 Exercises and Feedback",
+      22
+    ],
+    [
+      2,
+      "2 Linear Algebra",
+      23
+    ],
+    [
+      3,
+      "2.1 Systems of Linear Equations",
+      25
+    ],
+    [
+      3,
+      "2.2 Matrices",
+      28
+    ],
+    [
+      3,
+      "2.3 Solving Systems of Linear Equations",
+      33
+    ],
+    [
+      3,
+      "2.4 Vector Spaces",
+      41
+    ],
+    [
+      3,
+      "2.5 Linear Independence",
+      46
+    ],
+    [
+      3,
+      "2.6 Basis and Rank",
+      50
+    ],
+    [
+      3,
+      "2.7 Linear Mappings",
+      54
+    ],
+    [
+      3,
+      "2.8 Affine Spaces",
+      67
+    ],
+    [
+      3,
+      "2.9 Further Reading",
+      69
+    ],
+    [
+      2,
+      "Exercises",
+      70
+    ],
+    [
+      2,
+      "3 Analytic Geometry",
+      76
+    ],
+    [
+      3,
+      "3.1 Norms",
+      77
+    ],
+    [
+      3,
+      "3.2 Inner Products",
+      78
+    ],
+    [
+      3,
+      "3.3 Lengths and Distances",
+      81
+    ],
+    [
+      3,
+      "3.4 Angles and Orthogonality",
+      82
+    ],
+    [
+      3,
+      "3.5 Orthonormal Basis",
+      84
+    ],
+    [
+      3,
+      "3.6 Orthogonal Complement",
+      85
+    ],
+    [
+      3,
+      "3.7 Inner Product of Functions",
+      86
+    ],
+    [
+      3,
+      "3.8 Orthogonal Projections",
+      87
+    ],
+    [
+      3,
+      "3.9 Rotations",
+      97
+    ],
+    [
+      3,
+      "3.10 Further Reading",
+      100
+    ],
+    [
+      2,
+      "Exercises",
+      102
+    ],
+    [
+      2,
+      "4 Matrix Decompositions",
+      104
+    ],
+    [
+      3,
+      "4.1 Determinant and Trace",
+      105
+    ],
+    [
+      3,
+      "4.2 Eigenvalues and Eigenvectors",
+      111
+    ],
+    [
+      3,
+      "4.3 Cholesky Decomposition",
+      120
+    ],
+    [
+      3,
+      "4.4 Eigendecomposition and Diagonalization",
+      121
+    ],
+    [
+      3,
+      "4.5 Singular Value Decomposition",
+      125
+    ],
+    [
+      3,
+      "4.6 Matrix Approximation",
+      135
+    ],
+    [
+      3,
+      "4.7 Matrix Phylogeny",
+      140
+    ],
+    [
+      3,
+      "4.8 Further Reading",
+      141
+    ],
+    [
+      2,
+      "Exercises",
+      143
+    ],
+    [
+      2,
+      "5 Vector Calculus",
+      145
+    ],
+    [
+      3,
+      "5.1 Differentiation of Univariate Functions",
+      147
+    ],
+    [
+      3,
+      "5.2 Partial Differentiation and Gradients",
+      152
+    ],
+    [
+      3,
+      "5.3 Gradients of Vector-Valued Functions",
+      155
+    ],
+    [
+      3,
+      "5.4 Gradients of Matrices",
+      161
+    ],
+    [
+      3,
+      "5.5 Useful Identities for Computing Gradients",
+      164
+    ],
+    [
+      3,
+      "5.6 Backpropagation and Automatic Differentiation",
+      165
+    ],
+    [
+      3,
+      "5.7 Higher-Order Derivatives",
+      170
+    ],
+    [
+      3,
+      "5.8 Linearization and Multivariate Taylor Series",
+      171
+    ],
+    [
+      3,
+      "5.9 Further Reading",
+      176
+    ],
+    [
+      2,
+      "Exercises",
+      176
+    ],
+    [
+      2,
+      "6 Probability and Distributions",
+      178
+    ],
+    [
+      3,
+      "6.1 Construction of a Probability Space",
+      178
+    ],
+    [
+      3,
+      "6.2 Discrete and Continuous Probabilities",
+      184
+    ],
+    [
+      3,
+      "6.3 Sum Rule, Product Rule, and Bayes' Theorem",
+      189
+    ],
+    [
+      3,
+      "6.4 Summary Statistics and Independence",
+      192
+    ],
+    [
+      3,
+      "6.5 Gaussian Distribution",
+      203
+    ],
+    [
+      3,
+      "6.6 Conjugacy and the Exponential Family",
+      211
+    ],
+    [
+      3,
+      "6.7 Change of Variables/Inverse Transform",
+      220
+    ],
+    [
+      3,
+      "6.8 Further Reading",
+      227
+    ],
+    [
+      2,
+      "Exercises",
+      228
+    ],
+    [
+      2,
+      "7 Continuous Optimization",
+      231
+    ],
+    [
+      3,
+      "7.1 Optimization Using Gradient Descent",
+      233
+    ],
+    [
+      3,
+      "7.2 Constrained Optimization and Lagrange Multipliers",
+      239
+    ],
+    [
+      3,
+      "7.3 Convex Optimization",
+      242
+    ],
+    [
+      3,
+      "7.4 Further Reading",
+      252
+    ],
+    [
+      2,
+      "Exercises",
+      253
+    ],
+    [
+      1,
+      "Part II Central Machine Learning Problems",
+      255
+    ],
+    [
+      2,
+      "8 When Models Meet Data",
+      257
+    ],
+    [
+      3,
+      "8.1 Data, Models, and Learning",
+      257
+    ],
+    [
+      3,
+      "8.2 Empirical Risk Minimization",
+      264
+    ],
+    [
+      3,
+      "8.3 Parameter Estimation",
+      271
+    ],
+    [
+      3,
+      "8.4 Probabilistic Modeling and Inference",
+      278
+    ],
+    [
+      3,
+      "8.5 Directed Graphical Models",
+      284
+    ],
+    [
+      3,
+      "8.6 Model Selection",
+      289
+    ],
+    [
+      2,
+      "9 Linear Regression",
+      295
+    ],
+    [
+      3,
+      "9.1 Problem Formulation",
+      297
+    ],
+    [
+      3,
+      "9.2 Parameter Estimation",
+      298
+    ],
+    [
+      3,
+      "9.3 Bayesian Linear Regression",
+      309
+    ],
+    [
+      3,
+      "9.4 Maximum Likelihood as Orthogonal Projection",
+      319
+    ],
+    [
+      3,
+      "9.5 Further Reading",
+      321
+    ],
+    [
+      2,
+      "10 Dimensionality Reduction with Principal Component Analysis",
+      323
+    ],
+    [
+      3,
+      "10.1 Problem Setting",
+      324
+    ],
+    [
+      3,
+      "10.2 Maximum Variance Perspective",
+      326
+    ],
+    [
+      3,
+      "10.3 Projection Perspective",
+      331
+    ],
+    [
+      3,
+      "10.4 Eigenvector Computation and Low-Rank Approximations",
+      339
+    ],
+    [
+      3,
+      "10.5 PCA in High Dimensions",
+      341
+    ],
+    [
+      3,
+      "10.6 Key Steps of PCA in Practice",
+      342
+    ],
+    [
+      3,
+      "10.7 Latent Variable Perspective",
+      345
+    ],
+    [
+      3,
+      "10.8 Further Reading",
+      349
+    ],
+    [
+      2,
+      "11 Density Estimation with Gaussian Mixture Models",
+      354
+    ],
+    [
+      3,
+      "11.1 Gaussian Mixture Model",
+      355
+    ],
+    [
+      3,
+      "11.2 Parameter Learning via Maximum Likelihood",
+      356
+    ],
+    [
+      3,
+      "11.3 EM Algorithm",
+      366
+    ],
+    [
+      3,
+      "11.4 Latent-Variable Perspective",
+      369
+    ],
+    [
+      3,
+      "11.5 Further Reading",
+      374
+    ],
+    [
+      2,
+      "12 Classification with Support Vector Machines",
+      376
+    ],
+    [
+      3,
+      "12.1 Separating Hyperplanes",
+      378
+    ],
+    [
+      3,
+      "12.2 Primal Support Vector Machine",
+      380
+    ],
+    [
+      3,
+      "12.3 Dual Support Vector Machine",
+      389
+    ],
+    [
+      3,
+      "12.4 Kernels",
+      394
+    ],
+    [
+      3,
+      "12.5 Numerical Solution",
+      396
+    ],
+    [
+      3,
+      "12.6 Further Reading",
+      398
+    ],
+    [
+      2,
+      "References",
+      401
+    ],
+    [
+      2,
+      "Index",
+      413
+    ]
+  ],
+  "ubc-clp1": [
+    [
+      1,
+      "The Basics",
+      8
+    ],
+    [
+      2,
+      "Numbers",
+      8
+    ],
+    [
+      2,
+      "Sets",
+      12
+    ],
+    [
+      2,
+      "Other Important Sets",
+      15
+    ],
+    [
+      2,
+      "Functions",
+      18
+    ],
+    [
+      2,
+      "Parsing Formulas",
+      22
+    ],
+    [
+      2,
+      "Inverse Functions",
+      28
+    ],
+    [
+      1,
+      "Limits",
+      36
+    ],
+    [
+      2,
+      "Drawing Tangents and a First Limit",
+      36
+    ],
+    [
+      2,
+      "Another Limit and Computing Velocity",
+      43
+    ],
+    [
+      2,
+      "The Limit of a Function",
+      46
+    ],
+    [
+      2,
+      "Calculating Limits with Limit Laws",
+      56
+    ],
+    [
+      2,
+      "Limits at Infinity",
+      73
+    ],
+    [
+      2,
+      "Continuity",
+      81
+    ],
+    [
+      2,
+      "(Optional) — Making the Informal a Little More Formal",
+      95
+    ],
+    [
+      2,
+      "(Optional) — Making Infinite Limits a Little More Formal",
+      100
+    ],
+    [
+      2,
+      "(Optional) — Proving the Arithmetic of Limits",
+      102
+    ],
+    [
+      1,
+      "Derivatives",
+      108
+    ],
+    [
+      2,
+      "Revisiting Tangent Lines",
+      108
+    ],
+    [
+      2,
+      "Definition of the Derivative",
+      113
+    ],
+    [
+      2,
+      "Interpretations of the Derivative",
+      126
+    ],
+    [
+      2,
+      "Arithmetic of Derivatives - a Differentiation Toolbox",
+      131
+    ],
+    [
+      2,
+      "Proofs of the Arithmetic of Derivatives",
+      134
+    ],
+    [
+      2,
+      "Using the Arithmetic of Derivatives – Examples",
+      137
+    ],
+    [
+      2,
+      "Derivatives of Exponential Functions",
+      147
+    ],
+    [
+      2,
+      "Derivatives of Trigonometric Functions",
+      154
+    ],
+    [
+      2,
+      "One More Tool – the Chain Rule",
+      163
+    ],
+    [
+      2,
+      "The Natural Logarithm",
+      174
+    ],
+    [
+      2,
+      "Implicit Differentiation",
+      181
+    ],
+    [
+      2,
+      "Inverse Trigonometric Functions",
+      190
+    ],
+    [
+      2,
+      "The Mean Value Theorem",
+      198
+    ],
+    [
+      2,
+      "Higher Order Derivatives",
+      209
+    ],
+    [
+      2,
+      "(Optional) — Is limxcf'(x) Equal to f'(c)?",
+      213
+    ],
+    [
+      1,
+      "Applications of Derivatives",
+      216
+    ],
+    [
+      2,
+      "Velocity and Acceleration",
+      217
+    ],
+    [
+      2,
+      "Related Rates",
+      223
+    ],
+    [
+      2,
+      "Exponential Growth and Decay — a First Look at Differential Equations",
+      232
+    ],
+    [
+      3,
+      "Carbon Dating",
+      233
+    ],
+    [
+      3,
+      "Newton's Law of Cooling",
+      238
+    ],
+    [
+      3,
+      "Population Growth",
+      243
+    ],
+    [
+      2,
+      "Approximating Functions Near a Specified Point — Taylor Polynomials",
+      247
+    ],
+    [
+      3,
+      "Zeroth Approximation — the Constant Approximation",
+      248
+    ],
+    [
+      3,
+      "First Approximation — the Linear approximation",
+      249
+    ],
+    [
+      3,
+      "Second Approximation — the Quadratic Approximation",
+      251
+    ],
+    [
+      3,
+      "Still Better Approximations — Taylor Polynomials",
+      255
+    ],
+    [
+      3,
+      "Some Examples",
+      258
+    ],
+    [
+      3,
+      "Estimating Change and x, y Notation",
+      264
+    ],
+    [
+      3,
+      "Further Examples",
+      265
+    ],
+    [
+      3,
+      "The Error in the Taylor Polynomial Approximations",
+      271
+    ],
+    [
+      3,
+      "(Optional) — Derivation of the Error Formulae",
+      279
+    ],
+    [
+      2,
+      "Optimisation",
+      283
+    ],
+    [
+      3,
+      "Local and Global Maxima and Minima",
+      285
+    ],
+    [
+      3,
+      "Finding Global Maxima and Minima",
+      293
+    ],
+    [
+      3,
+      "Max/Min Examples",
+      297
+    ],
+    [
+      2,
+      "Sketching Graphs",
+      316
+    ],
+    [
+      3,
+      "Domain, Intercepts and Asymptotes",
+      316
+    ],
+    [
+      3,
+      "First Derivative — Increasing or Decreasing",
+      318
+    ],
+    [
+      3,
+      "Second Derivative — Concavity",
+      321
+    ],
+    [
+      3,
+      "Symmetries",
+      326
+    ],
+    [
+      3,
+      "A Checklist for Sketching",
+      333
+    ],
+    [
+      3,
+      "Sketching Examples",
+      334
+    ],
+    [
+      2,
+      "L'Hôpital's Rule and Indeterminate Forms",
+      345
+    ],
+    [
+      3,
+      "Standard Examples",
+      349
+    ],
+    [
+      3,
+      "Variations",
+      355
+    ],
+    [
+      1,
+      "Towards Integral Calculus",
+      368
+    ],
+    [
+      2,
+      "Introduction to Antiderivatives",
+      368
+    ],
+    [
+      1,
+      "High School Material",
+      378
+    ],
+    [
+      2,
+      "Similar Triangles",
+      378
+    ],
+    [
+      2,
+      "Pythagoras",
+      379
+    ],
+    [
+      2,
+      "Trigonometry — Definitions",
+      379
+    ],
+    [
+      2,
+      "Radians, Arcs and Sectors",
+      379
+    ],
+    [
+      2,
+      "Trigonometry — Graphs",
+      380
+    ],
+    [
+      2,
+      "Trigonometry — Special Triangles",
+      380
+    ],
+    [
+      2,
+      "Trigonometry — Simple Identities",
+      380
+    ],
+    [
+      2,
+      "Trigonometry — Add and Subtract Angles",
+      381
+    ],
+    [
+      2,
+      "Inverse Trigonometric Functions",
+      381
+    ],
+    [
+      2,
+      "Areas",
+      382
+    ],
+    [
+      2,
+      "Volumes",
+      383
+    ],
+    [
+      2,
+      "Powers",
+      383
+    ],
+    [
+      2,
+      "Logarithms",
+      384
+    ],
+    [
+      2,
+      "Highschool Material You Should be Able to Derive",
+      385
+    ],
+    [
+      1,
+      "Origin of Trig, Area and Volume Formulas",
+      386
+    ],
+    [
+      2,
+      "Theorems about Triangles",
+      386
+    ],
+    [
+      3,
+      "Thales' Theorem",
+      386
+    ],
+    [
+      3,
+      "Pythagoras",
+      387
+    ],
+    [
+      2,
+      "Trigonometry",
+      387
+    ],
+    [
+      3,
+      "Angles — Radians vs Degrees",
+      387
+    ],
+    [
+      3,
+      "Trig Function Definitions",
+      388
+    ],
+    [
+      3,
+      "Important Triangles",
+      390
+    ],
+    [
+      3,
+      "Some More Simple Identities",
+      391
+    ],
+    [
+      3,
+      "Identities — Adding Angles",
+      392
+    ],
+    [
+      3,
+      "Identities — Double-angle Formulas",
+      394
+    ],
+    [
+      3,
+      "Identities — Extras",
+      394
+    ],
+    [
+      2,
+      "Inverse Trigonometric Functions",
+      396
+    ],
+    [
+      2,
+      "Cosine and Sine Laws",
+      398
+    ],
+    [
+      3,
+      "Cosine Law or Law of Cosines",
+      398
+    ],
+    [
+      3,
+      "Sine Law or Law of Sines",
+      399
+    ],
+    [
+      2,
+      "Circles, cones and spheres",
+      400
+    ],
+    [
+      3,
+      "Where Does the Formula for the Area of a Circle Come From?",
+      400
+    ],
+    [
+      3,
+      "Where Do These Volume Formulas Come From?",
+      404
+    ],
+    [
+      1,
+      "Root Finding",
+      410
+    ],
+    [
+      2,
+      "Newton's Method",
+      412
+    ],
+    [
+      2,
+      "The Error Behaviour of Newton's Method",
+      418
+    ],
+    [
+      2,
+      "The false position (regula falsi) method",
+      421
+    ],
+    [
+      2,
+      "The secant method",
+      422
+    ],
+    [
+      2,
+      "The Error Behaviour of the Secant Method",
+      424
+    ]
+  ],
+  "ubc-clp2": [
+    [
+      1,
+      "Integration",
+      8
+    ],
+    [
+      2,
+      "Definition of the Integral",
+      8
+    ],
+    [
+      3,
+      "A Motivating Example",
+      9
+    ],
+    [
+      3,
+      "Optional — A More Rigorous Area Computation",
+      16
+    ],
+    [
+      3,
+      "Summation Notation",
+      19
+    ],
+    [
+      3,
+      "The Definition of the Definite Integral",
+      23
+    ],
+    [
+      3,
+      "Using Known Areas to Evaluate Integrals",
+      30
+    ],
+    [
+      3,
+      "Another Interpretation for Definite Integrals",
+      33
+    ],
+    [
+      3,
+      "Optional — Careful Definition of the Integral",
+      34
+    ],
+    [
+      2,
+      "Basic Properties of the Definite Integral",
+      39
+    ],
+    [
+      3,
+      "More Properties of Integration: Even and Odd Functions",
+      48
+    ],
+    [
+      3,
+      "Optional — More Properties of Integration: Inequalities for Integrals",
+      51
+    ],
+    [
+      2,
+      "The Fundamental Theorem of Calculus",
+      53
+    ],
+    [
+      2,
+      "Substitution",
+      68
+    ],
+    [
+      2,
+      "Area Between Curves",
+      82
+    ],
+    [
+      2,
+      "Volumes",
+      94
+    ],
+    [
+      2,
+      "Integration by Parts",
+      108
+    ],
+    [
+      2,
+      "Trigonometric Integrals",
+      118
+    ],
+    [
+      3,
+      "Integrating sinm xcosn xdx",
+      120
+    ],
+    [
+      3,
+      "Integrating tanm xsecn xdx",
+      123
+    ],
+    [
+      3,
+      "Optional — integrating secx, cscx, sec3 x and csc3 x",
+      130
+    ],
+    [
+      2,
+      "Trigonometric Substitution",
+      136
+    ],
+    [
+      2,
+      "Partial Fractions",
+      146
+    ],
+    [
+      3,
+      "Partial Fraction Decomposition Examples",
+      148
+    ],
+    [
+      3,
+      "The Form of Partial Fraction Decompositions",
+      166
+    ],
+    [
+      3,
+      "Optional — Justification of the Partial Fraction Decompositions",
+      171
+    ],
+    [
+      2,
+      "Numerical Integration",
+      179
+    ],
+    [
+      3,
+      "The Midpoint Rule",
+      182
+    ],
+    [
+      3,
+      "The Trapezoidal Rule",
+      185
+    ],
+    [
+      3,
+      "Simpson's Rule",
+      188
+    ],
+    [
+      3,
+      "Three Simple Numerical Integrators – Error Behaviour",
+      192
+    ],
+    [
+      3,
+      "Optional — An Error Bound for the Midpoint Rule",
+      199
+    ],
+    [
+      2,
+      "Improper Integrals",
+      201
+    ],
+    [
+      3,
+      "Definitions",
+      201
+    ],
+    [
+      3,
+      "Examples",
+      207
+    ],
+    [
+      3,
+      "Convergence Tests for Improper Integrals",
+      214
+    ],
+    [
+      1,
+      "Applications of Integration",
+      222
+    ],
+    [
+      2,
+      "Work",
+      222
+    ],
+    [
+      2,
+      "Averages",
+      229
+    ],
+    [
+      2,
+      "Centre of Mass and Torque",
+      240
+    ],
+    [
+      3,
+      "Centre of Mass",
+      240
+    ],
+    [
+      3,
+      "Optional — Torque",
+      248
+    ],
+    [
+      2,
+      "Separable Differential Equations",
+      252
+    ],
+    [
+      3,
+      "Separate and Integrate",
+      253
+    ],
+    [
+      3,
+      "Optional — Carbon Dating",
+      258
+    ],
+    [
+      3,
+      "Optional — Newton's Law of Cooling",
+      261
+    ],
+    [
+      3,
+      "Optional — Population Growth",
+      265
+    ],
+    [
+      3,
+      "Optional — Mixing Problems",
+      270
+    ],
+    [
+      3,
+      "Optional — Interest on Investments",
+      272
+    ],
+    [
+      1,
+      "Sequences and Series",
+      276
+    ],
+    [
+      2,
+      "Sequences",
+      277
+    ],
+    [
+      2,
+      "Series",
+      282
+    ],
+    [
+      2,
+      "Convergence Tests",
+      295
+    ],
+    [
+      3,
+      "The Divergence Test",
+      295
+    ],
+    [
+      3,
+      "The Integral Test",
+      297
+    ],
+    [
+      3,
+      "The Comparison Test",
+      303
+    ],
+    [
+      3,
+      "The Alternating Series Test",
+      308
+    ],
+    [
+      3,
+      "The Ratio Test",
+      313
+    ],
+    [
+      3,
+      "Convergence Test List",
+      318
+    ],
+    [
+      3,
+      "Optional — The Leaning Tower of Books",
+      318
+    ],
+    [
+      3,
+      "Optional — The Root Test",
+      324
+    ],
+    [
+      3,
+      "Optional — Harmonic and Basel Series",
+      327
+    ],
+    [
+      3,
+      "Optional — Some Proofs",
+      329
+    ],
+    [
+      2,
+      "Absolute and Conditional Convergence",
+      331
+    ],
+    [
+      3,
+      "Definitions",
+      332
+    ],
+    [
+      3,
+      "Optional — The Delicacy of Conditionally Convergent Series",
+      333
+    ],
+    [
+      2,
+      "Power Series",
+      336
+    ],
+    [
+      3,
+      "Radius and Interval of Convergence",
+      338
+    ],
+    [
+      3,
+      "Working With Power Series",
+      346
+    ],
+    [
+      2,
+      "Taylor Series",
+      353
+    ],
+    [
+      3,
+      "Extending Taylor Polynomials",
+      353
+    ],
+    [
+      3,
+      "Computing with Taylor Series",
+      369
+    ],
+    [
+      3,
+      "Optional — Linking ex with Trigonometric Functions",
+      375
+    ],
+    [
+      3,
+      "Evaluating Limits using Taylor Expansions",
+      377
+    ],
+    [
+      3,
+      "Optional — The Big O Notation",
+      379
+    ],
+    [
+      3,
+      "Optional — Evaluating Limits Using Taylor Expansions — More Examples",
+      384
+    ],
+    [
+      2,
+      "Optional — Rational and Irrational Numbers",
+      389
+    ],
+    [
+      1,
+      "High school material",
+      399
+    ],
+    [
+      2,
+      "Similar Triangles",
+      399
+    ],
+    [
+      2,
+      "Pythagoras",
+      400
+    ],
+    [
+      2,
+      "Trigonometry — Definitions",
+      400
+    ],
+    [
+      2,
+      "Radians, Arcs and Sectors",
+      400
+    ],
+    [
+      2,
+      "Trigonometry — Graphs",
+      401
+    ],
+    [
+      2,
+      "Trigonometry — Special Triangles",
+      401
+    ],
+    [
+      2,
+      "Trigonometry — Simple Identities",
+      401
+    ],
+    [
+      2,
+      "Trigonometry — Add and Subtract Angles",
+      402
+    ],
+    [
+      2,
+      "Inverse Trigonometric Functions",
+      402
+    ],
+    [
+      2,
+      "Areas",
+      403
+    ],
+    [
+      2,
+      "Volumes",
+      404
+    ],
+    [
+      2,
+      "Powers",
+      404
+    ],
+    [
+      2,
+      "Logarithms",
+      405
+    ],
+    [
+      2,
+      "Highschool Material You Should be Able to Derive",
+      406
+    ],
+    [
+      2,
+      "Cartesian Coordinates",
+      407
+    ],
+    [
+      2,
+      "Roots of Polynomials",
+      408
+    ],
+    [
+      1,
+      "Complex Numbers and Exponentials",
+      415
+    ],
+    [
+      2,
+      "Definition and Basic Operations",
+      415
+    ],
+    [
+      2,
+      "The Complex Exponential",
+      419
+    ],
+    [
+      3,
+      "Definition and Basic Properties.",
+      419
+    ],
+    [
+      3,
+      "Relationship with sin and cos.",
+      421
+    ],
+    [
+      3,
+      "Polar Coordinates.",
+      422
+    ],
+    [
+      3,
+      "Exploiting Complex Exponentials in Calculus Computations",
+      423
+    ],
+    [
+      3,
+      "Exploiting Complex Exponentials in Differential Equation Computations",
+      425
+    ],
+    [
+      1,
+      "More About Numerical Integration",
+      431
+    ],
+    [
+      2,
+      "Richardson Extrapolation",
+      431
+    ],
+    [
+      2,
+      "Romberg Integration",
+      434
+    ],
+    [
+      2,
+      "Adaptive Quadrature",
+      436
+    ],
+    [
+      1,
+      "Numerical Solution of ODE's",
+      441
+    ],
+    [
+      2,
+      "Simple ODE Solvers — Derivation",
+      441
+    ],
+    [
+      3,
+      "Euler's Method",
+      441
+    ],
+    [
+      3,
+      "The Improved Euler's Method",
+      443
+    ],
+    [
+      3,
+      "The Runge-Kutta Method",
+      446
+    ],
+    [
+      2,
+      "Simple ODE Solvers — Error Behaviour",
+      448
+    ],
+    [
+      3,
+      "Local Truncation Error for Euler's Method",
+      453
+    ],
+    [
+      3,
+      "Global Truncation Error for Euler's Method",
+      455
+    ],
+    [
+      2,
+      "Variable Step Size Methods",
+      457
+    ],
+    [
+      3,
+      "Euler and Euler-2step (preliminary version)",
+      458
+    ],
+    [
+      3,
+      "Euler and Euler-2step (final version)",
+      461
+    ],
+    [
+      3,
+      "Fehlberg's Method",
+      464
+    ],
+    [
+      3,
+      "The Kutta-Merson Process",
+      465
+    ],
+    [
+      3,
+      "The Local Truncation Error for Euler-2step",
+      466
+    ]
+  ],
+  "ubc-clp3": [
+    [
+      1,
+      "Vectors and Geometry in Two and Three Dimensions",
+      8
+    ],
+    [
+      2,
+      "Points",
+      8
+    ],
+    [
+      2,
+      "Vectors",
+      13
+    ],
+    [
+      3,
+      "Addition of Vectors and Multiplication of a Vector by a Scalar",
+      16
+    ],
+    [
+      3,
+      "The Dot Product",
+      21
+    ],
+    [
+      3,
+      "(Optional) Using Dot Products to Resolve Forces — The Pendulum",
+      26
+    ],
+    [
+      3,
+      "(Optional) Areas of Parallelograms",
+      30
+    ],
+    [
+      3,
+      "The Cross Product",
+      32
+    ],
+    [
+      3,
+      "(Optional) Some Vector Identities",
+      41
+    ],
+    [
+      3,
+      "(Optional) Application of Cross Products to Rotational Motion",
+      43
+    ],
+    [
+      3,
+      "(Optional) Application of Cross Products to Rotating Reference Frames",
+      44
+    ],
+    [
+      2,
+      "Equations of Lines in 2d",
+      47
+    ],
+    [
+      2,
+      "Equations of Planes in 3d",
+      50
+    ],
+    [
+      2,
+      "Equations of Lines in 3d",
+      56
+    ],
+    [
+      2,
+      "Curves and their Tangent Vectors",
+      63
+    ],
+    [
+      3,
+      "Derivatives and Tangent Vectors",
+      69
+    ],
+    [
+      2,
+      "Sketching Surfaces in 3d",
+      77
+    ],
+    [
+      3,
+      "Level Curves and Surfaces",
+      86
+    ],
+    [
+      2,
+      "Cylinders",
+      91
+    ],
+    [
+      2,
+      "Quadric Surfaces",
+      92
+    ],
+    [
+      1,
+      "Partial Derivatives",
+      94
+    ],
+    [
+      2,
+      "Limits",
+      94
+    ],
+    [
+      3,
+      "Optional — A Nasty Limit That Doesn't Exist",
+      101
+    ],
+    [
+      2,
+      "Partial Derivatives",
+      104
+    ],
+    [
+      2,
+      "Higher Order Derivatives",
+      117
+    ],
+    [
+      3,
+      "Optional — The Proof of Theorem 2.3.4",
+      119
+    ],
+    [
+      3,
+      "Optional — An Example of 2 fxy(x0,y0) 2 fyx(x0,y0)",
+      122
+    ],
+    [
+      2,
+      "The Chain Rule",
+      123
+    ],
+    [
+      3,
+      "Memory Aids for the Chain Rule",
+      124
+    ],
+    [
+      3,
+      "Chain Rule Examples",
+      127
+    ],
+    [
+      3,
+      "Review of the Proof of  ddtf(to.x(t))to. =  dfdx(to.x(t))to.  dxdt(t)",
+      132
+    ],
+    [
+      3,
+      "Proof of Theorem 2.4.1",
+      132
+    ],
+    [
+      2,
+      "Tangent Planes and Normal Lines",
+      134
+    ],
+    [
+      3,
+      "Surfaces of the Form z=f(x,y).",
+      135
+    ],
+    [
+      3,
+      "Surfaces of the Form G(x,y,z)=0.",
+      141
+    ],
+    [
+      2,
+      "Linear Approximations and Error",
+      154
+    ],
+    [
+      3,
+      "Quadratic Approximation and Error Bounds",
+      162
+    ],
+    [
+      3,
+      "Optional — Taylor Polynomials",
+      167
+    ],
+    [
+      2,
+      "Directional Derivatives and the Gradient",
+      169
+    ],
+    [
+      2,
+      "A First Look at Partial Differential Equations",
+      179
+    ],
+    [
+      3,
+      "Optional — Solving the Advection and Wave Equations",
+      181
+    ],
+    [
+      3,
+      "Really Optional — Derivation of the Wave Equation",
+      186
+    ],
+    [
+      2,
+      "Maximum and Minimum Values",
+      188
+    ],
+    [
+      3,
+      "Absolute Minima and Maxima",
+      212
+    ],
+    [
+      2,
+      "Lagrange Multipliers",
+      221
+    ],
+    [
+      3,
+      "(Optional) An Example with Two Lagrange Multipliers",
+      230
+    ],
+    [
+      1,
+      "Multiple Integrals",
+      235
+    ],
+    [
+      2,
+      "Double Integrals",
+      235
+    ],
+    [
+      3,
+      "Vertical Slices",
+      235
+    ],
+    [
+      3,
+      "Horizontal Slices",
+      239
+    ],
+    [
+      3,
+      "Volumes",
+      248
+    ],
+    [
+      3,
+      "Examples",
+      249
+    ],
+    [
+      3,
+      "Optional — More about the Definition of  Rf(x,y) dxdy",
+      264
+    ],
+    [
+      3,
+      "Even and Odd Functions",
+      269
+    ],
+    [
+      2,
+      "Double Integrals in Polar Coordinates",
+      280
+    ],
+    [
+      3,
+      "Polar Coordinates",
+      280
+    ],
+    [
+      3,
+      "Polar Curves",
+      282
+    ],
+    [
+      3,
+      "Integrals in Polar Coordinates",
+      287
+    ],
+    [
+      3,
+      "Optional— Error Control for the Polar Area Formula",
+      301
+    ],
+    [
+      2,
+      "Applications of Double Integrals",
+      303
+    ],
+    [
+      2,
+      "Surface Area",
+      321
+    ],
+    [
+      2,
+      "Triple Integrals",
+      329
+    ],
+    [
+      2,
+      "Triple Integrals in Cylindrical Coordinates",
+      337
+    ],
+    [
+      3,
+      "Cylindrical Coordinates",
+      337
+    ],
+    [
+      3,
+      "The Volume Element in Cylindrical Coordinates",
+      339
+    ],
+    [
+      3,
+      "Sample Integrals in Cylindrical Coordinates",
+      340
+    ],
+    [
+      2,
+      "Triple Integrals in Spherical Coordinates",
+      347
+    ],
+    [
+      3,
+      "Spherical Coordinates",
+      347
+    ],
+    [
+      3,
+      "The Volume Element in Spherical Coordinates",
+      348
+    ],
+    [
+      3,
+      "Sample Integrals in Spherical Coordinates",
+      352
+    ],
+    [
+      2,
+      "Optional— Integrals in General Coordinates",
+      359
+    ],
+    [
+      3,
+      "Optional — Dropping Higher Order Terms in du,dv",
+      368
+    ],
+    [
+      1,
+      "Trigonometry",
+      370
+    ],
+    [
+      2,
+      "Trigonometry — Graphs",
+      370
+    ],
+    [
+      2,
+      "Trigonometry — Special Triangles",
+      370
+    ],
+    [
+      2,
+      "Trigonometry — Simple Identities",
+      371
+    ],
+    [
+      2,
+      "Trigonometry — Add and Subtract Angles",
+      372
+    ],
+    [
+      2,
+      "Inverse Trigonometric Functions",
+      373
+    ],
+    [
+      1,
+      "Powers and Logarithms",
+      375
+    ],
+    [
+      2,
+      "Powers",
+      375
+    ],
+    [
+      2,
+      "Logarithms",
+      376
+    ],
+    [
+      1,
+      "Table of Derivatives",
+      378
+    ],
+    [
+      1,
+      "Table of Integrals",
+      380
+    ],
+    [
+      1,
+      "Table of Taylor Expansions",
+      382
+    ],
+    [
+      1,
+      "3d Coordinate Systems",
+      384
+    ],
+    [
+      2,
+      "Cartesian Coordinates",
+      384
+    ],
+    [
+      2,
+      "Cylindrical Coordinates",
+      385
+    ],
+    [
+      2,
+      "Spherical Coordinates",
+      386
+    ],
+    [
+      1,
+      "ISO Coordinate System Notation",
+      389
+    ],
+    [
+      2,
+      "Polar Coordinates",
+      389
+    ],
+    [
+      2,
+      "Cylindrical Coordinates",
+      391
+    ],
+    [
+      2,
+      "Spherical Coordinates",
+      392
+    ],
+    [
+      1,
+      "Conic Sections and Quadric Surfaces",
+      395
+    ]
+  ],
+  "ubc-clp4": [
+    [
+      1,
+      "Curves",
+      8
+    ],
+    [
+      2,
+      "Derivatives, Velocity, Etc.",
+      14
+    ],
+    [
+      2,
+      "Reparametrization",
+      25
+    ],
+    [
+      2,
+      "Curvature",
+      27
+    ],
+    [
+      2,
+      "Curves in Three Dimensions",
+      36
+    ],
+    [
+      2,
+      "A Compendium of Curve Formula",
+      42
+    ],
+    [
+      2,
+      "Integrating Along a Curve",
+      43
+    ],
+    [
+      2,
+      "Sliding on a Curve",
+      45
+    ],
+    [
+      2,
+      "Optional — Polar Coordinates",
+      49
+    ],
+    [
+      2,
+      "Optional — Central Forces",
+      54
+    ],
+    [
+      2,
+      "Optional — Planetary Motion",
+      56
+    ],
+    [
+      2,
+      "Optional — The Astroid",
+      59
+    ],
+    [
+      2,
+      "Optional — Parametrizing Circles",
+      61
+    ],
+    [
+      1,
+      "Vector Fields",
+      64
+    ],
+    [
+      2,
+      "Definitions and First Examples",
+      64
+    ],
+    [
+      2,
+      "Optional — Field Lines",
+      72
+    ],
+    [
+      3,
+      "More about r'(t)v(to.r(t))to.=0",
+      78
+    ],
+    [
+      2,
+      "Conservative Vector Fields",
+      80
+    ],
+    [
+      2,
+      "Line Integrals",
+      92
+    ],
+    [
+      3,
+      "Path Independence",
+      97
+    ],
+    [
+      2,
+      "Optional — The Pendulum",
+      101
+    ],
+    [
+      1,
+      "Surface Integrals",
+      104
+    ],
+    [
+      2,
+      "Parametrized Surfaces",
+      104
+    ],
+    [
+      2,
+      "Tangent Planes",
+      114
+    ],
+    [
+      2,
+      "Surface Integrals",
+      120
+    ],
+    [
+      3,
+      "Parametrized Surfaces",
+      121
+    ],
+    [
+      3,
+      "Graphs",
+      123
+    ],
+    [
+      3,
+      "Surfaces Given by Implicit Equations",
+      124
+    ],
+    [
+      3,
+      "Examples of S dS",
+      126
+    ],
+    [
+      3,
+      "Optional — Dropping Higher Order Terms in du,dv",
+      138
+    ],
+    [
+      2,
+      "Interpretation of Flux Integrals",
+      139
+    ],
+    [
+      3,
+      "Examples of Flux Integrals",
+      141
+    ],
+    [
+      2,
+      "Orientation of Surfaces",
+      149
+    ],
+    [
+      1,
+      "Integral Theorems",
+      154
+    ],
+    [
+      2,
+      "Gradient, Divergence and Curl",
+      154
+    ],
+    [
+      3,
+      "Vector Identities",
+      156
+    ],
+    [
+      3,
+      "Vector Potentials",
+      164
+    ],
+    [
+      3,
+      "Interpretation of the Gradient",
+      169
+    ],
+    [
+      3,
+      "Interpretation of the Divergence",
+      170
+    ],
+    [
+      3,
+      "Interpretation of the Curl",
+      174
+    ],
+    [
+      2,
+      "The Divergence Theorem",
+      180
+    ],
+    [
+      3,
+      "Optional — An Application of the Divergence Theorem — the Heat Equation",
+      189
+    ],
+    [
+      3,
+      "Variations of the Divergence Theorem",
+      193
+    ],
+    [
+      3,
+      "An Application of the Divergence Theorem — Buoyancy",
+      195
+    ],
+    [
+      3,
+      "Optional — Torque",
+      199
+    ],
+    [
+      3,
+      "Optional — Solving Poisson's Equation",
+      203
+    ],
+    [
+      2,
+      "Green's Theorem",
+      206
+    ],
+    [
+      2,
+      "Stokes' Theorem",
+      217
+    ],
+    [
+      3,
+      "The Interpretation of Div and Curl Revisited",
+      236
+    ],
+    [
+      3,
+      "Optional — An Application of Stokes' Theorem — Faraday's Law",
+      238
+    ],
+    [
+      2,
+      "Optional — Which Vector Fields Obey   -.4 -.4 -.4 -.4  F=0",
+      239
+    ],
+    [
+      2,
+      "Optional — More Interpretation of Div and Curl",
+      247
+    ],
+    [
+      2,
+      "Optional — A Generalized Stokes' Theorem",
+      256
+    ],
+    [
+      1,
+      "Trigonometry",
+      269
+    ],
+    [
+      2,
+      "Trigonometry — Graphs",
+      269
+    ],
+    [
+      2,
+      "Trigonometry — Special Triangles",
+      269
+    ],
+    [
+      2,
+      "Trigonometry — Simple Identities",
+      270
+    ],
+    [
+      2,
+      "Trigonometry — Add and Subtract Angles",
+      271
+    ],
+    [
+      2,
+      "Inverse Trigonometric Functions",
+      272
+    ],
+    [
+      1,
+      "Powers and Logarithms",
+      274
+    ],
+    [
+      2,
+      "Powers",
+      274
+    ],
+    [
+      2,
+      "Logarithms",
+      275
+    ],
+    [
+      1,
+      "Table of Derivatives",
+      277
+    ],
+    [
+      1,
+      "Table of Integrals",
+      279
+    ],
+    [
+      1,
+      "Table of Taylor Expansions",
+      281
+    ],
+    [
+      1,
+      "3d Coordinate Systems",
+      283
+    ],
+    [
+      2,
+      "Cartesian Coordinates",
+      283
+    ],
+    [
+      2,
+      "Cylindrical Coordinates",
+      284
+    ],
+    [
+      2,
+      "Spherical Coordinates",
+      285
+    ],
+    [
+      1,
+      "ISO Coordinate System Notation",
+      288
+    ],
+    [
+      2,
+      "Polar Coordinates",
+      288
+    ],
+    [
+      2,
+      "Cylindrical Coordinates",
+      290
+    ],
+    [
+      2,
+      "Spherical Coordinates",
+      291
+    ],
+    [
+      1,
+      "Conic Sections and Quadric Surfaces",
+      295
+    ],
+    [
+      1,
+      "Review of Linear Ordinary Differential Equations",
+      298
+    ]
+  ],
+  "raft-paper": [
+    [
+      1,
+      "1 Introduction",
+      1
+    ],
+    [
+      1,
+      "2 Replicated state machines",
+      1
+    ],
+    [
+      1,
+      "3 What’s wrong with Paxos?",
+      2
+    ],
+    [
+      1,
+      "4 Designing for understandability",
+      3
+    ],
+    [
+      1,
+      "5 The Raft consensus algorithm",
+      3
+    ],
+    [
+      2,
+      "5.1 Raft basics",
+      5
+    ],
+    [
+      2,
+      "5.2 Leader election",
+      5
+    ],
+    [
+      2,
+      "5.3 Log replication",
+      6
+    ],
+    [
+      2,
+      "5.4 Safety",
+      8
+    ],
+    [
+      3,
+      "5.4.1 Election restriction",
+      8
+    ],
+    [
+      3,
+      "5.4.2 Committing entries from previous terms",
+      8
+    ],
+    [
+      3,
+      "5.4.3 Safety argument",
+      9
+    ],
+    [
+      2,
+      "5.5 Follower and candidate crashes",
+      10
+    ],
+    [
+      2,
+      "5.6 Timing and availability",
+      10
+    ],
+    [
+      1,
+      "6 Cluster membership changes",
+      10
+    ],
+    [
+      1,
+      "7 Log compaction",
+      11
+    ],
+    [
+      1,
+      "8 Client interaction",
+      13
+    ],
+    [
+      1,
+      "9 Implementation and evaluation",
+      13
+    ],
+    [
+      2,
+      "9.1 Understandability",
+      13
+    ],
+    [
+      2,
+      "9.2 Correctness",
+      14
+    ],
+    [
+      2,
+      "9.3 Performance",
+      15
+    ],
+    [
+      1,
+      "10 Related work",
+      15
+    ],
+    [
+      1,
+      "11 Conclusion",
+      16
+    ],
+    [
+      1,
+      "12 Acknowledgments",
+      16
+    ]
+  ],
+  "paxos-simple": [
+    [
+      1,
+      "1 Introduction",
+      4
+    ],
+    [
+      1,
+      "2 The Consensus Algorithm",
+      4
+    ],
+    [
+      2,
+      "2.1 The Problem",
+      4
+    ],
+    [
+      2,
+      "2.2 Choosing a Value",
+      5
+    ],
+    [
+      2,
+      "2.3 Learning a Chosen Value",
+      9
+    ],
+    [
+      2,
+      "2.4 Progress",
+      10
+    ],
+    [
+      2,
+      "2.5 The Implementation",
+      10
+    ],
+    [
+      1,
+      "3 Implementing a State Machine",
+      11
+    ]
+  ],
+  "ostep-cpu-api": [
+    [
+      1,
+      "5.1 The fork() System Call",
+      1
+    ],
+    [
+      1,
+      "5.2 The wait() System Call",
+      4
+    ],
+    [
+      1,
+      "5.3 Finally, The exec() System Call",
+      4
+    ],
+    [
+      1,
+      "5.4 Why? Motivating The API",
+      6
+    ],
+    [
+      1,
+      "5.5 Process Control And Users",
+      8
+    ],
+    [
+      1,
+      "5.6 Useful Tools",
+      9
+    ],
+    [
+      1,
+      "5.7 Summary",
+      10
+    ]
+  ],
+  "ostep-cpu-intro": [
+    [
+      1,
+      "4.1 The Abstraction: A Process",
+      2
+    ],
+    [
+      1,
+      "4.2 Process API",
+      3
+    ],
+    [
+      1,
+      "4.3 Process Creation: A Little More Detail",
+      4
+    ],
+    [
+      1,
+      "4.4 Process States",
+      5
+    ],
+    [
+      1,
+      "4.5 Data Structures",
+      7
+    ],
+    [
+      1,
+      "4.6 Summary",
+      9
+    ]
+  ],
+  "ostep-cpu-mechanisms": [
+    [
+      1,
+      "6.1 Basic Technique: Limited Direct Execution",
+      1
+    ],
+    [
+      1,
+      "6.2 Problem #1: Restricted Operations",
+      2
+    ],
+    [
+      1,
+      "6.3 Problem #2: Switching Between Processes",
+      7
+    ],
+    [
+      1,
+      "6.4 Worried About Concurrency?",
+      11
+    ],
+    [
+      1,
+      "6.5 Summary",
+      12
+    ]
+  ],
+  "ostep-cpu-sched-lottery": [
+    [
+      1,
+      "9.1 Basic Concept: Tickets Represent Your Share",
+      1
+    ],
+    [
+      1,
+      "9.2 Ticket Mechanisms",
+      3
+    ],
+    [
+      1,
+      "9.3 Implementation",
+      4
+    ],
+    [
+      1,
+      "9.4 An Example",
+      5
+    ],
+    [
+      1,
+      "9.5 How To Assign Tickets?",
+      6
+    ],
+    [
+      1,
+      "9.6 Stride Scheduling",
+      6
+    ],
+    [
+      1,
+      "9.7 The Linux Completely Fair Scheduler (CFS)",
+      7
+    ]
+  ],
+  "ostep-cpu-sched-mlfq": [
+    [
+      1,
+      "8.1 MLFQ: Basic Rules",
+      2
+    ],
+    [
+      1,
+      "8.2 Attempt #1: How To Change Priority",
+      3
+    ],
+    [
+      1,
+      "8.3 Attempt #2: The Priority Boost",
+      6
+    ],
+    [
+      1,
+      "8.4 Attempt #3: Better Accounting",
+      7
+    ],
+    [
+      1,
+      "8.5 Tuning MLFQ And Other Issues",
+      8
+    ],
+    [
+      1,
+      "8.6 MLFQ: Summary",
+      10
+    ]
+  ],
+  "ostep-cpu-sched-multi": [
+    [
+      1,
+      "10.1 Background: Multiprocessor Architecture",
+      2
+    ],
+    [
+      1,
+      "10.2 Don’t Forget Synchronization",
+      4
+    ],
+    [
+      1,
+      "10.3 One Final Issue: Cache Affinity",
+      5
+    ],
+    [
+      1,
+      "10.4 Single-Queue Scheduling",
+      6
+    ],
+    [
+      1,
+      "10.5 Multi-Queue Scheduling",
+      7
+    ],
+    [
+      1,
+      "10.6 Linux Multiprocessor Schedulers",
+      10
+    ],
+    [
+      1,
+      "10.7 Summary",
+      10
+    ]
+  ],
+  "ostep-cpu-sched": [
+    [
+      1,
+      "7.1 Workload Assumptions",
+      1
+    ],
+    [
+      1,
+      "7.2 Scheduling Metrics",
+      2
+    ],
+    [
+      1,
+      "7.3 First In, First Out (FIFO)",
+      2
+    ],
+    [
+      1,
+      "7.4 Shortest Job First (SJF)",
+      4
+    ],
+    [
+      1,
+      "7.5 Shortest Time-to-Completion First (STCF)",
+      5
+    ],
+    [
+      1,
+      "7.6 A New Metric: Response Time",
+      6
+    ],
+    [
+      1,
+      "7.7 Round Robin",
+      7
+    ],
+    [
+      1,
+      "7.8 Incorporating I/O",
+      9
+    ],
+    [
+      1,
+      "7.9 No More Oracle",
+      10
+    ],
+    [
+      1,
+      "7.10 Summary",
+      11
+    ]
+  ],
+  "ostep-dist-afs": [
+    [
+      1,
+      "50.1 AFS Version 1",
+      1
+    ],
+    [
+      1,
+      "50.2 Problems with Version 1",
+      3
+    ],
+    [
+      1,
+      "50.3 Improving the Protocol",
+      4
+    ],
+    [
+      1,
+      "50.4 AFS Version 2",
+      4
+    ],
+    [
+      1,
+      "50.5 Cache Consistency",
+      6
+    ],
+    [
+      1,
+      "50.6 Crash Recovery",
+      8
+    ],
+    [
+      1,
+      "50.7 Scale And Performance Of AFSv2",
+      9
+    ],
+    [
+      1,
+      "50.8 AFS: Other Improvements",
+      11
+    ],
+    [
+      1,
+      "50.9 Summary",
+      12
+    ]
+  ],
+  "ostep-dist-intro": [
+    [
+      1,
+      "48.1 Communication Basics",
+      2
+    ],
+    [
+      1,
+      "48.2 Unreliable Communication Layers",
+      3
+    ],
+    [
+      1,
+      "48.3 Reliable Communication Layers",
+      5
+    ],
+    [
+      1,
+      "48.4 Communication Abstractions",
+      8
+    ],
+    [
+      1,
+      "48.5 Remote Procedure Call (RPC)",
+      9
+    ],
+    [
+      1,
+      "48.6 Summary",
+      14
+    ]
+  ],
+  "ostep-dist-nfs": [
+    [
+      1,
+      "49.1 A Basic Distributed File System",
+      2
+    ],
+    [
+      1,
+      "49.2 On To NFS",
+      3
+    ],
+    [
+      1,
+      "49.3 Focus: Simple And Fast Server Crash Recovery",
+      3
+    ],
+    [
+      1,
+      "49.4 Key To Fast Crash Recovery: Statelessness",
+      4
+    ],
+    [
+      1,
+      "49.5 The NFSv2 Protocol",
+      5
+    ],
+    [
+      1,
+      "49.6 From Protocol To Distributed File System",
+      7
+    ],
+    [
+      1,
+      "49.7 Handling Server Failure With Idempotent Operations",
+      9
+    ],
+    [
+      1,
+      "49.8 Improving Performance: Client-side Caching",
+      11
+    ],
+    [
+      1,
+      "49.9 The Cache Consistency Problem",
+      11
+    ],
+    [
+      1,
+      "49.10 Assessing NFS Cache Consistency",
+      13
+    ],
+    [
+      1,
+      "49.11 Implications On Server-Side Write Buffering",
+      13
+    ],
+    [
+      1,
+      "49.12 Summary",
+      15
+    ]
+  ],
+  "ostep-file-devices": [
+    [
+      1,
+      "36.1 System Architecture",
+      1
+    ],
+    [
+      1,
+      "36.2 A Canonical Device",
+      3
+    ],
+    [
+      1,
+      "36.4 Lowering CPU Overhead With Interrupts",
+      5
+    ],
+    [
+      1,
+      "36.5 More Efficient Data Movement With DMA",
+      6
+    ],
+    [
+      1,
+      "36.6 Methods Of Device Interaction",
+      7
+    ],
+    [
+      1,
+      "36.7 Fitting Into The OS: The Device Driver",
+      8
+    ],
+    [
+      1,
+      "36.8 Case Study: A Simple IDE Disk Driver",
+      9
+    ],
+    [
+      1,
+      "36.9 Historical Notes",
+      11
+    ],
+    [
+      1,
+      "36.10 Summary",
+      13
+    ]
+  ],
+  "ostep-file-disks": [
+    [
+      1,
+      "37.1 The Interface",
+      1
+    ],
+    [
+      1,
+      "37.2 Basic Geometry",
+      2
+    ],
+    [
+      1,
+      "37.3 A Simple Disk Drive",
+      3
+    ],
+    [
+      1,
+      "37.4 I/O Time: Doing The Math",
+      6
+    ],
+    [
+      1,
+      "37.5 Disk Scheduling",
+      10
+    ],
+    [
+      1,
+      "37.6 Summary",
+      14
+    ]
+  ],
+  "ostep-file-ffs": [
+    [
+      1,
+      "41.1 The Problem: Poor Performance",
+      1
+    ],
+    [
+      1,
+      "41.2 FFS: Disk Awareness Is The Solution",
+      3
+    ],
+    [
+      1,
+      "41.3 Organizing Structure: The Cylinder Group",
+      3
+    ],
+    [
+      1,
+      "41.4 Policies: How To Allocate Files and Directories",
+      5
+    ],
+    [
+      1,
+      "41.5 Measuring File Locality",
+      7
+    ],
+    [
+      1,
+      "41.6 The Large-File Exception",
+      8
+    ],
+    [
+      1,
+      "41.7 A Few Other Things About FFS",
+      10
+    ],
+    [
+      1,
+      "41.8 Summary",
+      12
+    ]
+  ],
+  "ostep-file-implementation": [
+    [
+      1,
+      "40.1 The Way To Think",
+      1
+    ],
+    [
+      1,
+      "40.2 Overall Organization",
+      2
+    ],
+    [
+      1,
+      "40.3 File Organization: The Inode",
+      4
+    ],
+    [
+      1,
+      "40.4 Directory Organization",
+      8
+    ],
+    [
+      1,
+      "40.5 Free Space Management",
+      10
+    ],
+    [
+      1,
+      "40.6 Access Paths: Reading and Writing",
+      10
+    ],
+    [
+      1,
+      "40.7 Caching and Buffering",
+      14
+    ],
+    [
+      1,
+      "40.8 Summary",
+      16
+    ]
+  ],
+  "ostep-file-integrity": [
+    [
+      1,
+      "45.1 Disk Failure Modes",
+      1
+    ],
+    [
+      1,
+      "45.2 Handling Latent Sector Errors",
+      3
+    ],
+    [
+      1,
+      "45.3 Detecting Corruption: The Checksum",
+      4
+    ],
+    [
+      1,
+      "45.4 Using Checksums",
+      7
+    ],
+    [
+      1,
+      "45.5 A New Problem: Misdirected Writes",
+      8
+    ],
+    [
+      1,
+      "45.6 One Last Problem: Lost Writes",
+      9
+    ],
+    [
+      1,
+      "45.7 Scrubbing",
+      9
+    ],
+    [
+      1,
+      "45.8 Overheads Of Checksumming",
+      10
+    ],
+    [
+      1,
+      "45.9 Summary",
+      11
+    ]
+  ],
+  "ostep-file-intro": [
+    [
+      1,
+      "39.1 Files And Directories",
+      1
+    ],
+    [
+      1,
+      "39.2 The File System Interface",
+      3
+    ],
+    [
+      1,
+      "39.3 Creating Files",
+      3
+    ],
+    [
+      1,
+      "39.4 Reading And Writing Files",
+      5
+    ],
+    [
+      1,
+      "39.5 Reading And Writing, But Not Sequentially",
+      7
+    ],
+    [
+      1,
+      "39.6 Shared File Table Entries: fork() And dup()",
+      9
+    ],
+    [
+      1,
+      "39.7 Writing Immediately With fsync()",
+      12
+    ],
+    [
+      1,
+      "39.8 Renaming Files",
+      12
+    ],
+    [
+      1,
+      "39.9 Getting Information About Files",
+      14
+    ],
+    [
+      1,
+      "39.10 Removing Files",
+      15
+    ],
+    [
+      1,
+      "39.11 Making Directories",
+      16
+    ],
+    [
+      1,
+      "39.12 Reading Directories",
+      17
+    ],
+    [
+      1,
+      "39.13 Deleting Directories",
+      18
+    ],
+    [
+      1,
+      "39.14 Hard Links",
+      18
+    ],
+    [
+      1,
+      "39.15 Symbolic Links",
+      20
+    ],
+    [
+      1,
+      "39.16 Permission Bits And Access Control Lists",
+      22
+    ],
+    [
+      1,
+      "39.17 Making And Mounting A File System",
+      24
+    ],
+    [
+      1,
+      "39.18 Summary",
+      26
+    ]
+  ],
+  "ostep-file-journaling": [
+    [
+      1,
+      "42.1 A Detailed Example",
+      2
+    ],
+    [
+      1,
+      "42.2 Solution #1: The File System Checker",
+      5
+    ],
+    [
+      1,
+      "42.3 Solution #2: Journaling (or Write-Ahead Logging)",
+      7
+    ],
+    [
+      1,
+      "42.4 Solution #3: Other Approaches",
+      17
+    ],
+    [
+      1,
+      "42.5 Summary",
+      18
+    ]
+  ],
+  "ostep-file-lfs": [
+    [
+      1,
+      "43.1 Writing To Disk Sequentially",
+      2
+    ],
+    [
+      1,
+      "43.2 Writing Sequentially And Effectively",
+      3
+    ],
+    [
+      1,
+      "43.3 How Much To Buffer?",
+      4
+    ],
+    [
+      1,
+      "43.4 Problem: Finding Inodes",
+      5
+    ],
+    [
+      1,
+      "43.5 Solution Through Indirection: The Inode Map",
+      5
+    ],
+    [
+      1,
+      "43.6 Completing The Solution: The Checkpoint Region",
+      7
+    ],
+    [
+      1,
+      "43.7 Reading A File From Disk: A Recap",
+      7
+    ],
+    [
+      1,
+      "43.8 What About Directories?",
+      8
+    ],
+    [
+      1,
+      "43.9 A New Problem: Garbage Collection",
+      9
+    ],
+    [
+      1,
+      "43.10 Determining Block Liveness",
+      10
+    ],
+    [
+      1,
+      "43.11 A Policy Question: Which Blocks To Clean, And When?",
+      11
+    ],
+    [
+      1,
+      "43.12 Crash Recovery And The Log",
+      12
+    ],
+    [
+      1,
+      "43.13 Summary",
+      12
+    ]
+  ],
+  "ostep-file-raid": [
+    [
+      1,
+      "38.1 Interface And RAID Internals",
+      2
+    ],
+    [
+      1,
+      "38.2 Fault Model",
+      3
+    ],
+    [
+      1,
+      "38.3 How To Evaluate A RAID",
+      3
+    ],
+    [
+      1,
+      "38.4 RAID Level 0: Striping",
+      4
+    ],
+    [
+      1,
+      "38.5 RAID Level 1: Mirroring",
+      7
+    ],
+    [
+      1,
+      "38.6 RAID Level 4: Saving Space With Parity",
+      10
+    ],
+    [
+      1,
+      "38.7 RAID Level 5: Rotating Parity",
+      14
+    ],
+    [
+      1,
+      "38.8 RAID Comparison: A Summary",
+      15
+    ],
+    [
+      1,
+      "38.9 Other Interesting RAID Issues",
+      16
+    ],
+    [
+      1,
+      "38.10 Summary",
+      16
+    ]
+  ],
+  "ostep-file-ssd": [
+    [
+      1,
+      "44.1 Storing a Single Bit",
+      1
+    ],
+    [
+      1,
+      "44.2 From Bits to Banks/Planes",
+      2
+    ],
+    [
+      1,
+      "44.3 Basic Flash Operations",
+      3
+    ],
+    [
+      1,
+      "44.4 Flash Performance And Reliability",
+      5
+    ],
+    [
+      1,
+      "44.5 From Raw Flash to Flash-Based SSDs",
+      6
+    ],
+    [
+      1,
+      "44.6 FTL Organization: A Bad Approach",
+      7
+    ],
+    [
+      1,
+      "44.7 A Log-Structured FTL",
+      8
+    ],
+    [
+      1,
+      "44.8 Garbage Collection",
+      10
+    ],
+    [
+      1,
+      "44.9 Mapping Table Size",
+      12
+    ],
+    [
+      1,
+      "44.10 Wear Leveling",
+      17
+    ],
+    [
+      1,
+      "44.11 SSD Performance And Cost",
+      17
+    ],
+    [
+      1,
+      "44.12 Summary",
+      19
+    ]
+  ],
+  "ostep-intro": [
+    [
+      1,
+      "2.1 Virtualizing The CPU",
+      3
+    ],
+    [
+      1,
+      "2.2 Virtualizing Memory",
+      5
+    ],
+    [
+      1,
+      "2.3 Concurrency",
+      7
+    ],
+    [
+      1,
+      "2.4 Persistence",
+      9
+    ],
+    [
+      1,
+      "2.5 Design Goals",
+      11
+    ],
+    [
+      1,
+      "2.6 Some History",
+      12
+    ],
+    [
+      1,
+      "2.7 Summary",
+      17
+    ]
+  ],
+  "ostep-security-access": [
+    [
+      1,
+      "55.1 Introduction",
+      1
+    ],
+    [
+      1,
+      "55.2 Important Aspects Of The Access Control Problem",
+      2
+    ],
+    [
+      1,
+      "55.3 Using ACLs For Access Control",
+      5
+    ],
+    [
+      1,
+      "55.4 Using Capabilities For Access Control",
+      8
+    ],
+    [
+      1,
+      "55.5 Mandatory And Discretionary Access Control",
+      11
+    ],
+    [
+      1,
+      "55.6 Practicalities Of Access Control Mechanisms",
+      12
+    ],
+    [
+      1,
+      "55.7 Summary",
+      17
+    ]
+  ],
+  "ostep-security-authentication": [
+    [
+      1,
+      "54.1 Introduction",
+      1
+    ],
+    [
+      1,
+      "54.2 Attaching Identities To Processes",
+      3
+    ],
+    [
+      1,
+      "54.3 How To Authenticate Users?",
+      4
+    ],
+    [
+      1,
+      "54.4 Authentication By What You Know",
+      5
+    ],
+    [
+      1,
+      "54.5 Authentication by What You Have",
+      9
+    ],
+    [
+      1,
+      "54.6 Authentication by What You Are",
+      12
+    ],
+    [
+      1,
+      "54.7 Authenticating Non-Humans",
+      16
+    ],
+    [
+      1,
+      "54.8 Summary",
+      18
+    ]
+  ],
+  "ostep-security-crypto": [
+    [
+      1,
+      "56.1 Introduction",
+      1
+    ],
+    [
+      1,
+      "56.2 Cryptography",
+      2
+    ],
+    [
+      1,
+      "56.3 Public Key Cryptography",
+      5
+    ],
+    [
+      1,
+      "56.4 Cryptographic Hashes",
+      8
+    ],
+    [
+      1,
+      "56.5 Cracking Cryptography",
+      9
+    ],
+    [
+      1,
+      "56.6 Cryptography And Operating Systems",
+      12
+    ],
+    [
+      1,
+      "56.7 At-Rest Data Encryption",
+      14
+    ],
+    [
+      1,
+      "56.8 Cryptographic Capabilities",
+      17
+    ],
+    [
+      1,
+      "56.9 Summary",
+      19
+    ]
+  ],
+  "ostep-security-distributed": [
+    [
+      1,
+      "57.1 Introduction",
+      1
+    ],
+    [
+      1,
+      "57.2 The Role of Authentication",
+      2
+    ],
+    [
+      1,
+      "57.3 Public Key Authentication For Distributed Systems",
+      3
+    ],
+    [
+      1,
+      "57.4 Password Authentication For Distributed Systems",
+      7
+    ],
+    [
+      1,
+      "57.5 SSL/TLS",
+      8
+    ],
+    [
+      1,
+      "57.6 Other Authentication Approaches",
+      11
+    ],
+    [
+      1,
+      "57.7 Some Higher Level Tools",
+      13
+    ],
+    [
+      1,
+      "57.8 Summary",
+      16
+    ]
+  ],
+  "ostep-security-intro": [
+    [
+      1,
+      "53.1 Introduction",
+      1
+    ],
+    [
+      1,
+      "53.2 What Are We Protecting?",
+      3
+    ],
+    [
+      1,
+      "53.3 Security Goals and Policies",
+      5
+    ],
+    [
+      1,
+      "53.4 Designing Secure Systems",
+      7
+    ],
+    [
+      1,
+      "53.5 The Basics of OS Security",
+      9
+    ],
+    [
+      1,
+      "53.6 Summary",
+      11
+    ]
+  ],
+  "ostep-threads-api": [
+    [
+      1,
+      "27.1 Thread Creation",
+      1
+    ],
+    [
+      1,
+      "27.2 Thread Completion",
+      2
+    ],
+    [
+      1,
+      "27.3 Locks",
+      5
+    ],
+    [
+      1,
+      "27.4 Condition Variables",
+      7
+    ],
+    [
+      1,
+      "27.5 Compiling and Running",
+      9
+    ],
+    [
+      1,
+      "27.6 Summary",
+      9
+    ]
+  ],
+  "ostep-threads-bugs": [
+    [
+      1,
+      "32.1 What Types Of Bugs Exist?",
+      1
+    ],
+    [
+      1,
+      "32.2 Non-Deadlock Bugs",
+      2
+    ],
+    [
+      1,
+      "32.3 Deadlock Bugs",
+      5
+    ],
+    [
+      1,
+      "32.4 Summary",
+      14
+    ]
+  ],
+  "ostep-threads-cv": [
+    [
+      1,
+      "30.1 Definition and Routines",
+      2
+    ],
+    [
+      1,
+      "30.2 The Producer/Consumer (Bounded Buffer) Problem",
+      6
+    ],
+    [
+      1,
+      "30.3 Covering Conditions",
+      14
+    ],
+    [
+      1,
+      "30.4 Summary",
+      16
+    ]
+  ],
+  "ostep-threads-events": [
+    [
+      1,
+      "33.1 The Basic Idea: An Event Loop",
+      1
+    ],
+    [
+      1,
+      "33.2 An Important API: select() (or poll())",
+      2
+    ],
+    [
+      1,
+      "33.3 Using select()",
+      3
+    ],
+    [
+      1,
+      "33.4 Why Simpler? No Locks Needed",
+      5
+    ],
+    [
+      1,
+      "33.5 A Problem: Blocking System Calls",
+      5
+    ],
+    [
+      1,
+      "33.6 A Solution: Asynchronous I/O",
+      6
+    ],
+    [
+      1,
+      "33.7 Another Problem: State Management",
+      7
+    ],
+    [
+      1,
+      "33.8 What Is Still Difficult With Events",
+      9
+    ],
+    [
+      1,
+      "33.9 Summary",
+      10
+    ]
+  ],
+  "ostep-threads-intro": [
+    [
+      1,
+      "26.1 Why Use Threads?",
+      2
+    ],
+    [
+      1,
+      "26.2 An Example: Thread Creation",
+      3
+    ],
+    [
+      1,
+      "26.3 Why It Gets Worse: Shared Data",
+      6
+    ],
+    [
+      1,
+      "26.4 The Heart Of The Problem: Uncontrolled Scheduling",
+      9
+    ],
+    [
+      1,
+      "26.5 The Wish For Atomicity",
+      11
+    ],
+    [
+      1,
+      "26.6 One More Problem: Waiting For Another",
+      12
+    ],
+    [
+      1,
+      "26.7 Summary: Why in OS Class?",
+      13
+    ]
+  ],
+  "ostep-threads-locks-usage": [
+    [
+      1,
+      "29.1 Concurrent Counters",
+      1
+    ],
+    [
+      1,
+      "29.2 Concurrent Linked Lists",
+      7
+    ],
+    [
+      1,
+      "29.3 Concurrent Queues",
+      10
+    ],
+    [
+      1,
+      "29.4 Concurrent Hash Table",
+      12
+    ],
+    [
+      1,
+      "29.5 Summary",
+      12
+    ]
+  ],
+  "ostep-threads-locks": [
+    [
+      1,
+      "28.1 Locks: The Basic Idea",
+      1
+    ],
+    [
+      1,
+      "28.2 Pthread Locks",
+      2
+    ],
+    [
+      1,
+      "28.3 Building A Lock",
+      3
+    ],
+    [
+      1,
+      "28.4 Evaluating Locks",
+      3
+    ],
+    [
+      1,
+      "28.5 Controlling Interrupts",
+      4
+    ],
+    [
+      1,
+      "28.6 A Failed Attempt: Just Using Loads/Stores",
+      5
+    ],
+    [
+      1,
+      "28.7 Building Working Spin Locks with Test-And-Set",
+      6
+    ],
+    [
+      1,
+      "28.8 Evaluating Spin Locks",
+      9
+    ],
+    [
+      1,
+      "28.9 Compare-And-Swap",
+      10
+    ],
+    [
+      1,
+      "28.10 Load-Linked and Store-Conditional",
+      11
+    ],
+    [
+      1,
+      "28.11 Fetch-And-Add",
+      12
+    ],
+    [
+      1,
+      "28.12 Too Much Spinning: What Now?",
+      13
+    ],
+    [
+      1,
+      "28.13 A Simple Approach: Just Yield, Baby",
+      14
+    ],
+    [
+      1,
+      "28.14 Using Queues: Sleeping Instead Of Spinning",
+      15
+    ],
+    [
+      1,
+      "28.15 Different OS, Different Support",
+      18
+    ],
+    [
+      1,
+      "28.16 Two-Phase Locks",
+      20
+    ],
+    [
+      1,
+      "28.17 Summary",
+      20
+    ]
+  ],
+  "ostep-threads-sema": [
+    [
+      1,
+      "31.1 Semaphores: A Definition",
+      1
+    ],
+    [
+      1,
+      "31.2 Binary Semaphores (Locks)",
+      3
+    ],
+    [
+      1,
+      "31.3 Semaphores For Ordering",
+      4
+    ],
+    [
+      1,
+      "31.4 The Producer/Consumer (Bounded Buffer) Problem",
+      6
+    ],
+    [
+      1,
+      "31.5 Reader-Writer Locks",
+      11
+    ],
+    [
+      1,
+      "31.6 The Dining Philosophers",
+      13
+    ],
+    [
+      1,
+      "31.7 Thread Throttling",
+      16
+    ],
+    [
+      1,
+      "31.8 How To Implement Semaphores",
+      16
+    ],
+    [
+      1,
+      "31.9 Summary",
+      17
+    ]
+  ],
+  "ostep-vm-api": [
+    [
+      1,
+      "14.1 Types of Memory",
+      1
+    ],
+    [
+      1,
+      "14.2 The malloc() Call",
+      2
+    ],
+    [
+      1,
+      "14.3 The free() Call",
+      4
+    ],
+    [
+      1,
+      "14.4 Common Errors",
+      4
+    ],
+    [
+      1,
+      "14.5 Underlying OS Support",
+      8
+    ],
+    [
+      1,
+      "14.6 Other Calls",
+      8
+    ],
+    [
+      1,
+      "14.7 Summary",
+      9
+    ]
+  ],
+  "ostep-vm-beyondphys-policy": [
+    [
+      1,
+      "22.1 Cache Management",
+      1
+    ],
+    [
+      1,
+      "22.2 The Optimal Replacement Policy",
+      2
+    ],
+    [
+      1,
+      "22.3 A Simple Policy: FIFO",
+      4
+    ],
+    [
+      1,
+      "22.4 Another Simple Policy: Random",
+      6
+    ],
+    [
+      1,
+      "22.6 Workload Examples",
+      8
+    ],
+    [
+      1,
+      "22.7 Implementing Historical Algorithms",
+      11
+    ],
+    [
+      1,
+      "22.8 Approximating LRU",
+      12
+    ],
+    [
+      1,
+      "22.9 Considering Dirty Pages",
+      13
+    ],
+    [
+      1,
+      "22.10 Other VM Policies",
+      14
+    ],
+    [
+      1,
+      "22.11 Thrashing",
+      14
+    ],
+    [
+      1,
+      "22.12 Summary",
+      15
+    ]
+  ],
+  "ostep-vm-beyondphys": [
+    [
+      1,
+      "21.1 Swap Space",
+      2
+    ],
+    [
+      1,
+      "21.2 The Present Bit",
+      3
+    ],
+    [
+      1,
+      "21.3 The Page Fault",
+      4
+    ],
+    [
+      1,
+      "21.4 What If Memory Is Full?",
+      5
+    ],
+    [
+      1,
+      "21.5 Page Fault Control Flow",
+      6
+    ],
+    [
+      1,
+      "21.6 When Replacements Really Occur",
+      7
+    ],
+    [
+      1,
+      "21.7 Summary",
+      8
+    ]
+  ],
+  "ostep-vm-complete": [
+    [
+      1,
+      "23.1 VAX/VMS Virtual Memory",
+      2
+    ],
+    [
+      1,
+      "23.2 The Linux Virtual Memory System",
+      8
+    ],
+    [
+      1,
+      "23.3 Summary",
+      17
+    ]
+  ],
+  "ostep-vm-freespace": [
+    [
+      1,
+      "17.1 Assumptions",
+      2
+    ],
+    [
+      1,
+      "17.2 Low-level Mechanisms",
+      3
+    ],
+    [
+      1,
+      "17.3 Basic Strategies",
+      11
+    ],
+    [
+      1,
+      "17.4 Other Approaches",
+      13
+    ],
+    [
+      1,
+      "17.5 Summary",
+      15
+    ]
+  ],
+  "ostep-vm-intro": [
+    [
+      1,
+      "13.1 Early Systems",
+      1
+    ],
+    [
+      1,
+      "13.2 Multiprogramming and Time Sharing",
+      1
+    ],
+    [
+      1,
+      "13.3 The Address Space",
+      3
+    ],
+    [
+      1,
+      "13.4 Goals",
+      5
+    ],
+    [
+      1,
+      "13.5 Summary",
+      6
+    ]
+  ],
+  "ostep-vm-mechanism": [
+    [
+      1,
+      "15.1 Assumptions",
+      2
+    ],
+    [
+      1,
+      "15.2 An Example",
+      2
+    ],
+    [
+      1,
+      "15.3 Dynamic (Hardware-based) Relocation",
+      5
+    ],
+    [
+      1,
+      "15.4 Hardware Support: A Summary",
+      8
+    ],
+    [
+      1,
+      "15.5 Operating System Issues",
+      9
+    ],
+    [
+      1,
+      "15.6 Summary",
+      11
+    ]
+  ],
+  "ostep-vm-paging": [
+    [
+      1,
+      "18.1 A Simple Example And Overview",
+      1
+    ],
+    [
+      1,
+      "18.2 Where Are Page Tables Stored?",
+      5
+    ],
+    [
+      1,
+      "18.3 What’s Actually In The Page Table?",
+      6
+    ],
+    [
+      1,
+      "18.4 Paging: Also Too Slow",
+      8
+    ],
+    [
+      1,
+      "18.5 A Memory Trace",
+      9
+    ],
+    [
+      1,
+      "18.6 Summary",
+      12
+    ]
+  ],
+  "ostep-vm-segmentation": [
+    [
+      1,
+      "16.1 Segmentation: Generalized Base/Bounds",
+      1
+    ],
+    [
+      1,
+      "16.2 Which Segment Are We Referring To?",
+      4
+    ],
+    [
+      1,
+      "16.3 What About The Stack?",
+      6
+    ],
+    [
+      1,
+      "16.4 Support for Sharing",
+      7
+    ],
+    [
+      1,
+      "16.5 Fine-grained vs. Coarse-grained Segmentation",
+      7
+    ],
+    [
+      1,
+      "16.6 OS Support",
+      8
+    ],
+    [
+      1,
+      "16.7 Summary",
+      10
+    ]
+  ],
+  "ostep-vm-smalltables": [
+    [
+      1,
+      "20.1 Simple Solution: Bigger Pages",
+      1
+    ],
+    [
+      1,
+      "20.2 Hybrid Approach: Paging and Segments",
+      2
+    ],
+    [
+      1,
+      "20.3 Multi-level Page Tables",
+      5
+    ],
+    [
+      1,
+      "20.4 Inverted Page Tables",
+      13
+    ],
+    [
+      1,
+      "20.5 Swapping the Page Tables to Disk",
+      13
+    ],
+    [
+      1,
+      "20.6 Summary",
+      13
+    ]
+  ],
+  "ostep-vm-tlbs": [
+    [
+      1,
+      "19.1 TLB Basic Algorithm",
+      2
+    ],
+    [
+      1,
+      "19.2 Example: Accessing An Array",
+      3
+    ],
+    [
+      1,
+      "19.4 TLB Contents: What’s In There?",
+      8
+    ],
+    [
+      1,
+      "19.5 TLB Issue: Context Switches",
+      9
+    ],
+    [
+      1,
+      "19.6 Issue: Replacement Policy",
+      11
+    ],
+    [
+      1,
+      "19.7 A Real TLB Entry",
+      11
+    ],
+    [
+      1,
+      "19.8 Summary",
+      12
+    ]
+  ]
+}
